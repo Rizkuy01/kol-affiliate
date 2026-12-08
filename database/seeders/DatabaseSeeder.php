@@ -13,11 +13,28 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $this->call(RolePermissionSeeder::class);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        if (! app()->environment('local')) {
+            return;
+        }
+
+        $users = [
+            ['Super Admin', 'superadmin@kol.test', 'superadmin'],
+            ['Admin KOL', 'admin@kol.test', 'admin'],
+            ['Finance', 'finance@kol.test', 'finance'],
+            ['Management', 'management@kol.test', 'management'],
+        ];
+
+        foreach ($users as [$name, $email, $role]) {
+            User::firstOrCreate(
+                ['email' => $email],
+                [
+                    'name' => $name,
+                    'password' => 'password',
+                    'email_verified_at' => now(),
+                ],
+            )->syncRoles([$role]);
+        }
     }
 }
