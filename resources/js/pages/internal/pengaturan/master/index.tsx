@@ -90,7 +90,7 @@ export default function MasterDataIndex({ jenis, rows, filters, canManage, docum
                 }
             />
 
-            <section className="bg-surface-container-lowest border-outline-variant rounded-lg border">
+            <section className="panel">
                 <div className="border-outline-variant border-b p-4">
                     <form onSubmit={submitSearch} className="grid gap-3 md:grid-cols-[1fr_200px]">
                         <div>
@@ -147,29 +147,29 @@ export default function MasterDataIndex({ jenis, rows, filters, canManage, docum
                     <>
                         <div className="hidden overflow-x-auto md:block">
                             <table className="w-full text-left">
-                                <thead className="bg-surface-container-low">
-                                    <tr className="text-label-md text-on-surface-variant">
-                                        <th scope="col" className="px-4 py-3">
+                                <thead className="bg-surface-container-low/60 border-outline-variant border-y">
+                                    <tr className="text-label-sm text-outline tracking-wider uppercase">
+                                        <th scope="col" className="px-5 py-3.5">
                                             Nama
                                         </th>
-                                        <th scope="col" className="px-4 py-3">
+                                        <th scope="col" className="px-5 py-3.5">
                                             Kode
                                         </th>
                                         {showTracking && (
-                                            <th scope="col" className="px-4 py-3">
+                                            <th scope="col" className="px-5 py-3.5">
                                                 Pelacakan
                                             </th>
                                         )}
                                         {showDocuments && (
-                                            <th scope="col" className="px-4 py-3">
+                                            <th scope="col" className="px-5 py-3.5">
                                                 Dokumen wajib
                                             </th>
                                         )}
-                                        <th scope="col" className="px-4 py-3">
+                                        <th scope="col" className="px-5 py-3.5">
                                             Status
                                         </th>
                                         {canManage && (
-                                            <th scope="col" className="px-4 py-3">
+                                            <th scope="col" className="px-5 py-3.5">
                                                 <span className="sr-only">Aksi</span>
                                             </th>
                                         )}
@@ -177,24 +177,24 @@ export default function MasterDataIndex({ jenis, rows, filters, canManage, docum
                                 </thead>
                                 <tbody className="divide-outline-variant/60 divide-y">
                                     {rows.data.map((row) => (
-                                        <tr key={row.id} className="text-body-md">
+                                        <tr key={row.id} className="text-body-md hover:bg-surface-container-low/60 transition-colors duration-150">
                                             <td className="text-title-sm text-on-surface px-4 py-3">{row.name}</td>
                                             <td className="text-mono-md text-on-surface-variant px-4 py-3 font-mono">{row.code}</td>
                                             {showTracking && (
-                                                <td className="px-4 py-3">
+                                                <td className="px-5 py-3.5">
                                                     <TrackingInfo template={row.tracking_url_template} />
                                                 </td>
                                             )}
                                             {showDocuments && (
-                                                <td className="px-4 py-3">
+                                                <td className="px-5 py-3.5">
                                                     <DocumentList values={row.required_document_categories ?? []} label={docLabel} />
                                                 </td>
                                             )}
-                                            <td className="px-4 py-3">
+                                            <td className="px-5 py-3.5">
                                                 <StatusBadge active={row.is_active} />
                                             </td>
                                             {canManage && (
-                                                <td className="px-4 py-3">
+                                                <td className="px-5 py-3.5">
                                                     <RowActions row={row} onEdit={openForm} onToggle={setToggling} />
                                                 </td>
                                             )}
@@ -223,7 +223,7 @@ export default function MasterDataIndex({ jenis, rows, filters, canManage, docum
                     </>
                 )}
 
-                <div className="border-outline-variant border-t p-4">
+                <div className="border-outline-variant border-t px-5 py-3.5">
                     <Pagination meta={rows} />
                 </div>
             </section>
@@ -265,7 +265,15 @@ export default function MasterDataIndex({ jenis, rows, filters, canManage, docum
 }
 
 function StatusBadge({ active }: { active: boolean }) {
-    return active ? <Badge variant="success">Aktif</Badge> : <Badge variant="neutral">Nonaktif</Badge>;
+    return active ? (
+        <Badge variant="success" dot>
+            Aktif
+        </Badge>
+    ) : (
+        <Badge variant="neutral" dot>
+            Nonaktif
+        </Badge>
+    );
 }
 
 function TrackingInfo({ template }: { template?: string | null }) {

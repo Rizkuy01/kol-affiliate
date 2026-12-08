@@ -11,7 +11,7 @@ export default function Privacy() {
         <main className="bg-surface min-h-svh px-4 py-10 md:py-16">
             <Head title="Pemberitahuan Privasi" />
 
-            <article className="bg-surface-container-lowest border-outline-variant mx-auto flex max-w-2xl flex-col gap-6 rounded-lg border p-6 md:p-10">
+            <article className="panel mx-auto flex max-w-2xl flex-col gap-6 p-6 md:p-10">
                 <header className="flex flex-col gap-3">
                     <AppLogoIcon />
                     <h1 className="text-headline-md md:text-headline-lg text-on-surface">Pemberitahuan Privasi</h1>

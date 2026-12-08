@@ -52,7 +52,7 @@ export default function PenggunaForm({ user, roles, activities }: Props) {
 
             <PageHeader title={title} description={isEdit ? user.email : 'Buat akun untuk anggota tim internal.'} />
 
-            <section className="bg-surface-container-lowest border-outline-variant max-w-2xl rounded-lg border p-6">
+            <section className="panel max-w-2xl p-6">
                 <form onSubmit={submit} className="flex flex-col gap-5" noValidate>
                     <div className="flex flex-col gap-1.5">
                         <Label htmlFor="name" className="text-label-md">
@@ -130,7 +130,7 @@ export default function PenggunaForm({ user, roles, activities }: Props) {
             </section>
 
             {activities && (
-                <section className="bg-surface-container-lowest border-outline-variant max-w-2xl rounded-lg border p-6" aria-labelledby="riwayat">
+                <section className="panel max-w-2xl p-6" aria-labelledby="riwayat">
                     <h2 id="riwayat" className="font-heading text-title-md text-on-surface mb-4">
                         Riwayat
                     </h2>

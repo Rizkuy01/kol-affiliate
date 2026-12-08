@@ -13,18 +13,16 @@ export default function FlashMessage({ className }: { className?: string }) {
     const Icon = isError ? CircleAlert : CircleCheck;
 
     return (
-        <div
-            role={isError ? 'alert' : 'status'}
-            className={cn(
-                'text-body-md flex items-start gap-2.5 rounded border px-4 py-3',
-                isError
-                    ? 'border-error/30 bg-error-container text-on-error-container'
-                    : 'border-success/30 bg-success-container text-on-success-container',
-                className,
-            )}
-        >
-            <Icon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-            <p>{flash.error ?? flash.success}</p>
+        <div role={isError ? 'alert' : 'status'} className={cn('panel text-body-md text-on-surface flex items-start gap-3 px-4 py-3', className)}>
+            <span
+                className={cn(
+                    'flex size-6 shrink-0 items-center justify-center rounded-full',
+                    isError ? 'bg-error-container text-error' : 'bg-success-container text-success',
+                )}
+            >
+                <Icon className="size-4" aria-hidden="true" />
+            </span>
+            <p className="pt-0.5">{flash.error ?? flash.success}</p>
         </div>
     );
 }

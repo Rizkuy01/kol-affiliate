@@ -1,15 +1,40 @@
 import ConfirmDialog from '@/components/confirm-dialog';
+import InitialsAvatar from '@/components/initials-avatar';
 import ActivityTimeline from '@/components/internal/activity-timeline';
 import SensitiveDataDialog from '@/components/internal/talent/sensitive-data-dialog';
+import SectionCard from '@/components/section-card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import InternalLayout from '@/layouts/internal-layout';
-import { formatDateTime, formatFileSize, formatNumber, formatPhone, initials } from '@/lib/format';
+import { formatDate, formatDateTime, formatFileSize, formatNumber, formatPhone } from '@/lib/format';
 import { type ActivityEntry } from '@/types';
 import { type TalentDetail, type TalentDocument, type TalentSensitive } from '@/types/talent';
 import { Head, Link, router } from '@inertiajs/react';
-import { Ellipsis, ExternalLink, Eye, EyeOff, FileText, Handshake, LockKeyhole, MapPin, Pencil, Power, Send, Star, Trash2 } from 'lucide-react';
+import {
+    AtSign,
+    CalendarDays,
+    Ellipsis,
+    ExternalLink,
+    Eye,
+    EyeOff,
+    FileText,
+    Handshake,
+    History,
+    LockKeyhole,
+    Mail,
+    MapPin,
+    Pencil,
+    Phone,
+    Power,
+    Send,
+    ShieldCheck,
+    Star,
+    Tags,
+    Trash2,
+    UserRoundCheck,
+    type LucideIcon,
+} from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 
 interface Props {
@@ -49,88 +74,123 @@ export default function TalentShow({ talent, sensitive, activities, can }: Props
         <InternalLayout breadcrumbs={[{ title: 'Talent', href: route('internal.talent.index') }, { title: talent.name }]}>
             <Head title={talent.name} />
 
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                <div className="flex min-w-0 items-center gap-4">
-                    <span
-                        className="bg-primary-soft text-on-primary-soft text-title-md flex size-14 shrink-0 items-center justify-center rounded-full"
-                        aria-hidden="true"
-                    >
-                        {initials(talent.name)}
-                    </span>
-                    <div className="min-w-0">
-                        <h1 className="text-headline-md md:text-headline-lg text-on-surface truncate">{talent.name}</h1>
-                        <div className="mt-1.5 flex flex-wrap gap-1.5">
-                            <Badge variant={talent.status.badge}>{talent.status.label}</Badge>
-                            {talent.type_label && <Badge variant="secondary">{talent.type_label}</Badge>}
+            <section className="panel overflow-hidden">
+                <div className="h-20 bg-gradient-to-r from-[#d9f1f8] via-[#e6f0fb] to-[#efe9ff]" aria-hidden="true" />
+                <div className="flex flex-col gap-5 px-5 pb-5 md:px-6 md:pb-6">
+                    <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                        <div className="flex min-w-0 items-start gap-4">
+                            <InitialsAvatar
+                                name={talent.name}
+                                size="lg"
+                                className="ring-surface-container-lowest -mt-9 size-[72px] text-[22px] ring-4"
+                            />
+                            <div className="min-w-0 pt-3">
+                                <h1 className="text-headline-md md:text-headline-lg text-on-surface truncate">{talent.name}</h1>
+                                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                                    <Badge variant={talent.status.badge} dot>
+                                        {talent.status.label}
+                                    </Badge>
+                                    {talent.type_label && <Badge variant="secondary">{talent.type_label}</Badge>}
+                                </div>
+                            </div>
                         </div>
-                    </div>
-                </div>
 
-                {(can.update || can.delete) && (
-                    <div className="flex shrink-0 gap-2">
-                        {can.update && (
-                            <Button asChild>
-                                <Link href={route('internal.talent.edit', talent.ulid)}>
-                                    <Pencil />
-                                    Ubah
-                                </Link>
-                            </Button>
-                        )}
-                        {can.delete && (
-                            <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                    <Button variant="outline" size="icon" aria-label="Aksi lainnya">
-                                        <Ellipsis />
+                        {(can.update || can.delete) && (
+                            <div className="flex shrink-0 gap-2 sm:pt-4">
+                                {can.update && (
+                                    <Button asChild>
+                                        <Link href={route('internal.talent.edit', talent.ulid)}>
+                                            <Pencil />
+                                            Ubah
+                                        </Link>
                                     </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end">
-                                    <DropdownMenuItem className="text-error focus:text-error cursor-pointer" onSelect={() => setPending('delete')}>
-                                        <Trash2 className="mr-2 size-4" />
-                                        Hapus talent
-                                    </DropdownMenuItem>
-                                </DropdownMenuContent>
-                            </DropdownMenu>
+                                )}
+                                {can.delete && (
+                                    <DropdownMenu>
+                                        <DropdownMenuTrigger asChild>
+                                            <Button variant="outline" size="icon" aria-label="Aksi lainnya">
+                                                <Ellipsis />
+                                            </Button>
+                                        </DropdownMenuTrigger>
+                                        <DropdownMenuContent align="end">
+                                            <DropdownMenuItem
+                                                className="text-error focus:text-error cursor-pointer"
+                                                onSelect={() => setPending('delete')}
+                                            >
+                                                <Trash2 className="mr-2 size-4" />
+                                                Hapus talent
+                                            </DropdownMenuItem>
+                                        </DropdownMenuContent>
+                                    </DropdownMenu>
+                                )}
+                            </div>
                         )}
                     </div>
-                )}
-            </div>
+
+                    <dl className="border-outline-variant grid gap-4 border-t pt-5 sm:grid-cols-2 xl:grid-cols-4">
+                        <Fact icon={Mail} label="Email">
+                            {talent.email ?? '—'}
+                        </Fact>
+                        <Fact icon={Phone} label="Telepon">
+                            <span className="tabular">{formatPhone(talent.phone)}</span>
+                        </Fact>
+                        <Fact icon={Tags} label="Niche">
+                            {talent.niches.length === 0 ? (
+                                '—'
+                            ) : (
+                                <span className="flex flex-wrap gap-1">
+                                    {talent.niches.map((n) => (
+                                        <Badge key={n.id} variant="neutral">
+                                            {n.name}
+                                        </Badge>
+                                    ))}
+                                </span>
+                            )}
+                        </Fact>
+                        <Fact icon={CalendarDays} label="Terdaftar">
+                            {formatDate(talent.created_at)}
+                        </Fact>
+                    </dl>
+
+                    {talent.internal_notes && (
+                        <div className="bg-amber-soft/60 border-amber-soft rounded-xl border px-4 py-3">
+                            <p className="text-label-md text-on-amber-soft flex items-center gap-1.5">
+                                <LockKeyhole className="size-3.5" aria-hidden="true" />
+                                Catatan internal
+                            </p>
+                            <p className="text-body-md text-on-surface mt-1 whitespace-pre-line">{talent.internal_notes}</p>
+                        </div>
+                    )}
+                </div>
+            </section>
 
             <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
                 <div className="flex min-w-0 flex-col gap-6">
-                    <Card title="Profil">
-                        <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
-                            <Item label="Email">{talent.email ?? '—'}</Item>
-                            <Item label="Telepon">
-                                <span className="tabular">{formatPhone(talent.phone)}</span>
-                            </Item>
-                            <Item label="Tipe">{talent.type_label ?? '—'}</Item>
-                            <Item label="Niche">{talent.niches.map((n) => n.name).join(', ') || '—'}</Item>
-                        </dl>
-                        {talent.internal_notes && (
-                            <div className="bg-surface-container-low mt-5 rounded-md p-4">
-                                <p className="text-label-md text-on-surface-variant flex items-center gap-1.5">
-                                    <LockKeyhole className="size-3.5" aria-hidden="true" />
-                                    Catatan internal
-                                </p>
-                                <p className="text-body-md text-on-surface mt-1 whitespace-pre-line">{talent.internal_notes}</p>
-                            </div>
-                        )}
-                    </Card>
-
-                    <Card title="Akun sosial media">
+                    <SectionCard title="Akun sosial media" icon={AtSign} tone="violet">
                         {talent.social_accounts.length === 0 ? (
                             <Empty>Belum ada akun sosial media.</Empty>
                         ) : (
-                            <ul className="divide-outline-variant/60 -my-3 divide-y">
+                            <ul className="flex flex-col gap-2">
                                 {talent.social_accounts.map((account) => (
-                                    <li key={account.id} className="flex items-center justify-between gap-3 py-3">
-                                        <div className="min-w-0">
-                                            <p className="text-title-sm text-on-surface">{account.platform_name ?? 'Platform'}</p>
-                                            <p className="text-body-md text-on-surface-variant truncate">@{account.username}</p>
+                                    <li
+                                        key={account.id}
+                                        className="bg-surface-container-low/70 hover:bg-surface-container-low flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 transition-colors"
+                                    >
+                                        <div className="flex min-w-0 items-center gap-3">
+                                            <span
+                                                className="bg-violet-soft text-on-violet-soft text-label-lg inline-flex size-9 shrink-0 items-center justify-center rounded-lg font-semibold"
+                                                aria-hidden="true"
+                                            >
+                                                {(account.platform_name ?? '?').charAt(0).toUpperCase()}
+                                            </span>
+                                            <div className="min-w-0">
+                                                <p className="text-title-sm text-on-surface">{account.platform_name ?? 'Platform'}</p>
+                                                <p className="text-body-md text-on-surface-variant truncate">@{account.username}</p>
+                                            </div>
                                         </div>
                                         <div className="flex shrink-0 items-center gap-3">
                                             {account.followers !== null && (
-                                                <span className="text-body-sm text-on-surface-variant tabular">
+                                                <span className="bg-surface-container-lowest text-label-md text-on-surface-variant tabular rounded-full px-2.5 py-1 shadow-xs">
                                                     {formatNumber(account.followers)} followers
                                                 </span>
                                             )}
@@ -151,17 +211,19 @@ export default function TalentShow({ talent, sensitive, activities, can }: Props
                                 ))}
                             </ul>
                         )}
-                    </Card>
+                    </SectionCard>
 
-                    <Card title="Alamat pengiriman">
+                    <SectionCard title="Alamat pengiriman" icon={MapPin} tone="amber">
                         {talent.addresses.length === 0 ? (
                             <Empty>Belum ada alamat.</Empty>
                         ) : (
                             <ul className="grid gap-4 sm:grid-cols-2">
                                 {talent.addresses.map((address) => (
-                                    <li key={address.id} className="border-outline-variant rounded-md border p-4">
+                                    <li
+                                        key={address.id}
+                                        className="border-outline-variant hover:border-outline-input rounded-xl border p-4 transition-colors"
+                                    >
                                         <p className="text-title-sm text-on-surface flex items-center gap-2">
-                                            <MapPin className="text-on-surface-variant size-4" aria-hidden="true" />
                                             {address.label}
                                             {address.is_primary && (
                                                 <Badge variant="primary">
@@ -181,27 +243,28 @@ export default function TalentShow({ talent, sensitive, activities, can }: Props
                                 ))}
                             </ul>
                         )}
-                    </Card>
+                    </SectionCard>
 
-                    <Card title="Kerja sama">
-                        <div className="text-on-surface-variant flex items-center gap-3">
-                            <Handshake className="size-5 shrink-0" aria-hidden="true" />
+                    <SectionCard title="Kerja sama" icon={Handshake} tone="emerald">
+                        <div className="border-outline-variant text-on-surface-variant rounded-xl border border-dashed px-4 py-6 text-center">
                             <p className="text-body-md">Belum ada kerja sama dengan talent ini.</p>
                         </div>
-                    </Card>
+                    </SectionCard>
 
                     {activities && (
-                        <Card title="Riwayat">
+                        <SectionCard title="Riwayat" icon={History} tone="sky">
                             <ActivityTimeline activities={activities} />
-                        </Card>
+                        </SectionCard>
                     )}
                 </div>
 
                 <div className="flex flex-col gap-6">
-                    <Card title="Akun portal">
+                    <SectionCard title="Akun portal" icon={UserRoundCheck} tone="primary">
                         <div className="flex flex-col gap-4">
                             <div>
-                                <Badge variant={talent.portal.badge}>{talent.portal.label}</Badge>
+                                <Badge variant={talent.portal.badge} dot>
+                                    {talent.portal.label}
+                                </Badge>
                             </div>
 
                             {talent.portal.user && (
@@ -258,7 +321,7 @@ export default function TalentShow({ talent, sensitive, activities, can }: Props
                                 </div>
                             )}
                         </div>
-                    </Card>
+                    </SectionCard>
 
                     {sensitive && <SensitiveCard sensitive={sensitive} canUpdate={can.updateSensitive} onEdit={() => setSensitiveOpen(true)} />}
                 </div>
@@ -313,8 +376,10 @@ function SensitiveCard({ sensitive, canUpdate, onEdit }: { sensitive: TalentSens
     const mask = (value: string | null) => (value ? (revealed ? value : '•••• ' + value.slice(-4)) : '—');
 
     return (
-        <Card
+        <SectionCard
             title="Data sensitif"
+            icon={ShieldCheck}
+            tone="rose"
             action={
                 <Button variant="ghost" size="sm" onClick={() => setRevealed((v) => !v)} aria-pressed={revealed}>
                     {revealed ? <EyeOff /> : <Eye />}
@@ -348,14 +413,16 @@ function SensitiveCard({ sensitive, canUpdate, onEdit }: { sensitive: TalentSens
                     Ubah data sensitif
                 </Button>
             )}
-        </Card>
+        </SectionCard>
     );
 }
 
 function DocumentLink({ label, document }: { label: string; document: TalentDocument | null }) {
     return (
         <div className="flex items-center gap-3">
-            <FileText className="text-on-surface-variant size-5 shrink-0" aria-hidden="true" />
+            <span className="bg-surface-container text-on-surface-variant inline-flex size-9 shrink-0 items-center justify-center rounded-lg">
+                <FileText className="size-4" aria-hidden="true" />
+            </span>
             <div className="min-w-0 flex-1">
                 <p className="text-label-md text-on-surface">{label}</p>
                 {document ? (
@@ -370,15 +437,20 @@ function DocumentLink({ label, document }: { label: string; document: TalentDocu
     );
 }
 
-function Card({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
+function Fact({ icon: Icon, label, children }: { icon: LucideIcon; label: string; children: ReactNode }) {
     return (
-        <section className="bg-surface-container-lowest border-outline-variant rounded-lg border p-6">
-            <div className="mb-4 flex items-center justify-between gap-3">
-                <h2 className="font-heading text-headline-sm text-on-surface">{title}</h2>
-                {action}
+        <div className="flex min-w-0 items-start gap-3">
+            <span
+                className="bg-surface-container-low text-on-surface-variant inline-flex size-9 shrink-0 items-center justify-center rounded-lg"
+                aria-hidden="true"
+            >
+                <Icon className="size-4" />
+            </span>
+            <div className="min-w-0">
+                <dt className="text-label-sm text-outline tracking-wide uppercase">{label}</dt>
+                <dd className="text-body-md text-on-surface mt-0.5 break-words">{children}</dd>
             </div>
-            {children}
-        </section>
+        </div>
     );
 }
 

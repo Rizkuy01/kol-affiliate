@@ -1,18 +1,20 @@
+import InitialsAvatar from '@/components/initials-avatar';
 import PageHeader from '@/components/page-header';
 import Pagination from '@/components/pagination';
+import SegmentedTabs from '@/components/segmented-tabs';
+import StatCard from '@/components/stat-card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import InternalLayout from '@/layouts/internal-layout';
-import { formatNumber, formatPhone, initials } from '@/lib/format';
-import { cn } from '@/lib/utils';
+import { formatNumber, formatPhone } from '@/lib/format';
 import { type Option, type Paginated } from '@/types';
 import { type TalentListItem } from '@/types/talent';
 import { Head, Link, router } from '@inertiajs/react';
 import { BadgeCheck, ChevronRight, Plus, Search, UserRoundSearch, Users } from 'lucide-react';
-import { FormEventHandler, useState, type ComponentType } from 'react';
+import { FormEventHandler, useState } from 'react';
 
 interface Filters {
     tipe: string;
@@ -81,39 +83,23 @@ export default function TalentIndex({ talents, filters, summary, statuses, niche
             />
 
             <div className="grid gap-4 sm:grid-cols-3">
-                <SummaryCard icon={Users} label="Total talent" value={summary.total} />
-                <SummaryCard icon={BadgeCheck} label="Aktif" value={summary.active} />
-                <SummaryCard icon={UserRoundSearch} label="Prospek" value={summary.prospect} />
+                <StatCard icon={Users} label="Total talent" value={summary.total} tone="primary" />
+                <StatCard icon={BadgeCheck} label="Aktif" value={summary.active} tone="emerald" />
+                <StatCard icon={UserRoundSearch} label="Prospek" value={summary.prospect} tone="amber" />
             </div>
 
-            <section className="bg-surface-container-lowest border-outline-variant rounded-lg border">
-                <div className="border-outline-variant overflow-x-auto border-b px-4" role="tablist" aria-label="Tipe talent">
-                    <div className="flex min-w-max gap-1">
-                        {TYPE_TABS.map((tab) => {
-                            const active = filters.tipe === tab.value;
-                            return (
-                                <button
-                                    key={tab.value || 'semua'}
-                                    type="button"
-                                    role="tab"
-                                    aria-selected={active}
-                                    onClick={() => changeFilter('tipe', tab.value)}
-                                    className={cn(
-                                        'text-label-lg -mb-px cursor-pointer border-b-2 px-4 py-3 whitespace-nowrap transition-colors duration-100',
-                                        active ? 'border-primary text-primary' : 'text-on-surface-variant hover:text-on-surface border-transparent',
-                                    )}
-                                >
-                                    {tab.label}
-                                </button>
-                            );
-                        })}
-                    </div>
+            <section className="panel overflow-hidden">
+                <div className="flex flex-col gap-3 p-4 md:p-5">
+                    <SegmentedTabs
+                        label="Tipe talent"
+                        options={TYPE_TABS}
+                        value={filters.tipe}
+                        onChange={(v) => changeFilter('tipe', v)}
+                        className="self-start"
+                    />
                 </div>
 
-                <form
-                    onSubmit={submitSearch}
-                    className="border-outline-variant grid gap-3 border-b p-4 md:grid-cols-2 xl:grid-cols-[1fr_170px_200px_170px]"
-                >
+                <form onSubmit={submitSearch} className="grid gap-3 px-4 pb-4 md:grid-cols-2 md:px-5 xl:grid-cols-[1fr_170px_200px_170px]">
                     <div className="md:col-span-2 xl:col-span-1">
                         <Label htmlFor="cari" className="sr-only">
                             Cari talent
@@ -156,7 +142,7 @@ export default function TalentIndex({ talents, filters, summary, statuses, niche
                     />
                 </form>
 
-                <p className="text-body-sm text-on-surface-variant px-4 pt-3" aria-live="polite">
+                <p className="text-body-sm text-on-surface-variant px-5 pb-3" aria-live="polite">
                     Menampilkan {formatNumber(talents.total)} talent
                 </p>
 
@@ -176,24 +162,24 @@ export default function TalentIndex({ talents, filters, summary, statuses, niche
                         {/* Desktop: tabel */}
                         <div className="hidden overflow-x-auto md:block">
                             <table className="w-full text-left">
-                                <thead className="bg-surface-container-low">
-                                    <tr className="text-label-md text-on-surface-variant">
-                                        <th scope="col" className="px-4 py-3">
+                                <thead className="bg-surface-container-low/60 border-outline-variant border-y">
+                                    <tr className="text-label-sm text-outline tracking-wider uppercase">
+                                        <th scope="col" className="px-5 py-3.5">
                                             Talent
                                         </th>
-                                        <th scope="col" className="px-4 py-3">
+                                        <th scope="col" className="px-5 py-3.5">
                                             Tipe
                                         </th>
-                                        <th scope="col" className="px-4 py-3">
+                                        <th scope="col" className="px-5 py-3.5">
                                             Platform &amp; niche
                                         </th>
-                                        <th scope="col" className="px-4 py-3">
+                                        <th scope="col" className="px-5 py-3.5">
                                             Status
                                         </th>
-                                        <th scope="col" className="px-4 py-3">
+                                        <th scope="col" className="px-5 py-3.5">
                                             Kontak
                                         </th>
-                                        <th scope="col" className="px-4 py-3">
+                                        <th scope="col" className="px-5 py-3.5">
                                             <span className="sr-only">Aksi</span>
                                         </th>
                                     </tr>
@@ -201,26 +187,31 @@ export default function TalentIndex({ talents, filters, summary, statuses, niche
                                 <tbody className="divide-outline-variant/60 divide-y">
                                     {talents.data.map((talent) => (
                                         <tr key={talent.ulid} className="text-body-md hover:bg-surface-container-low/60">
-                                            <td className="px-4 py-3">
+                                            <td className="px-5 py-3.5">
                                                 <TalentIdentity talent={talent} />
                                             </td>
-                                            <td className="px-4 py-3">
+                                            <td className="px-5 py-3.5">
                                                 <Badge variant="secondary">{talent.type_label ?? '—'}</Badge>
                                             </td>
-                                            <td className="px-4 py-3">
+                                            <td className="px-5 py-3.5">
                                                 <p className="text-on-surface">{talent.platforms.join(', ') || '—'}</p>
                                                 <p className="text-body-sm text-on-surface-variant">{talent.niches.join(', ') || '—'}</p>
                                             </td>
-                                            <td className="px-4 py-3">
-                                                <Badge variant={talent.status.badge}>{talent.status.label}</Badge>
+                                            <td className="px-5 py-3.5">
+                                                <Badge variant={talent.status.badge} dot>
+                                                    {talent.status.label}
+                                                </Badge>
                                             </td>
-                                            <td className="px-4 py-3">
+                                            <td className="px-5 py-3.5">
                                                 <p className="text-on-surface tabular">{formatPhone(talent.phone)}</p>
                                                 <p className="text-body-sm text-on-surface-variant truncate">{talent.email ?? '—'}</p>
                                             </td>
-                                            <td className="px-4 py-3 text-right">
-                                                <Button variant="outline" size="sm" asChild>
-                                                    <Link href={route('internal.talent.show', talent.ulid)}>Detail</Link>
+                                            <td className="px-5 py-3.5 text-right">
+                                                <Button variant="ghost" size="sm" asChild className="text-primary hover:text-primary">
+                                                    <Link href={route('internal.talent.show', talent.ulid)}>
+                                                        Detail
+                                                        <ChevronRight />
+                                                    </Link>
                                                 </Button>
                                             </td>
                                         </tr>
@@ -240,7 +231,9 @@ export default function TalentIndex({ talents, filters, summary, statuses, niche
                                         <div className="min-w-0 flex-1">
                                             <TalentIdentity talent={talent} />
                                             <div className="mt-2 flex flex-wrap gap-1.5">
-                                                <Badge variant={talent.status.badge}>{talent.status.label}</Badge>
+                                                <Badge variant={talent.status.badge} dot>
+                                                    {talent.status.label}
+                                                </Badge>
                                                 {talent.type_label && <Badge variant="secondary">{talent.type_label}</Badge>}
                                             </div>
                                             <p className="text-body-sm text-on-surface-variant mt-2">
@@ -255,7 +248,7 @@ export default function TalentIndex({ talents, filters, summary, statuses, niche
                     </>
                 )}
 
-                <div className="border-outline-variant border-t p-4">
+                <div className="border-outline-variant border-t px-5 py-3.5">
                     <Pagination meta={talents} />
                 </div>
             </section>
@@ -266,29 +259,10 @@ export default function TalentIndex({ talents, filters, summary, statuses, niche
 function TalentIdentity({ talent }: { talent: TalentListItem }) {
     return (
         <div className="flex min-w-0 items-center gap-3">
-            <span
-                className="bg-primary-soft text-on-primary-soft text-label-md flex size-9 shrink-0 items-center justify-center rounded-full"
-                aria-hidden="true"
-            >
-                {initials(talent.name)}
-            </span>
+            <InitialsAvatar name={talent.name} />
             <div className="min-w-0">
                 <p className="text-title-sm text-on-surface truncate">{talent.name}</p>
                 <p className="text-body-sm text-on-surface-variant truncate">{talent.username ?? 'Belum ada akun sosial'}</p>
-            </div>
-        </div>
-    );
-}
-
-function SummaryCard({ icon: Icon, label, value }: { icon: ComponentType<{ className?: string }>; label: string; value: number }) {
-    return (
-        <div className="bg-surface-container-lowest border-outline-variant flex items-center gap-4 rounded-lg border p-4">
-            <span className="bg-primary-soft text-primary flex size-10 shrink-0 items-center justify-center rounded-md" aria-hidden="true">
-                <Icon className="size-5" />
-            </span>
-            <div>
-                <p className="text-body-sm text-on-surface-variant">{label}</p>
-                <p className="text-headline-md text-on-surface tabular">{formatNumber(value)}</p>
             </div>
         </div>
     );

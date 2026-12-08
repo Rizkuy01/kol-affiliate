@@ -1,5 +1,6 @@
 import AppLogoIcon from '@/components/app-logo-icon';
 import FlashMessage from '@/components/flash-message';
+import InitialsAvatar from '@/components/initials-avatar';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -8,7 +9,6 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { useInitials } from '@/hooks/use-initials';
 import { cn } from '@/lib/utils';
 import { type AuthenticatedSharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
@@ -32,7 +32,7 @@ const portalNavigation: PortalNavItem[] = [{ title: 'Beranda', routeName: 'porta
 export default function PortalLayout({ children, title }: { children: ReactNode; title?: string }) {
     return (
         <div className="bg-surface flex min-h-svh flex-col">
-            <header className="bg-surface-container-lowest border-outline-variant sticky top-0 z-20 border-b">
+            <header className="bg-surface/80 border-outline-variant/70 sticky top-0 z-20 border-b backdrop-blur-md">
                 <div className="mx-auto flex h-14 max-w-2xl items-center gap-3 px-4">
                     <Link href={route('portal.home')} className="flex items-center gap-2.5" aria-label="Beranda">
                         <AppLogoIcon size="sm" />
@@ -49,7 +49,7 @@ export default function PortalLayout({ children, title }: { children: ReactNode;
 
             <nav
                 aria-label="Navigasi portal"
-                className="bg-surface-container-lowest border-outline-variant fixed inset-x-0 bottom-0 z-20 border-t pb-[env(safe-area-inset-bottom)]"
+                className="bg-surface-container-lowest/90 border-outline-variant/70 fixed inset-x-0 bottom-0 z-20 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur-md"
             >
                 <ul className="mx-auto flex max-w-2xl">
                     {portalNavigation.map((item) => {
@@ -65,7 +65,14 @@ export default function PortalLayout({ children, title }: { children: ReactNode;
                                         isActive ? 'text-primary' : 'text-on-surface-variant hover:text-on-surface',
                                     )}
                                 >
-                                    <Icon className="size-5" aria-hidden="true" />
+                                    <span
+                                        className={cn(
+                                            'flex h-7 w-14 items-center justify-center rounded-full transition-colors',
+                                            isActive && 'bg-primary-soft text-on-primary-soft',
+                                        )}
+                                    >
+                                        <Icon className="size-5" aria-hidden="true" />
+                                    </span>
                                     {item.title}
                                 </Link>
                             </li>
@@ -79,7 +86,6 @@ export default function PortalLayout({ children, title }: { children: ReactNode;
 
 function PortalUserMenu() {
     const { auth } = usePage<AuthenticatedSharedData>().props;
-    const getInitials = useInitials();
 
     return (
         <DropdownMenu>
@@ -87,9 +93,9 @@ function PortalUserMenu() {
                 <button
                     type="button"
                     aria-label="Menu akun"
-                    className="bg-secondary-container text-on-secondary-container text-label-md focus-visible:ring-primary flex size-11 cursor-pointer items-center justify-center rounded-full focus-visible:ring-2 focus-visible:outline-none"
+                    className="focus-visible:ring-primary flex size-11 cursor-pointer items-center justify-center rounded-full focus-visible:ring-2 focus-visible:outline-none"
                 >
-                    {getInitials(auth.user.name)}
+                    <InitialsAvatar name={auth.user.name} />
                 </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-60">

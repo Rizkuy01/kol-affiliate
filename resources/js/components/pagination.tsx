@@ -18,8 +18,10 @@ export default function Pagination({ meta }: { meta: Paginated<unknown> }) {
                     {meta.links.map((link, index) => {
                         const label = decodeLabel(link.label);
                         const className = cn(
-                            'text-label-md tabular flex h-9 min-w-9 items-center justify-center rounded px-3',
-                            link.active ? 'bg-primary text-primary-foreground' : 'text-on-surface-variant hover:bg-surface-container-low',
+                            'text-label-md tabular flex h-8 min-w-8 items-center justify-center rounded-lg px-2.5 transition-colors duration-150',
+                            link.active
+                                ? 'bg-primary text-primary-foreground shadow-[0_1px_2px_rgba(0,83,106,0.3)]'
+                                : 'text-on-surface-variant hover:bg-surface-container',
                             !link.url && 'pointer-events-none opacity-40',
                         );
                         return (

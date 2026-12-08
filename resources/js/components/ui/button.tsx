@@ -5,14 +5,14 @@ import * as React from 'react';
 import { cn } from '@/lib/utils';
 
 const buttonVariants = cva(
-    'inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded text-label-lg ring-offset-background transition-colors duration-100 ease-out focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0',
+    'inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded text-label-lg ring-offset-background transition-[background-color,box-shadow,color] duration-150 ease-out active:translate-y-px focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0',
     {
         variants: {
             variant: {
-                default: 'bg-primary text-primary-foreground hover:bg-primary/90',
-                destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive/90',
-                outline: 'border border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low',
-                secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
+                default: 'bg-primary text-primary-foreground shadow-[0_1px_2px_rgba(0,83,106,0.3),inset_0_1px_0_rgba(255,255,255,0.12)] hover:bg-primary-strong',
+                destructive: 'bg-destructive text-destructive-foreground shadow-[0_1px_2px_rgba(147,0,10,0.3)] hover:bg-destructive/90',
+                outline: 'border border-outline-input bg-surface-container-lowest text-on-surface shadow-[0_1px_2px_rgba(15,40,55,0.05)] hover:bg-surface-container-low hover:border-outline-input',
+                secondary: 'bg-primary-soft text-on-primary-soft hover:bg-primary-soft/70',
                 ghost: 'text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface',
                 link: 'text-primary underline-offset-4 hover:underline',
             },

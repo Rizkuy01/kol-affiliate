@@ -1,5 +1,6 @@
 import InputError from '@/components/input-error';
 import PageHeader from '@/components/page-header';
+import SectionCard from '@/components/section-card';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -11,8 +12,8 @@ import { cn } from '@/lib/utils';
 import { type Option } from '@/types';
 import { type TalentDetail } from '@/types/talent';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { LoaderCircle, Lock, MapPin, Plus, Trash2, TriangleAlert } from 'lucide-react';
-import { FormEventHandler, type ReactNode } from 'react';
+import { AtSign, LoaderCircle, Lock, MapPin, NotebookPen, Plus, Trash2, TriangleAlert, UserRound } from 'lucide-react';
+import { FormEventHandler, type ComponentProps, type ReactNode } from 'react';
 
 interface Props {
     talent: TalentDetail | null;
@@ -195,7 +196,7 @@ export default function TalentFormPage({ talent, statuses, niches, platforms }: 
                     </div>
                 )}
 
-                <FormSection title="Data dasar">
+                <FormSection title="Data dasar" icon={UserRound} description="Identitas, kontak, dan kategori talent.">
                     <Field id="name" label="Nama" error={fieldError('name')}>
                         <Input
                             id="name"
@@ -294,6 +295,8 @@ export default function TalentFormPage({ talent, statuses, niches, platforms }: 
 
                 <FormSection
                     title="Akun sosial media"
+                    icon={AtSign}
+                    tone="violet"
                     action={
                         <Button
                             type="button"
@@ -396,6 +399,8 @@ export default function TalentFormPage({ talent, statuses, niches, platforms }: 
 
                 <FormSection
                     title="Alamat pengiriman"
+                    icon={MapPin}
+                    tone="amber"
                     action={
                         <Button
                             type="button"
@@ -523,7 +528,7 @@ export default function TalentFormPage({ talent, statuses, niches, platforms }: 
                     )}
                 </FormSection>
 
-                <FormSection title="Catatan internal">
+                <FormSection title="Catatan internal" icon={NotebookPen} tone="neutral">
                     <Field
                         id="internal_notes"
                         label="Catatan"
@@ -554,15 +559,11 @@ export default function TalentFormPage({ talent, statuses, niches, platforms }: 
     );
 }
 
-function FormSection({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
+function FormSection({ children, ...props }: ComponentProps<typeof SectionCard>) {
     return (
-        <section className="bg-surface-container-lowest border-outline-variant rounded-lg border p-6">
-            <div className="mb-5 flex items-center justify-between gap-3">
-                <h2 className="font-heading text-headline-sm text-on-surface">{title}</h2>
-                {action}
-            </div>
+        <SectionCard {...props}>
             <div className="flex flex-col gap-5">{children}</div>
-        </section>
+        </SectionCard>
     );
 }
 

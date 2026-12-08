@@ -12,13 +12,15 @@ export default function PortalHome({ talentName }: Props) {
         <PortalLayout title="Beranda">
             <Head title="Beranda" />
 
-            <div>
-                <h1 className="text-headline-md text-on-surface">Halo, {talentName}</h1>
-                <p className="text-body-md text-on-surface-variant mt-1">Selamat datang di portal talent.</p>
-            </div>
+            <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0a8fb0] via-[#00708c] to-[#00536a] p-5 text-white shadow-[var(--shadow-raised)]">
+                <div className="pointer-events-none absolute -top-16 -right-12 size-48 rounded-full bg-white/10 blur-2xl" aria-hidden="true" />
+                <p className="text-label-md relative text-white/75">Portal Talent</p>
+                <h1 className="text-headline-md relative mt-1">Halo, {talentName}</h1>
+                <p className="text-body-md relative mt-1 text-white/80">Selamat datang di portal talent.</p>
+            </section>
 
-            <section className="bg-surface-container-lowest border-outline-variant flex items-start gap-3 rounded-lg border p-4">
-                <span className="bg-primary-soft text-primary flex size-10 shrink-0 items-center justify-center rounded-md">
+            <section className="panel flex items-start gap-3 p-5">
+                <span className="bg-emerald-soft text-on-emerald-soft flex size-10 shrink-0 items-center justify-center rounded-xl">
                     <Handshake className="size-5" aria-hidden="true" />
                 </span>
                 <div>

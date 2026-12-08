@@ -1,5 +1,6 @@
 import AppLogo from '@/components/app-logo';
 import FlashMessage from '@/components/flash-message';
+import InitialsAvatar from '@/components/initials-avatar';
 import { mainNavigation, settingsNavigation } from '@/components/internal/navigation';
 import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
@@ -13,7 +14,6 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { useCan } from '@/hooks/use-can';
-import { useInitials } from '@/hooks/use-initials';
 import { cn } from '@/lib/utils';
 import { type AuthenticatedSharedData, type BreadcrumbItem, type NavItem } from '@/types';
 import { Link, router, usePage } from '@inertiajs/react';
@@ -36,19 +36,19 @@ export default function InternalLayout({ children, breadcrumbs = [] }: InternalL
 
     return (
         <div className="bg-surface flex min-h-svh">
-            <aside className="bg-surface-container-lowest border-outline-variant sticky top-0 hidden h-svh w-60 shrink-0 flex-col border-r p-4 lg:flex">
+            <aside className="sticky top-0 hidden h-svh w-64 shrink-0 flex-col px-3 py-5 lg:flex">
                 <SidebarContent />
             </aside>
 
             <div className="flex min-w-0 flex-1 flex-col">
-                <header className="bg-surface-container-lowest border-outline-variant sticky top-0 z-20 flex h-16 items-center gap-3 border-b px-4 md:px-6">
+                <header className="bg-surface/80 sticky top-0 z-20 flex h-16 items-center gap-3 px-4 backdrop-blur-md md:px-8 lg:pl-2">
                     <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
                         <SheetTrigger asChild>
                             <Button variant="ghost" size="icon-sm" className="lg:hidden" aria-label="Buka menu">
                                 <Menu className="size-5" />
                             </Button>
                         </SheetTrigger>
-                        <SheetContent side="left" className="bg-surface-container-lowest flex w-64 flex-col p-4">
+                        <SheetContent side="left" className="bg-surface flex w-72 flex-col px-3 py-5">
                             <SheetTitle className="sr-only">Menu utama</SheetTitle>
                             <SheetDescription className="sr-only">Navigasi Area Internal</SheetDescription>
                             <SidebarContent />
@@ -62,7 +62,7 @@ export default function InternalLayout({ children, breadcrumbs = [] }: InternalL
                     </div>
                 </header>
 
-                <main className="mx-auto flex w-full max-w-[1360px] flex-1 flex-col gap-6 p-4 md:p-6">
+                <main className="mx-auto flex w-full max-w-[1320px] flex-1 flex-col gap-6 px-4 pt-2 pb-10 md:px-8 lg:pl-2">
                     <FlashMessage />
                     {children}
                 </main>
@@ -78,21 +78,21 @@ function SidebarContent() {
     const settings = visible(settingsNavigation);
 
     return (
-        <div className="flex h-full flex-col justify-between gap-6">
-            <div className="flex flex-col gap-6">
-                <Link href={route('internal.dashboard')} className="px-2 pt-1">
-                    <AppLogo subtitle={auth.user.role_label} />
-                </Link>
-                <nav aria-label="Menu utama" className="flex flex-col gap-1">
-                    {visible(mainNavigation).map((item) => (
-                        <NavLink key={item.routeName} item={item} />
-                    ))}
-                </nav>
-            </div>
+        <div className="flex h-full flex-col gap-7">
+            <Link href={route('internal.dashboard')} className="px-2.5">
+                <AppLogo subtitle={auth.user.role_label} />
+            </Link>
+
+            <nav aria-label="Menu utama" className="flex flex-col gap-0.5">
+                <SectionLabel>Menu</SectionLabel>
+                {visible(mainNavigation).map((item) => (
+                    <NavLink key={item.routeName} item={item} />
+                ))}
+            </nav>
 
             {settings.length > 0 && (
-                <nav aria-label="Pengaturan" className="border-outline-variant flex flex-col gap-1 border-t pt-4">
-                    <p className="text-label-sm text-on-surface-variant px-3 pb-1 uppercase">Pengaturan</p>
+                <nav aria-label="Pengaturan" className="flex flex-col gap-0.5">
+                    <SectionLabel>Pengaturan</SectionLabel>
                     {settings.map((item) => (
                         <NavLink key={item.routeName} item={item} />
                     ))}
@@ -101,6 +101,19 @@ function SidebarContent() {
         </div>
     );
 }
+
+function SectionLabel({ children }: { children: ReactNode }) {
+    return <p className="text-label-sm text-outline px-2.5 pb-1.5 tracking-wider uppercase">{children}</p>;
+}
+
+/** Gaya item menu: aktif tampil sebagai "kartu" putih di atas latar abu. */
+const navItemClass = (active: boolean) =>
+    cn(
+        'text-label-lg flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 transition-[background-color,color,box-shadow] duration-150',
+        active
+            ? 'bg-surface-container-lowest text-on-surface shadow-[0_1px_2px_rgba(15,40,55,0.08),0_0_0_1px_rgba(15,40,55,0.04)]'
+            : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface',
+    );
 
 function NavLink({ item }: { item: NavItem }) {
     return item.children ? <NavGroup item={item} /> : <NavSingle item={item} />;
@@ -114,30 +127,28 @@ function NavGroup({ item }: { item: NavItem }) {
 
     return (
         <Collapsible open={open} onOpenChange={setOpen}>
-            <CollapsibleTrigger
-                className={cn(
-                    'text-label-lg flex w-full cursor-pointer items-center gap-3 rounded px-3 py-2 transition-colors duration-100',
-                    isActive ? 'text-primary' : 'text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface',
-                )}
-            >
-                <Icon className="size-5" aria-hidden="true" />
-                <span className="flex-1 text-left">{item.title}</span>
+            <CollapsibleTrigger className={navItemClass(false)}>
+                <Icon className={cn('size-[18px]', isActive && 'text-primary')} aria-hidden="true" />
+                <span className={cn('flex-1 text-left', isActive && 'text-on-surface')}>{item.title}</span>
                 <ChevronDown className={cn('size-4 transition-transform duration-200', open && 'rotate-180')} aria-hidden="true" />
             </CollapsibleTrigger>
             <CollapsibleContent className="overflow-hidden">
-                <ul className="border-outline-variant mt-1 ml-[22px] flex flex-col gap-0.5 border-l pl-3">
+                <ul className="border-outline-variant mt-0.5 mb-1 ml-[19px] flex flex-col gap-0.5 border-l pl-2.5">
                     {item.children!.map((child) => {
                         const childActive = route().current(child.routeName, child.params);
                         return (
-                            <li key={child.title}>
+                            <li key={child.title} className="relative">
+                                {childActive && (
+                                    <span className="bg-primary absolute top-1.5 bottom-1.5 -left-[11px] w-0.5 rounded-full" aria-hidden="true" />
+                                )}
                                 <Link
                                     href={route(child.routeName, child.params)}
                                     aria-current={childActive ? 'page' : undefined}
                                     className={cn(
-                                        'text-body-md block rounded px-3 py-1.5 transition-colors duration-100',
+                                        'text-body-md block rounded-lg px-2.5 py-1.5 transition-colors duration-150',
                                         childActive
-                                            ? 'bg-primary-soft text-primary font-semibold'
-                                            : 'text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface',
+                                            ? 'bg-surface-container-lowest text-on-surface font-semibold shadow-[0_1px_2px_rgba(15,40,55,0.08)]'
+                                            : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface',
                                     )}
                                 >
                                     {child.title}
@@ -156,15 +167,8 @@ function NavSingle({ item }: { item: NavItem }) {
     const Icon = item.icon;
 
     return (
-        <Link
-            href={route(item.routeName)}
-            aria-current={isActive ? 'page' : undefined}
-            className={cn(
-                'text-label-lg flex items-center gap-3 rounded px-3 py-2 transition-colors duration-100',
-                isActive ? 'bg-primary-soft text-primary' : 'text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface',
-            )}
-        >
-            <Icon className="size-5" aria-hidden="true" />
+        <Link href={route(item.routeName)} aria-current={isActive ? 'page' : undefined} className={navItemClass(isActive)}>
+            <Icon className={cn('size-[18px]', isActive && 'text-primary')} aria-hidden="true" />
             {item.title}
         </Link>
     );
@@ -200,18 +204,15 @@ function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
 
 function UserMenu() {
     const { auth } = usePage<AuthenticatedSharedData>().props;
-    const getInitials = useInitials();
 
     return (
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
                 <button
                     type="button"
-                    className="hover:bg-surface-container-low focus-visible:ring-primary flex cursor-pointer items-center gap-2.5 rounded px-2 py-1.5 focus-visible:ring-2 focus-visible:outline-none"
+                    className="hover:bg-surface-container-lowest focus-visible:ring-primary flex cursor-pointer items-center gap-2.5 rounded-xl py-1.5 pr-2 pl-1.5 transition-[background-color,box-shadow] duration-150 hover:shadow-[0_1px_2px_rgba(15,40,55,0.08)] focus-visible:ring-2 focus-visible:outline-none"
                 >
-                    <span className="bg-secondary-container text-on-secondary-container text-label-md flex size-8 items-center justify-center rounded-full">
-                        {getInitials(auth.user.name)}
-                    </span>
+                    <InitialsAvatar name={auth.user.name} size="sm" />
                     <span className="hidden text-left sm:block">
                         <span className="text-title-sm text-on-surface block leading-none">{auth.user.name}</span>
                         <span className="text-body-sm text-on-surface-variant mt-0.5 block">{auth.user.role_label}</span>

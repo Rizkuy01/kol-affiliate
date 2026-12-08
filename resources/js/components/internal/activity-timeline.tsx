@@ -3,6 +3,7 @@ import { cn } from '@/lib/utils';
 import { type ActivityEntry } from '@/types';
 import {
     ArrowRight,
+    ChevronRight,
     FileDown,
     FileUp,
     History,
@@ -38,6 +39,18 @@ const ICONS = {
     document_downloaded: FileDown,
 } as const;
 
+const TONES: Record<string, string> = {
+    created: 'bg-emerald-soft text-on-emerald-soft',
+    updated: 'bg-sky-soft text-on-sky-soft',
+    deleted: 'bg-error-container text-on-error-container',
+    login_failed: 'bg-error-container text-on-error-container',
+    login: 'bg-primary-soft text-on-primary-soft',
+    invitation_sent: 'bg-violet-soft text-on-violet-soft',
+    portal_activated: 'bg-violet-soft text-on-violet-soft',
+    password_changed: 'bg-amber-soft text-on-amber-soft',
+    password_reset: 'bg-amber-soft text-on-amber-soft',
+};
+
 /**
  * Riwayat aktivitas sebuah entitas (FR-LOG-04), terbaru di atas.
  * Hanya baca: tidak ada tindakan ubah/hapus log (FR-LOG-05).
@@ -56,26 +69,24 @@ export default function ActivityTimeline({ activities, emptyText = 'Belum ada ri
         <ol className="flex flex-col">
             {activities.map((activity, index) => {
                 const Icon = ICONS[activity.event as keyof typeof ICONS] ?? History;
-                const isWarning = activity.event === 'login_failed' || activity.event === 'deleted';
                 const isLast = index === activities.length - 1;
+                const hasDetails = activity.changes.length > 0 || activity.sensitive.length > 0;
 
                 return (
-                    <li key={activity.id} className="relative flex gap-3 pb-5 last:pb-0">
-                        {!isLast && <span className="bg-outline-variant absolute top-8 bottom-0 left-[15px] w-px" aria-hidden="true" />}
+                    <li key={activity.id} className="relative flex gap-3 pb-6 last:pb-0">
+                        {!isLast && <span className="bg-outline-variant absolute top-9 bottom-1 left-[15px] w-px" aria-hidden="true" />}
                         <span
                             className={cn(
                                 'flex size-8 shrink-0 items-center justify-center rounded-full',
-                                isWarning ? 'bg-error-container text-on-error-container' : 'bg-surface-container text-on-surface-variant',
+                                TONES[activity.event ?? ''] ?? 'bg-surface-container text-on-surface-variant',
                             )}
                         >
                             <Icon className="size-4" aria-hidden="true" />
                         </span>
 
-                        <div className="min-w-0 flex-1 pt-1">
-                            <p className="text-body-md text-on-surface">
-                                <span className="font-semibold">{activity.description}</span>
-                            </p>
-                            <p className="text-body-sm text-on-surface-variant">
+                        <div className="min-w-0 flex-1 pt-0.5">
+                            <p className="text-label-lg text-on-surface">{activity.description}</p>
+                            <p className="text-body-sm text-on-surface-variant mt-0.5">
                                 {activity.causer ?? 'Sistem'} · <time dateTime={activity.created_at}>{formatDateTime(activity.created_at)}</time>
                                 {activity.context?.ip && <> · IP {activity.context.ip}</>}
                             </p>
@@ -87,34 +98,49 @@ export default function ActivityTimeline({ activities, emptyText = 'Belum ada ri
                                 </p>
                             )}
 
-                            {(activity.changes.length > 0 || activity.sensitive.length > 0) && (
-                                <dl className="bg-surface-container-low text-body-sm mt-2 flex flex-col gap-1.5 rounded px-3 py-2">
-                                    {activity.changes.map((change) => (
-                                        <div key={change.field} className="grid gap-x-3 sm:grid-cols-[140px_1fr]">
-                                            <dt className="text-on-surface-variant">{change.field}</dt>
-                                            <dd className="text-on-surface flex min-w-0 flex-wrap items-center gap-1.5 break-words">
-                                                {activity.event === 'updated' && (
-                                                    <>
-                                                        <span className="text-on-surface-variant line-through">{change.old ?? '—'}</span>
-                                                        <ArrowRight className="text-on-surface-variant size-3.5 shrink-0" aria-label="menjadi" />
-                                                    </>
-                                                )}
-                                                <span>{change.new ?? '—'}</span>
-                                            </dd>
-                                        </div>
-                                    ))}
-                                    {activity.sensitive.map((group) => (
-                                        <div key={group} className="text-on-surface-variant flex items-center gap-1.5">
-                                            <LockKeyhole className="size-3.5 shrink-0" aria-hidden="true" />
-                                            <span>{group} diubah (nilai tidak dicatat)</span>
-                                        </div>
-                                    ))}
-                                </dl>
-                            )}
+                            {hasDetails &&
+                                (activity.event === 'created' ? (
+                                    <details className="group mt-1.5">
+                                        <summary className="text-label-md text-primary inline-flex cursor-pointer list-none items-center gap-1 select-none hover:underline [&::-webkit-details-marker]:hidden">
+                                            <ChevronRight className="size-3.5 transition-transform group-open:rotate-90" aria-hidden="true" />
+                                            Lihat data awal
+                                        </summary>
+                                        <ChangeList activity={activity} />
+                                    </details>
+                                ) : (
+                                    <ChangeList activity={activity} />
+                                ))}
                         </div>
                     </li>
                 );
             })}
         </ol>
+    );
+}
+
+function ChangeList({ activity }: { activity: ActivityEntry }) {
+    return (
+        <dl className="bg-surface-container-low/80 text-body-sm mt-2 flex flex-col gap-1.5 rounded-lg px-3 py-2.5">
+            {activity.changes.map((change) => (
+                <div key={change.field} className="grid gap-x-3 sm:grid-cols-[140px_1fr]">
+                    <dt className="text-on-surface-variant">{change.field}</dt>
+                    <dd className="text-on-surface flex min-w-0 flex-wrap items-center gap-1.5 break-words">
+                        {activity.event === 'updated' && (
+                            <>
+                                <span className="text-on-surface-variant line-through">{change.old ?? '—'}</span>
+                                <ArrowRight className="text-on-surface-variant size-3.5 shrink-0" aria-label="menjadi" />
+                            </>
+                        )}
+                        <span>{change.new ?? '—'}</span>
+                    </dd>
+                </div>
+            ))}
+            {activity.sensitive.map((group) => (
+                <div key={group} className="text-on-surface-variant flex items-center gap-1.5">
+                    <LockKeyhole className="size-3.5 shrink-0" aria-hidden="true" />
+                    <span>{group} diubah (nilai tidak dicatat)</span>
+                </div>
+            ))}
+        </dl>
     );
 }

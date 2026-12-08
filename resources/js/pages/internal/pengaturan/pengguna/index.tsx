@@ -1,4 +1,5 @@
 import ConfirmDialog from '@/components/confirm-dialog';
+import InitialsAvatar from '@/components/initials-avatar';
 import PageHeader from '@/components/page-header';
 import Pagination from '@/components/pagination';
 import { Badge } from '@/components/ui/badge';
@@ -98,7 +99,7 @@ export default function PenggunaIndex({ users, filters, roles }: Props) {
                 }
             />
 
-            <section className="bg-surface-container-lowest border-outline-variant rounded-lg border">
+            <section className="panel">
                 <form onSubmit={submitSearch} className="border-outline-variant grid gap-3 border-b p-4 md:grid-cols-[1fr_200px_200px]">
                     <div>
                         <Label htmlFor="cari" className="sr-only">
@@ -153,43 +154,48 @@ export default function PenggunaIndex({ users, filters, roles }: Props) {
                         {/* Desktop: tabel */}
                         <div className="hidden overflow-x-auto md:block">
                             <table className="w-full text-left">
-                                <thead className="bg-surface-container-low">
-                                    <tr className="text-label-md text-on-surface-variant">
-                                        <th scope="col" className="px-4 py-3">
+                                <thead className="bg-surface-container-low/60 border-outline-variant border-y">
+                                    <tr className="text-label-sm text-outline tracking-wider uppercase">
+                                        <th scope="col" className="px-5 py-3.5">
                                             Nama
                                         </th>
-                                        <th scope="col" className="px-4 py-3">
+                                        <th scope="col" className="px-5 py-3.5">
                                             Role
                                         </th>
-                                        <th scope="col" className="px-4 py-3">
+                                        <th scope="col" className="px-5 py-3.5">
                                             Status
                                         </th>
-                                        <th scope="col" className="px-4 py-3">
+                                        <th scope="col" className="px-5 py-3.5">
                                             Login terakhir
                                         </th>
-                                        <th scope="col" className="px-4 py-3">
+                                        <th scope="col" className="px-5 py-3.5">
                                             <span className="sr-only">Aksi</span>
                                         </th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-outline-variant/60 divide-y">
                                     {users.data.map((user) => (
-                                        <tr key={user.ulid} className="text-body-md">
-                                            <td className="px-4 py-3">
-                                                <p className="text-title-sm text-on-surface">
-                                                    {user.name}
-                                                    {user.is_self && <span className="text-on-surface-variant font-normal"> (Anda)</span>}
-                                                </p>
-                                                <p className="text-body-sm text-on-surface-variant">{user.email}</p>
+                                        <tr key={user.ulid} className="text-body-md hover:bg-surface-container-low/60 transition-colors duration-150">
+                                            <td className="px-5 py-3.5">
+                                                <div className="flex items-center gap-3">
+                                                    <InitialsAvatar name={user.name} />
+                                                    <div className="min-w-0">
+                                                        <p className="text-title-sm text-on-surface">
+                                                            {user.name}
+                                                            {user.is_self && <span className="text-on-surface-variant font-normal"> (Anda)</span>}
+                                                        </p>
+                                                        <p className="text-body-sm text-on-surface-variant">{user.email}</p>
+                                                    </div>
+                                                </div>
                                             </td>
-                                            <td className="px-4 py-3">
+                                            <td className="px-5 py-3.5">
                                                 <Badge variant="secondary">{user.role_label ?? '—'}</Badge>
                                             </td>
-                                            <td className="px-4 py-3">
+                                            <td className="px-5 py-3.5">
                                                 <StatusBadge active={user.is_active} />
                                             </td>
-                                            <td className="text-on-surface-variant tabular px-4 py-3">{formatDateTime(user.last_login_at)}</td>
-                                            <td className="px-4 py-3 text-right">
+                                            <td className="text-on-surface-variant tabular px-5 py-3.5">{formatDateTime(user.last_login_at)}</td>
+                                            <td className="px-5 py-3.5 text-right">
                                                 <UserActions user={user} onAction={setPending} />
                                             </td>
                                         </tr>
@@ -223,7 +229,7 @@ export default function PenggunaIndex({ users, filters, roles }: Props) {
                     </>
                 )}
 
-                <div className="border-outline-variant border-t p-4">
+                <div className="border-outline-variant border-t px-5 py-3.5">
                     <Pagination meta={users} />
                 </div>
             </section>
@@ -263,7 +269,15 @@ export default function PenggunaIndex({ users, filters, roles }: Props) {
 }
 
 function StatusBadge({ active }: { active: boolean }) {
-    return active ? <Badge variant="success">Aktif</Badge> : <Badge variant="neutral">Nonaktif</Badge>;
+    return active ? (
+        <Badge variant="success" dot>
+            Aktif
+        </Badge>
+    ) : (
+        <Badge variant="neutral" dot>
+            Nonaktif
+        </Badge>
+    );
 }
 
 function UserActions({ user, onAction }: { user: InternalUser; onAction: (action: PendingAction) => void }) {

@@ -35,7 +35,7 @@ export default function AkunLayout({ children, section }: { children: ReactNode;
                 })}
             </div>
 
-            <section className="bg-surface-container-lowest border-outline-variant max-w-2xl rounded-lg border p-6">{children}</section>
+            <section className="panel max-w-2xl p-6">{children}</section>
         </InternalLayout>
     );
 }
