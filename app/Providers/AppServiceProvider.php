@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -16,9 +17,13 @@ class AppServiceProvider extends ServiceProvider
 
     /**
      * Bootstrap any application services.
+     *
+     * Catatan: jangan menambahkan Gate::before yang meloloskan Superadmin.
+     * Superadmin tidak boleh melihat rekening/NPWP (SRS §3.5, BRL-17).
      */
     public function boot(): void
     {
-        //
+        // FR-AUTH-05: minimal 10 karakter, mengandung huruf dan angka.
+        Password::defaults(fn () => Password::min(10)->letters()->numbers());
     }
 }

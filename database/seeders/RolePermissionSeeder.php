@@ -15,46 +15,46 @@ class RolePermissionSeeder extends Seeder
      * Permission => daftar role yang memilikinya (SRS Lampiran A).
      */
     public const MATRIX = [
-        'users.manage'            => ['superadmin'],
-        'settings.manage'         => ['superadmin'],
-        'master.view'             => ['superadmin', 'admin', 'finance', 'management'],
+        'users.manage' => ['superadmin'],
+        'settings.manage' => ['superadmin'],
+        'master.view' => ['superadmin', 'admin', 'finance', 'management'],
 
-        'talents.view'            => ['superadmin', 'admin', 'finance', 'management'],
-        'talents.manage'          => ['admin'],
-        'talents.view_sensitive'  => ['admin', 'finance'],
-        'talents.invite'          => ['admin'],
-        'talents.anonymize'       => ['superadmin'],
+        'talents.view' => ['superadmin', 'admin', 'finance', 'management'],
+        'talents.manage' => ['admin'],
+        'talents.view_sensitive' => ['admin', 'finance'],
+        'talents.invite' => ['admin'],
+        'talents.anonymize' => ['superadmin'],
 
-        'campaigns.view'          => ['superadmin', 'admin', 'finance', 'management'],
-        'campaigns.manage'        => ['admin'],
+        'campaigns.view' => ['superadmin', 'admin', 'finance', 'management'],
+        'campaigns.manage' => ['admin'],
 
-        'collaborations.view'     => ['superadmin', 'admin', 'finance', 'management'],
-        'collaborations.manage'   => ['admin'],
+        'collaborations.view' => ['superadmin', 'admin', 'finance', 'management'],
+        'collaborations.manage' => ['admin'],
 
-        'products.view'           => ['superadmin', 'admin', 'finance', 'management'],
-        'products.manage'         => ['admin'],
+        'products.view' => ['superadmin', 'admin', 'finance', 'management'],
+        'products.manage' => ['admin'],
 
-        'shipments.view'          => ['superadmin', 'admin', 'management'],
-        'shipments.manage'        => ['admin'],
+        'shipments.view' => ['superadmin', 'admin', 'management'],
+        'shipments.manage' => ['admin'],
 
-        'deliverables.view'       => ['superadmin', 'admin', 'management'],
-        'deliverables.manage'     => ['admin'],
+        'deliverables.view' => ['superadmin', 'admin', 'management'],
+        'deliverables.manage' => ['admin'],
 
-        'payments.view'           => ['superadmin', 'admin', 'finance', 'management'],
-        'payments.create'         => ['admin'],
-        'payments.view_bank'      => ['admin', 'finance'],
-        'payments.mark_paid'      => ['finance'],
-        'payments.add_note'       => ['finance'],
+        'payments.view' => ['superadmin', 'admin', 'finance', 'management'],
+        'payments.create' => ['admin'],
+        'payments.view_bank' => ['admin', 'finance'],
+        'payments.mark_paid' => ['finance'],
+        'payments.add_note' => ['finance'],
 
-        'reports.operational'     => ['admin', 'management'],
-        'reports.finance'         => ['admin', 'finance', 'management'],
-        'reports.management'      => ['management'],
+        'reports.operational' => ['admin', 'management'],
+        'reports.finance' => ['admin', 'finance', 'management'],
+        'reports.management' => ['management'],
 
-        'export.data'             => ['superadmin', 'admin', 'finance', 'management'],
-        'activity_log.view'       => ['superadmin', 'admin', 'finance', 'management'],
-        'system.jobs.view'        => ['superadmin'],
+        'export.data' => ['superadmin', 'admin', 'finance', 'management'],
+        'activity_log.view' => ['superadmin', 'admin', 'finance', 'management'],
+        'system.jobs.view' => ['superadmin'],
 
-        'portal.access'           => ['talent'],
+        'portal.access' => ['talent'],
     ];
 
     public function run(): void

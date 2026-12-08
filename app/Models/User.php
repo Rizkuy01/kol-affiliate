@@ -2,32 +2,34 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Domain\Shared\Concerns\HasPublicUlid;
+use App\Domain\User\Enums\Role;
+use App\Domain\User\Notifications\ResetPasswordNotification;
 use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, HasRoles, Notifiable;
+    use HasFactory, HasPublicUlid, HasRoles, Notifiable;
 
     /**
-     * The attributes that are mass assignable.
-     *
      * @var list<string>
      */
     protected $fillable = [
         'name',
         'email',
         'password',
+        'is_active',
     ];
 
     /**
-     * The attributes that should be hidden for serialization.
-     *
      * @var list<string>
      */
     protected $hidden = [
@@ -36,8 +38,6 @@ class User extends Authenticatable
     ];
 
     /**
-     * Get the attributes that should be cast.
-     *
      * @return array<string, string>
      */
     protected function casts(): array
@@ -45,6 +45,58 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_active' => 'boolean',
+            'privacy_accepted_at' => 'datetime',
+            'last_login_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Email disimpan huruf kecil agar unik secara case-insensitive (SRS §4.2).
+     */
+    protected function email(): Attribute
+    {
+        return Attribute::make(set: fn (string $value) => Str::lower(trim($value)));
+    }
+
+    /**
+     * Role tunggal milik user, atau null jika belum ditetapkan.
+     */
+    public function role(): ?Role
+    {
+        $name = $this->getRoleNames()->first();
+
+        return $name ? Role::tryFrom($name) : null;
+    }
+
+    public function isInternal(): bool
+    {
+        return $this->role()?->isInternal() ?? false;
+    }
+
+    public function isTalent(): bool
+    {
+        return $this->role() === Role::Talent;
+    }
+
+    /**
+     * Halaman awal setelah login, sesuai role (SRS §3.3).
+     */
+    public function homeUrl(): string
+    {
+        return $this->isTalent() ? route('portal.home', absolute: false) : route('internal.dashboard', absolute: false);
+    }
+
+    /**
+     * @param  Builder<User>  $query
+     */
+    public function scopeInternal(Builder $query): void
+    {
+        $query->whereHas('roles', fn (Builder $q) => $q->whereIn('name', array_map(fn (Role $r) => $r->value, Role::internal())));
+    }
+
+    public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void
+    {
+        $this->notify(new ResetPasswordNotification($token));
     }
 }

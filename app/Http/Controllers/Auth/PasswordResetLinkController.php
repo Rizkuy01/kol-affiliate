@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -24,7 +26,7 @@ class PasswordResetLinkController extends Controller
     /**
      * Handle an incoming password reset link request.
      *
-     * @throws \Illuminate\Validation\ValidationException
+     * @throws ValidationException
      */
     public function store(Request $request): RedirectResponse
     {
@@ -32,10 +34,11 @@ class PasswordResetLinkController extends Controller
             'email' => 'required|email',
         ]);
 
-        Password::sendResetLink(
-            $request->only('email')
-        );
+        Password::sendResetLink([
+            'email' => Str::lower(trim((string) $request->input('email'))),
+        ]);
 
-        return back()->with('status', __('A reset link will be sent if the account exists.'));
+        // Pesan sama untuk email terdaftar maupun tidak, agar tidak membocorkan data akun.
+        return back()->with('status', __('passwords.sent_if_exists'));
     }
 }

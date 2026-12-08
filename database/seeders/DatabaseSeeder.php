@@ -24,6 +24,8 @@ class DatabaseSeeder extends Seeder
             ['Admin KOL', 'admin@kol.test', 'admin'],
             ['Finance', 'finance@kol.test', 'finance'],
             ['Management', 'management@kol.test', 'management'],
+            // Sementara belum terhubung ke data talent; ditautkan saat modul Talent dibuat.
+            ['Talent Uji', 'talent@kol.test', 'talent'],
         ];
 
         foreach ($users as [$name, $email, $role]) {
