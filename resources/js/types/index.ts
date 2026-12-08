@@ -1,40 +1,73 @@
 import { LucideIcon } from 'lucide-react';
 
+export type RoleValue = 'superadmin' | 'admin' | 'finance' | 'management' | 'talent';
+
+/** Data user yang login (App\Http\Resources\AuthUserResource). */
+export interface AuthUser {
+    ulid: string;
+    name: string;
+    email: string;
+    role: RoleValue | null;
+    role_label: string | null;
+    permissions: string[];
+}
+
 export interface Auth {
-    user: User;
+    user: AuthUser | null;
 }
 
-export interface BreadcrumbItem {
-    title: string;
-    href: string;
-}
-
-export interface NavGroup {
-    title: string;
-    items: NavItem[];
-}
-
-export interface NavItem {
-    title: string;
-    url: string;
-    icon?: LucideIcon | null;
-    isActive?: boolean;
+export interface Flash {
+    success?: string | null;
+    error?: string | null;
 }
 
 export interface SharedData {
     name: string;
-    quote: { message: string; author: string };
     auth: Auth;
+    flash: Flash;
+    errors: Record<string, string>;
     [key: string]: unknown;
 }
 
-export interface User {
-    id: number;
-    name: string;
-    email: string;
-    avatar?: string;
-    email_verified_at: string | null;
-    created_at: string;
-    updated_at: string;
-    [key: string]: unknown; // This allows for additional properties...
+/** SharedData pada halaman yang dilindungi middleware `auth`. */
+export interface AuthenticatedSharedData extends SharedData {
+    auth: { user: AuthUser };
+}
+
+export interface BreadcrumbItem {
+    title: string;
+    href?: string;
+}
+
+export interface NavItem {
+    title: string;
+    /** Nama route Ziggy tujuan. */
+    routeName: string;
+    /** Nama route Ziggy untuk menandai menu aktif (mendukung wildcard, mis. "internal.pengaturan.*"). */
+    active: string;
+    icon: LucideIcon;
+    /** Permission yang dibutuhkan agar menu tampil. */
+    permission?: string;
+}
+
+export interface Option<T extends string = string> {
+    value: T;
+    label: string;
+}
+
+export interface PaginationLink {
+    url: string | null;
+    label: string;
+    active: boolean;
+}
+
+export interface Paginated<T> {
+    data: T[];
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    total: number;
+    from: number | null;
+    to: number | null;
+    links: PaginationLink[];
 }

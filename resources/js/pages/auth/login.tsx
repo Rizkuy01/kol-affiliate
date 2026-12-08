@@ -3,12 +3,13 @@ import { LoaderCircle } from 'lucide-react';
 import { FormEventHandler } from 'react';
 
 import InputError from '@/components/input-error';
+import PasswordInput from '@/components/password-input';
 import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import AuthLayout from '@/layouts/auth-layout';
+import GuestLayout from '@/layouts/guest-layout';
 
 interface LoginForm {
     email: string;
@@ -22,7 +23,7 @@ interface LoginProps {
 }
 
 export default function Login({ status, canResetPassword }: LoginProps) {
-    const { data, setData, post, processing, errors, reset } = useForm<LoginForm>({
+    const { data, setData, post, processing, errors, reset } = useForm<Required<LoginForm>>({
         email: '',
         password: '',
         remember: false,
@@ -36,63 +37,66 @@ export default function Login({ status, canResetPassword }: LoginProps) {
     };
 
     return (
-        <AuthLayout title="Log in to your account" description="Enter your email and password below to log in">
-            <Head title="Log in" />
+        <GuestLayout title="KOL & Affiliate Management" description="Masuk untuk melanjutkan ke workspace Anda." showAccessNotice>
+            <Head title="Masuk" />
 
-            <form className="flex flex-col gap-6" onSubmit={submit}>
-                <div className="grid gap-6">
-                    <div className="grid gap-2">
-                        <Label htmlFor="email">Email address</Label>
-                        <Input
-                            id="email"
-                            type="email"
-                            required
-                            autoFocus
-                            tabIndex={1}
-                            autoComplete="email"
-                            value={data.email}
-                            onChange={(e) => setData('email', e.target.value)}
-                            placeholder="email@example.com"
-                        />
-                        <InputError message={errors.email} />
-                    </div>
+            {status && (
+                <p role="status" className="bg-success-container text-on-success-container text-body-md rounded px-4 py-3">
+                    {status}
+                </p>
+            )}
 
-                    <div className="grid gap-2">
-                        <div className="flex items-center">
-                            <Label htmlFor="password">Password</Label>
-                            {canResetPassword && (
-                                <TextLink href={route('password.request')} className="ml-auto text-sm" tabIndex={5}>
-                                    Forgot password?
-                                </TextLink>
-                            )}
-                        </div>
-                        <Input
-                            id="password"
-                            type="password"
-                            required
-                            tabIndex={2}
-                            autoComplete="current-password"
-                            value={data.password}
-                            onChange={(e) => setData('password', e.target.value)}
-                            placeholder="Password"
-                        />
-                        <InputError message={errors.password} />
-                    </div>
-
-                    <div className="flex items-center space-x-3">
-                        <Checkbox id="remember" name="remember" tabIndex={3} />
-                        <Label htmlFor="remember">Remember me</Label>
-                    </div>
-
-                    <Button type="submit" className="mt-4 w-full" tabIndex={4} disabled={processing}>
-                        {processing && <LoaderCircle className="h-4 w-4 animate-spin" />}
-                        Log in
-                    </Button>
+            <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
+                <div className="flex flex-col gap-1.5">
+                    <Label htmlFor="email" className="text-label-md">
+                        Email
+                    </Label>
+                    <Input
+                        id="email"
+                        type="email"
+                        required
+                        autoFocus
+                        autoComplete="email"
+                        inputMode="email"
+                        value={data.email}
+                        onChange={(e) => setData('email', e.target.value)}
+                        placeholder="nama@perusahaan.co.id"
+                        aria-invalid={Boolean(errors.email)}
+                    />
+                    <InputError message={errors.email} />
                 </div>
 
-            </form>
+                <div className="flex flex-col gap-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                        <Label htmlFor="password" className="text-label-md">
+                            Password
+                        </Label>
+                        {canResetPassword && <TextLink href={route('password.request')}>Lupa password?</TextLink>}
+                    </div>
+                    <PasswordInput
+                        id="password"
+                        required
+                        autoComplete="current-password"
+                        value={data.password}
+                        onChange={(e) => setData('password', e.target.value)}
+                        placeholder="Masukkan password"
+                        aria-invalid={Boolean(errors.password)}
+                    />
+                    <InputError message={errors.password} />
+                </div>
 
-            {status && <div className="mb-4 text-center text-sm font-medium text-green-600">{status}</div>}
-        </AuthLayout>
+                <div className="flex items-center gap-2 pt-1">
+                    <Checkbox id="remember" checked={data.remember} onCheckedChange={(checked) => setData('remember', checked === true)} />
+                    <Label htmlFor="remember" className="text-body-sm text-on-surface-variant cursor-pointer font-normal">
+                        Ingat sesi saya (30 hari)
+                    </Label>
+                </div>
+
+                <Button type="submit" className="mt-2 w-full" disabled={processing}>
+                    {processing && <LoaderCircle className="animate-spin" />}
+                    Masuk
+                </Button>
+            </form>
+        </GuestLayout>
     );
 }

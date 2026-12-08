@@ -1,0 +1,45 @@
+import AppLogoIcon from '@/components/app-logo-icon';
+import { ShieldCheck } from 'lucide-react';
+import { type ReactNode } from 'react';
+
+interface GuestLayoutProps {
+    children: ReactNode;
+    title: string;
+    description?: string;
+    /** Tampilkan catatan bahwa pendaftaran publik tidak tersedia. */
+    showAccessNotice?: boolean;
+}
+
+/**
+ * Layout halaman bersama: /login, /forgot-password, /reset-password (SRS §3.3).
+ * Mengacu pada mockup ref/auth_login_*.html.
+ */
+export default function GuestLayout({ children, title, description, showAccessNotice = false }: GuestLayoutProps) {
+    return (
+        <main className="bg-surface flex min-h-svh flex-col items-center justify-center p-6">
+            <div className="flex w-full max-w-md flex-col gap-6">
+                <div className="flex flex-col items-center gap-3 text-center">
+                    <AppLogoIcon size="lg" />
+                    <div>
+                        <h1 className="text-headline-md text-on-surface">{title}</h1>
+                        {description && <p className="text-body-md text-on-surface-variant mt-1">{description}</p>}
+                    </div>
+                </div>
+
+                <section className="bg-surface-container-lowest border-outline-variant flex flex-col gap-6 rounded-lg border p-6">
+                    {children}
+
+                    {showAccessNotice && (
+                        <div className="border-outline-variant flex items-start gap-2.5 border-t pt-4">
+                            <ShieldCheck className="text-primary mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                            <p className="text-body-sm text-on-surface-variant text-pretty">
+                                Akun internal dikelola oleh Superadmin. Akun talent diaktifkan melalui undangan Admin; pendaftaran publik tidak
+                                tersedia.
+                            </p>
+                        </div>
+                    )}
+                </section>
+            </div>
+        </main>
+    );
+}
