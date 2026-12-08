@@ -42,6 +42,6 @@ class DatabaseSeeder extends Seeder
             )->syncRoles([$role]);
         }
 
-        $this->call([TalentDemoSeeder::class, CampaignDemoSeeder::class]);
+        $this->call([TalentDemoSeeder::class, CampaignDemoSeeder::class, CollaborationDemoSeeder::class]);
     }
 }

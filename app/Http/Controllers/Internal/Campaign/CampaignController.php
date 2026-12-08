@@ -7,12 +7,14 @@ use App\Domain\Campaign\Actions\ChangeCampaignStatus;
 use App\Domain\Campaign\Actions\SaveCampaign;
 use App\Domain\Campaign\Enums\CampaignStatus;
 use App\Domain\Campaign\Models\Campaign;
+use App\Domain\Collaboration\Models\Collaboration;
 use App\Domain\Shared\Support\PerPage;
 use App\Domain\Shared\Support\SearchTerm;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Internal\CampaignRequest;
 use App\Http\Resources\Internal\ActivityResource;
 use App\Http\Resources\Internal\CampaignResource;
+use App\Http\Resources\Internal\CollaborationResource;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -94,13 +96,20 @@ class CampaignController extends Controller
         $campaign->load('pic');
         $user = $request->user();
 
+        $collaborations = $campaign->collaborations()
+            ->visibleTo($user)
+            ->with(['talent', 'campaign', 'pic'])
+            ->latest('id')
+            ->get();
+
         return Inertia::render('internal/campaign/show', [
             'campaign' => CampaignResource::make($campaign)->resolve($request),
-            // FR-CMP-03: diisi dari collaboration, produk, pembayaran, dan konten
-            // setelah modul-modul tersebut tersedia.
+            'collaborations' => CollaborationResource::collection($collaborations)->resolve($request),
+            // FR-CMP-03: nilai barter, pembayaran, dan konten diisi setelah modul
+            // Produk, Pembayaran, dan Konten tersedia.
             'summary' => [
-                'collaborations' => 0,
-                'talents' => 0,
+                'collaborations' => $collaborations->count(),
+                'talents' => $collaborations->pluck('talent_id')->unique()->count(),
                 'barter_value' => 0,
                 'payment_submitted' => 0,
                 'payment_paid' => 0,
@@ -111,6 +120,7 @@ class CampaignController extends Controller
                 ? ActivityResource::collection($history->for($campaign))->resolve($request)
                 : null,
             'can' => [
+                'createCollaboration' => $user->can('create', Collaboration::class) && $campaign->acceptsCollaborations(),
                 'update' => $user->can('update', $campaign),
                 'changeStatus' => $user->can('changeStatus', $campaign),
                 'delete' => $user->can('delete', $campaign),

@@ -5,6 +5,8 @@ use App\Domain\User\Enums\Role;
 use App\Http\Controllers\Internal\Akun\PasswordController;
 use App\Http\Controllers\Internal\Akun\ProfileController;
 use App\Http\Controllers\Internal\Campaign\CampaignController;
+use App\Http\Controllers\Internal\Collaboration\CollaborationController;
+use App\Http\Controllers\Internal\Collaboration\DocumentController;
 use App\Http\Controllers\Internal\DashboardController;
 use App\Http\Controllers\Internal\Pengaturan\MasterDataController;
 use App\Http\Controllers\Internal\Pengaturan\UserController;
@@ -34,6 +36,8 @@ Route::prefix('app')
             Route::get('/', [TalentController::class, 'index'])->name('index');
             Route::get('create', [TalentController::class, 'create'])->name('create');
             Route::post('/', [TalentController::class, 'store'])->name('store');
+            Route::get('cari', [TalentController::class, 'lookup'])->name('lookup');
+            Route::post('cepat', [TalentController::class, 'quickStore'])->middleware('throttle:30,1')->name('quick-store');
             Route::get('{talent}', [TalentController::class, 'show'])->name('show');
             Route::get('{talent}/edit', [TalentController::class, 'edit'])->name('edit');
             Route::put('{talent}', [TalentController::class, 'update'])->name('update');
@@ -46,6 +50,22 @@ Route::prefix('app')
                 ->middleware('throttle:6,1')
                 ->name('undangan');
             Route::patch('{talent}/akun-portal/status', [PortalAccountController::class, 'toggle'])->name('akun-portal.status');
+        });
+
+        // Kerja sama / collaboration (FR-COL). Otorisasi rinci di CollaborationPolicy.
+        Route::prefix('collaboration')->name('collaboration.')->group(function () {
+            Route::get('/', [CollaborationController::class, 'index'])->name('index');
+            Route::get('create', [CollaborationController::class, 'create'])->name('create');
+            Route::post('/', [CollaborationController::class, 'store'])->name('store');
+            Route::get('{collaboration}', [CollaborationController::class, 'show'])->name('show');
+            Route::get('{collaboration}/edit', [CollaborationController::class, 'edit'])->name('edit');
+            Route::put('{collaboration}', [CollaborationController::class, 'update'])->name('update');
+            Route::patch('{collaboration}/status', [CollaborationController::class, 'changeStatus'])->name('status');
+            Route::delete('{collaboration}', [CollaborationController::class, 'destroy'])->name('destroy');
+
+            Route::post('{collaboration}/dokumen', [DocumentController::class, 'store'])->middleware('throttle:30,1')->name('dokumen.store');
+            Route::get('{collaboration}/dokumen/{attachment}', [DocumentController::class, 'download'])->name('dokumen.download');
+            Route::delete('{collaboration}/dokumen/{attachment}', [DocumentController::class, 'destroy'])->name('dokumen.destroy');
         });
 
         // Campaign (FR-CMP). Otorisasi rinci di CampaignPolicy.

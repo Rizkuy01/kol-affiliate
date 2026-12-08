@@ -1,6 +1,7 @@
 import ConfirmDialog from '@/components/confirm-dialog';
 import InitialsAvatar from '@/components/initials-avatar';
 import ActivityTimeline from '@/components/internal/activity-timeline';
+import CollaborationList from '@/components/internal/collaboration/collaboration-list';
 import SectionCard from '@/components/section-card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -9,6 +10,7 @@ import InternalLayout from '@/layouts/internal-layout';
 import { formatDate, formatNumber, formatRupiah } from '@/lib/format';
 import { type ActivityEntry } from '@/types';
 import { type Campaign, type CampaignStatusValue, type CampaignSummary } from '@/types/campaign';
+import { type Collaboration } from '@/types/collaboration';
 import { Head, Link, router } from '@inertiajs/react';
 import {
     Ban,
@@ -21,6 +23,7 @@ import {
     Megaphone,
     Pencil,
     Play,
+    Plus,
     Target,
     Trash2,
     UserRound,
@@ -31,8 +34,9 @@ import { useState, type ReactNode } from 'react';
 interface Props {
     campaign: Campaign;
     summary: CampaignSummary;
+    collaborations: Collaboration[];
     activities: ActivityEntry[] | null;
-    can: { update: boolean; changeStatus: boolean; delete: boolean };
+    can: { update: boolean; changeStatus: boolean; delete: boolean; createCollaboration: boolean };
 }
 
 type PendingAction = { type: 'status'; status: CampaignStatusValue } | { type: 'delete' } | null;
@@ -64,7 +68,7 @@ const STATUS_ACTIONS: Record<
     },
 };
 
-export default function CampaignShow({ campaign, summary, activities, can }: Props) {
+export default function CampaignShow({ campaign, summary, collaborations, activities, can }: Props) {
     const [pending, setPending] = useState<PendingAction>(null);
     const [processing, setProcessing] = useState(false);
 
@@ -212,11 +216,22 @@ export default function CampaignShow({ campaign, summary, activities, can }: Pro
                         </dl>
                     </SectionCard>
 
-                    <SectionCard title="Kerja sama" icon={Handshake} tone="violet">
-                        <div className="border-outline-variant text-on-surface-variant rounded-xl border border-dashed px-4 py-8 text-center">
-                            <p className="text-body-md">Belum ada kerja sama di campaign ini.</p>
-                            <p className="text-body-sm mt-1">Kerja sama dihubungkan ke campaign saat dibuat di modul Kerja sama.</p>
-                        </div>
+                    <SectionCard
+                        title="Kerja sama"
+                        icon={Handshake}
+                        tone="violet"
+                        action={
+                            can.createCollaboration && (
+                                <Button variant="outline" size="sm" asChild>
+                                    <Link href={route('internal.collaboration.create', { campaign: campaign.ulid })}>
+                                        <Plus />
+                                        Buat kerja sama
+                                    </Link>
+                                </Button>
+                            )
+                        }
+                    >
+                        <CollaborationList collaborations={collaborations} show="talent" emptyText="Belum ada kerja sama di campaign ini." />
                     </SectionCard>
 
                     {activities && (

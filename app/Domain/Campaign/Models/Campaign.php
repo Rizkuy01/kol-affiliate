@@ -4,6 +4,7 @@ namespace App\Domain\Campaign\Models;
 
 use App\Domain\ActivityLog\Concerns\LogsBusinessActivity;
 use App\Domain\Campaign\Enums\CampaignStatus;
+use App\Domain\Collaboration\Models\Collaboration;
 use App\Domain\Shared\Concerns\HasPublicUlid;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -12,6 +13,7 @@ use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
@@ -66,6 +68,20 @@ class Campaign extends Model
     public function pic(): BelongsTo
     {
         return $this->belongsTo(User::class, 'pic_user_id');
+    }
+
+    /**
+     * @return HasMany<Collaboration, $this>
+     */
+    public function collaborations(): HasMany
+    {
+        return $this->hasMany(Collaboration::class);
+    }
+
+    /** Collaboration hanya dapat dihubungkan ke campaign yang belum selesai/dibatalkan. */
+    public function acceptsCollaborations(): bool
+    {
+        return ! $this->trashed() && ! $this->status->isFinal();
     }
 
     // --- Activity log (FR-LOG) ---

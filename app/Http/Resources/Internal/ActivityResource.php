@@ -41,7 +41,7 @@ class ActivityResource extends JsonResource
             ];
         }
 
-        $context = Arr::only((array) $properties->get('context', []), ['ip', 'email']);
+        $context = Arr::only((array) $properties->get('context', []), ['ip', 'email', 'file']);
 
         return [
             'id' => $this->id,

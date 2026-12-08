@@ -1,6 +1,7 @@
 import ConfirmDialog from '@/components/confirm-dialog';
 import InitialsAvatar from '@/components/initials-avatar';
 import ActivityTimeline from '@/components/internal/activity-timeline';
+import CollaborationList from '@/components/internal/collaboration/collaboration-list';
 import SensitiveDataDialog from '@/components/internal/talent/sensitive-data-dialog';
 import SectionCard from '@/components/section-card';
 import { Badge } from '@/components/ui/badge';
@@ -9,6 +10,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import InternalLayout from '@/layouts/internal-layout';
 import { formatDate, formatDateTime, formatFileSize, formatNumber, formatPhone } from '@/lib/format';
 import { type ActivityEntry } from '@/types';
+import { type Collaboration } from '@/types/collaboration';
 import { type TalentDetail, type TalentDocument, type TalentSensitive } from '@/types/talent';
 import { Head, Link, router } from '@inertiajs/react';
 import {
@@ -26,6 +28,7 @@ import {
     MapPin,
     Pencil,
     Phone,
+    Plus,
     Power,
     Send,
     ShieldCheck,
@@ -42,12 +45,15 @@ interface Props {
     /** Null jika pengguna tidak memiliki `talents.view_sensitive`. */
     sensitive: TalentSensitive | null;
     activities: ActivityEntry[] | null;
+    /** Null jika pengguna tidak dapat melihat kerja sama. */
+    collaborations: Collaboration[] | null;
+    canCreateCollaboration: boolean;
     can: { update: boolean; delete: boolean; updateSensitive: boolean; managePortalAccount: boolean };
 }
 
 type PendingAction = 'delete' | 'invite' | 'toggle-portal' | null;
 
-export default function TalentShow({ talent, sensitive, activities, can }: Props) {
+export default function TalentShow({ talent, sensitive, activities, collaborations, canCreateCollaboration, can }: Props) {
     const [pending, setPending] = useState<PendingAction>(null);
     const [processing, setProcessing] = useState(false);
     const [sensitiveOpen, setSensitiveOpen] = useState(false);
@@ -245,11 +251,25 @@ export default function TalentShow({ talent, sensitive, activities, can }: Props
                         )}
                     </SectionCard>
 
-                    <SectionCard title="Kerja sama" icon={Handshake} tone="emerald">
-                        <div className="border-outline-variant text-on-surface-variant rounded-xl border border-dashed px-4 py-6 text-center">
-                            <p className="text-body-md">Belum ada kerja sama dengan talent ini.</p>
-                        </div>
-                    </SectionCard>
+                    {collaborations && (
+                        <SectionCard
+                            title="Kerja sama"
+                            icon={Handshake}
+                            tone="emerald"
+                            action={
+                                canCreateCollaboration && (
+                                    <Button variant="outline" size="sm" asChild>
+                                        <Link href={route('internal.collaboration.create', { talent: talent.ulid })}>
+                                            <Plus />
+                                            Buat kerja sama
+                                        </Link>
+                                    </Button>
+                                )
+                            }
+                        >
+                            <CollaborationList collaborations={collaborations} show="campaign" emptyText="Belum ada kerja sama dengan talent ini." />
+                        </SectionCard>
+                    )}
 
                     {activities && (
                         <SectionCard title="Riwayat" icon={History} tone="sky">

@@ -11,6 +11,7 @@ import {
     CircleCheck,
     Contact,
     Database,
+    Handshake,
     Layers,
     Megaphone,
     Plus,
@@ -32,7 +33,7 @@ const ROADMAP = [
     { label: 'Riwayat aktivitas', done: true },
     { label: 'Talent', done: true },
     { label: 'Campaign', done: true },
-    { label: 'Kerja sama', done: false },
+    { label: 'Kerja sama', done: true },
     { label: 'Pengiriman produk', done: false },
     { label: 'Konten', done: false },
     { label: 'Pembayaran', done: false },
@@ -100,6 +101,14 @@ export default function Dashboard({ talentStats }: Props) {
                                 icon={Megaphone}
                                 title="Campaign"
                                 text="Periode, tujuan, dan PIC campaign."
+                            />
+                        )}
+                        {can('collaborations.view') && (
+                            <QuickLink
+                                href={route('internal.collaboration.index')}
+                                icon={Handshake}
+                                title="Kerja sama"
+                                text="Kesepakatan, dokumen, dan status kerja sama."
                             />
                         )}
                         {can('master.view') && (

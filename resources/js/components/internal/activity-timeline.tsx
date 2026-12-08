@@ -6,6 +6,7 @@ import {
     ChevronRight,
     FileDown,
     FileUp,
+    FileX,
     History,
     KeyRound,
     LockKeyhole,
@@ -37,6 +38,7 @@ const ICONS = {
     portal_activated: UserCheck,
     document_uploaded: FileUp,
     document_downloaded: FileDown,
+    document_deleted: FileX,
 } as const;
 
 const TONES: Record<string, string> = {
@@ -95,6 +97,12 @@ export default function ActivityTimeline({ activities, emptyText = 'Belum ada ri
                                 <p className="text-body-sm text-on-surface-variant mt-1">
                                     {activity.event === 'login_failed' ? 'Email yang dicoba: ' : 'Email: '}
                                     <span className="font-mono">{activity.context.email}</span>
+                                </p>
+                            )}
+
+                            {activity.context?.file && (
+                                <p className="text-body-sm text-on-surface-variant mt-1">
+                                    File: <span className="text-on-surface">{activity.context.file}</span>
                                 </p>
                             )}
 

@@ -3,6 +3,7 @@
 namespace App\Domain\Talent\Models;
 
 use App\Domain\ActivityLog\Concerns\LogsBusinessActivity;
+use App\Domain\Collaboration\Models\Collaboration;
 use App\Domain\MasterData\Models\Niche;
 use App\Domain\Shared\Concerns\HasPublicUlid;
 use App\Domain\Shared\Enums\DocumentCategory;
@@ -134,6 +135,14 @@ class Talent extends Model
     public function niches(): BelongsToMany
     {
         return $this->belongsToMany(Niche::class, 'talent_niche')->orderBy('name');
+    }
+
+    /**
+     * @return HasMany<Collaboration, $this>
+     */
+    public function collaborations(): HasMany
+    {
+        return $this->hasMany(Collaboration::class);
     }
 
     /**

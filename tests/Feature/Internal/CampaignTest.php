@@ -197,11 +197,11 @@ describe('daftar', function () {
         $this->actingAs($this->admin)->get("/app/campaign/{$campaign->ulid}")
             ->assertInertia(fn (Assert $page) => $page
                 ->component('internal/campaign/show')
-                ->where('can', ['update' => true, 'changeStatus' => true, 'delete' => false])
+                ->where('can', ['createCollaboration' => true, 'update' => true, 'changeStatus' => true, 'delete' => false])
                 ->where('campaign.next_statuses.0.value', 'completed')
             );
 
         $this->actingAs(userWithRole(Role::Finance))->get("/app/campaign/{$campaign->ulid}")
-            ->assertInertia(fn (Assert $page) => $page->where('can', ['update' => false, 'changeStatus' => false, 'delete' => false]));
+            ->assertInertia(fn (Assert $page) => $page->where('can', ['createCollaboration' => false, 'update' => false, 'changeStatus' => false, 'delete' => false]));
     });
 });

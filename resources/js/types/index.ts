@@ -93,5 +93,5 @@ export interface ActivityEntry {
     changes: { field: string; old: string | null; new: string | null }[];
     /** Kelompok data terenkripsi yang berubah; nilainya tidak pernah dicatat. */
     sensitive: string[];
-    context: { ip?: string; email?: string } | null;
+    context: { ip?: string; email?: string; file?: string } | null;
 }

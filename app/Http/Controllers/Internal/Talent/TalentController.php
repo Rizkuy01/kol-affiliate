@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Internal\Talent;
 
 use App\Domain\ActivityLog\ActivityHistory;
+use App\Domain\Collaboration\Models\Collaboration;
 use App\Domain\MasterData\Models\MasterDataModel;
 use App\Domain\MasterData\Models\Niche;
 use App\Domain\MasterData\Models\Platform;
@@ -17,10 +18,12 @@ use App\Domain\Talent\Support\DuplicateTalentFinder;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Internal\TalentRequest;
 use App\Http\Resources\Internal\ActivityResource;
+use App\Http\Resources\Internal\CollaborationResource;
 use App\Http\Resources\Internal\TalentListResource;
 use App\Http\Resources\Internal\TalentResource;
 use App\Http\Resources\Internal\TalentSensitiveResource;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -107,6 +110,62 @@ class TalentController extends Controller
         return to_route('internal.talent.show', $talent)->with('success', "Talent {$talent->name} ditambahkan.");
     }
 
+    /**
+     * Pencarian talent untuk pilihan di form lain, mis. form collaboration (FR-COL-01).
+     * Respons JSON, maksimal 10 hasil.
+     */
+    public function lookup(Request $request): JsonResponse
+    {
+        Gate::authorize('viewAny', Talent::class);
+
+        $term = trim((string) $request->query('q', ''));
+
+        $talents = Talent::query()
+            ->with('socialAccounts')
+            ->when($term !== '', fn (Builder $q) => $this->search($q, $term))
+            ->orderBy('name')
+            ->limit(10)
+            ->get();
+
+        return response()->json($talents->map(fn (Talent $talent) => $this->lookupItem($talent))->all());
+    }
+
+    /**
+     * Tambah talent cepat dari form lain tanpa meninggalkan halaman (FR-COL-02).
+     * Hanya data dasar; profil lengkap dilengkapi di halaman talent.
+     */
+    public function quickStore(Request $request, SaveTalent $save, DuplicateTalentFinder $finder): JsonResponse
+    {
+        Gate::authorize('create', Talent::class);
+
+        $request->merge(['email' => filled($request->input('email')) ? trim((string) $request->input('email')) : null]);
+
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:150'],
+            'email' => ['nullable', 'email', 'max:150'],
+            'phone' => ['nullable', 'string', TalentRequest::PHONE_RULE],
+            'is_kol' => ['boolean'],
+            'is_affiliate' => ['boolean'],
+        ], [], ['name' => 'nama', 'phone' => 'nomor telepon']);
+
+        if (! $request->boolean('is_kol') && ! $request->boolean('is_affiliate')) {
+            throw ValidationException::withMessages(['is_kol' => 'Pilih minimal satu tipe: KOL atau Affiliate.']);
+        }
+
+        if (! $request->boolean('confirm_duplicate')) {
+            $this->warnAboutDuplicates($finder, $data);
+        }
+
+        $talent = $save->handle(new Talent, [
+            ...$data,
+            'is_kol' => $request->boolean('is_kol'),
+            'is_affiliate' => $request->boolean('is_affiliate'),
+            'status' => TalentStatus::Active->value,
+        ]);
+
+        return response()->json($this->lookupItem($talent->load('socialAccounts')), 201);
+    }
+
     public function show(Request $request, Talent $talent, ActivityHistory $history): Response
     {
         Gate::authorize('view', $talent);
@@ -116,6 +175,12 @@ class TalentController extends Controller
 
         return Inertia::render('internal/talent/show', [
             'talent' => TalentResource::make($talent)->resolve($request),
+            'collaborations' => $user->can('viewAny', Collaboration::class)
+                ? CollaborationResource::collection(
+                    $talent->collaborations()->visibleTo($user)->with(['talent', 'campaign', 'pic'])->latest('id')->get(),
+                )->resolve($request)
+                : null,
+            'canCreateCollaboration' => $user->can('create', Collaboration::class),
             'sensitive' => $user->can('viewSensitive', $talent)
                 ? TalentSensitiveResource::make($talent)->resolve($request)
                 : null,
@@ -212,6 +277,25 @@ class TalentController extends Controller
     /**
      * @param  array<string, mixed>  $data
      */
+    /**
+     * @return array{id: int, ulid: string, name: string, type_label: string|null, is_kol: bool, is_affiliate: bool, username: string|null, status_label: string}
+     */
+    private function lookupItem(Talent $talent): array
+    {
+        $account = $talent->socialAccounts->first();
+
+        return [
+            'id' => $talent->id,
+            'ulid' => $talent->ulid,
+            'name' => $talent->name,
+            'type_label' => $talent->type()?->label(),
+            'is_kol' => $talent->is_kol,
+            'is_affiliate' => $talent->is_affiliate,
+            'username' => $account ? '@'.$account->username : null,
+            'status_label' => $talent->status->label(),
+        ];
+    }
+
     private function warnAboutDuplicates(DuplicateTalentFinder $finder, array $data): void
     {
         $duplicates = $finder->find($data['email'] ?? null, $data['phone'] ?? null, $data['social_accounts'] ?? []);
