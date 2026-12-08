@@ -8,9 +8,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import InternalLayout from '@/layouts/internal-layout';
-import { cn } from '@/lib/utils';
 import { type Option, type Paginated } from '@/types';
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, router } from '@inertiajs/react';
 import { Pencil, Plus, Power, Search } from 'lucide-react';
 import { FormEventHandler, useState } from 'react';
 
@@ -21,14 +20,13 @@ interface Filters {
 
 interface Props {
     jenis: MasterDataJenis;
-    types: Option[];
     rows: Paginated<MasterDataRow>;
     filters: Filters;
     canManage: boolean;
     documentCategories: Option[];
 }
 
-export default function MasterDataIndex({ jenis, types, rows, filters, canManage, documentCategories }: Props) {
+export default function MasterDataIndex({ jenis, rows, filters, canManage, documentCategories }: Props) {
     const [form, setForm] = useState<Filters>(filters);
     const [editing, setEditing] = useState<MasterDataRow | null>(null);
     const [formOpen, setFormOpen] = useState(false);
@@ -76,16 +74,12 @@ export default function MasterDataIndex({ jenis, types, rows, filters, canManage
     const hasFilters = filters.cari !== '' || filters.status !== '';
 
     return (
-        <InternalLayout breadcrumbs={[{ title: 'Pengaturan' }, { title: 'Master data' }, { title: jenis.label }]}>
+        <InternalLayout breadcrumbs={[{ title: 'Master data' }, { title: jenis.label }]}>
             <Head title={`Master data — ${jenis.label}`} />
 
             <PageHeader
-                title="Master data"
-                description={
-                    canManage
-                        ? 'Kelola daftar pilihan yang dipakai di seluruh aplikasi.'
-                        : 'Daftar pilihan yang dipakai di seluruh aplikasi. Hanya Superadmin yang dapat mengubahnya.'
-                }
+                title={jenis.label}
+                description={canManage ? jenis.description : `${jenis.description} Hanya Superadmin yang dapat mengubahnya.`}
                 actions={
                     canManage && (
                         <Button onClick={() => openForm(null)}>
@@ -96,32 +90,9 @@ export default function MasterDataIndex({ jenis, types, rows, filters, canManage
                 }
             />
 
-            <nav aria-label="Jenis master data" className="border-outline-variant -mx-4 overflow-x-auto border-b px-4 md:mx-0 md:px-0">
-                <ul className="flex min-w-max gap-1">
-                    {types.map((type) => {
-                        const active = type.value === jenis.value;
-                        return (
-                            <li key={type.value}>
-                                <Link
-                                    href={route('internal.pengaturan.master.index', { jenis: type.value })}
-                                    aria-current={active ? 'page' : undefined}
-                                    className={cn(
-                                        'text-label-lg -mb-px block border-b-2 px-4 py-2.5 whitespace-nowrap transition-colors duration-100',
-                                        active ? 'border-primary text-primary' : 'text-on-surface-variant hover:text-on-surface border-transparent',
-                                    )}
-                                >
-                                    {type.label}
-                                </Link>
-                            </li>
-                        );
-                    })}
-                </ul>
-            </nav>
-
             <section className="bg-surface-container-lowest border-outline-variant rounded-lg border">
                 <div className="border-outline-variant border-b p-4">
-                    <p className="text-body-md text-on-surface-variant">{jenis.description}</p>
-                    <form onSubmit={submitSearch} className="mt-3 grid gap-3 md:grid-cols-[1fr_200px]">
+                    <form onSubmit={submitSearch} className="grid gap-3 md:grid-cols-[1fr_200px]">
                         <div>
                             <Label htmlFor="cari" className="sr-only">
                                 Cari {jenis.label}

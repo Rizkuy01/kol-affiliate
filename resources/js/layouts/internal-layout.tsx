@@ -2,6 +2,7 @@ import AppLogo from '@/components/app-logo';
 import FlashMessage from '@/components/flash-message';
 import { mainNavigation, settingsNavigation } from '@/components/internal/navigation';
 import { Button } from '@/components/ui/button';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -102,6 +103,55 @@ function SidebarContent() {
 }
 
 function NavLink({ item }: { item: NavItem }) {
+    return item.children ? <NavGroup item={item} /> : <NavSingle item={item} />;
+}
+
+/** Menu dengan submenu: klik untuk buka/tutup; otomatis terbuka jika salah satu submenu aktif. */
+function NavGroup({ item }: { item: NavItem }) {
+    const isActive = route().current(item.active);
+    const [open, setOpen] = useState(isActive);
+    const Icon = item.icon;
+
+    return (
+        <Collapsible open={open} onOpenChange={setOpen}>
+            <CollapsibleTrigger
+                className={cn(
+                    'text-label-lg flex w-full cursor-pointer items-center gap-3 rounded px-3 py-2 transition-colors duration-100',
+                    isActive ? 'text-primary' : 'text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface',
+                )}
+            >
+                <Icon className="size-5" aria-hidden="true" />
+                <span className="flex-1 text-left">{item.title}</span>
+                <ChevronDown className={cn('size-4 transition-transform duration-200', open && 'rotate-180')} aria-hidden="true" />
+            </CollapsibleTrigger>
+            <CollapsibleContent className="overflow-hidden">
+                <ul className="border-outline-variant mt-1 ml-[22px] flex flex-col gap-0.5 border-l pl-3">
+                    {item.children!.map((child) => {
+                        const childActive = route().current(child.routeName, child.params);
+                        return (
+                            <li key={child.title}>
+                                <Link
+                                    href={route(child.routeName, child.params)}
+                                    aria-current={childActive ? 'page' : undefined}
+                                    className={cn(
+                                        'text-body-md block rounded px-3 py-1.5 transition-colors duration-100',
+                                        childActive
+                                            ? 'bg-primary-soft text-primary font-semibold'
+                                            : 'text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface',
+                                    )}
+                                >
+                                    {child.title}
+                                </Link>
+                            </li>
+                        );
+                    })}
+                </ul>
+            </CollapsibleContent>
+        </Collapsible>
+    );
+}
+
+function NavSingle({ item }: { item: NavItem }) {
     const isActive = route().current(item.active);
     const Icon = item.icon;
 

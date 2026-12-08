@@ -50,7 +50,6 @@ class MasterDataController extends Controller
                 'description' => $jenis->description(),
                 'extra_fields' => $jenis->extraFields(),
             ],
-            'types' => array_map(fn (MasterDataType $t) => ['value' => $t->value, 'label' => $t->label()], MasterDataType::cases()),
             'rows' => $rows,
             'filters' => [
                 'cari' => $filters['cari'] ?? '',

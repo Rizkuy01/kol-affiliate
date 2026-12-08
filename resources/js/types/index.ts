@@ -39,10 +39,19 @@ export interface BreadcrumbItem {
     href?: string;
 }
 
+export interface NavSubItem {
+    title: string;
+    routeName: string;
+    /** Parameter route; juga dipakai untuk menandai submenu aktif. */
+    params?: Record<string, string>;
+}
+
 export interface NavItem {
     title: string;
-    /** Nama route Ziggy tujuan. */
+    /** Nama route Ziggy tujuan. Untuk menu ber-submenu, dipakai sebagai cadangan. */
     routeName: string;
+    /** Submenu; jika ada, menu induk menjadi tombol buka/tutup. */
+    children?: NavSubItem[];
     /** Nama route Ziggy untuk menandai menu aktif (mendukung wildcard, mis. "internal.pengaturan.*"). */
     active: string;
     icon: LucideIcon;

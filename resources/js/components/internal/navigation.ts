@@ -1,12 +1,29 @@
 import { type NavItem } from '@/types';
 import { Database, LayoutDashboard, Users } from 'lucide-react';
 
+const masterDataRoute = 'internal.pengaturan.master.index';
+
 /**
  * Menu sidebar Area Internal. Item hanya tampil jika user memiliki `permission`
  * (SRS §6.1). Modul baru menambahkan itemnya di sini saat route-nya tersedia.
  */
 export const mainNavigation: NavItem[] = [
     { title: 'Dashboard', routeName: 'internal.dashboard', active: 'internal.dashboard', icon: LayoutDashboard },
+    {
+        title: 'Master data',
+        routeName: 'internal.pengaturan.master.home',
+        active: 'internal.pengaturan.master.*',
+        icon: Database,
+        permission: 'master.view',
+        // Slug harus sama dengan App\Domain\MasterData\Enums\MasterDataType.
+        children: [
+            { title: 'Ekspedisi', routeName: masterDataRoute, params: { jenis: 'ekspedisi' } },
+            { title: 'Platform', routeName: masterDataRoute, params: { jenis: 'platform' } },
+            { title: 'Format konten', routeName: masterDataRoute, params: { jenis: 'format-konten' } },
+            { title: 'Niche', routeName: masterDataRoute, params: { jenis: 'niche' } },
+            { title: 'Jenis pembayaran', routeName: masterDataRoute, params: { jenis: 'jenis-pembayaran' } },
+        ],
+    },
 ];
 
 export const settingsNavigation: NavItem[] = [
@@ -16,12 +33,5 @@ export const settingsNavigation: NavItem[] = [
         active: 'internal.pengaturan.pengguna.*',
         icon: Users,
         permission: 'users.manage',
-    },
-    {
-        title: 'Master data',
-        routeName: 'internal.pengaturan.master.home',
-        active: 'internal.pengaturan.master.*',
-        icon: Database,
-        permission: 'master.view',
     },
 ];

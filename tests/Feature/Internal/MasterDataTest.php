@@ -27,7 +27,6 @@ describe('akses', function () {
             ->assertInertia(fn (Assert $page) => $page
                 ->component('internal/pengaturan/master/index')
                 ->where('jenis.value', $jenis->value)
-                ->has('types', 5)
                 ->where('canManage', true));
     })->with(MasterDataType::cases());
 
