@@ -39,3 +39,33 @@ export function formatRupiah(value: number | string | null | undefined): string 
     if (value === null || value === undefined || value === '') return '—';
     return `Rp${currencyFormatter.format(Number(value))}`;
 }
+
+/** "+6281234567890" → "0812-3456-7890" (nomor Indonesia); nomor lain ditampilkan apa adanya. */
+export function formatPhone(value: string | null | undefined): string {
+    if (!value) return '—';
+    if (!value.startsWith('+62')) return value;
+    const local = '0' + value.slice(3);
+    return local.replace(/^(\d{4})(\d{4})(\d+)$/, '$1-$2-$3');
+}
+
+/** "182000" → "182.000" */
+export function formatNumber(value: number | null | undefined): string {
+    if (value === null || value === undefined) return '—';
+    return currencyFormatter.format(value);
+}
+
+/** Ukuran file: "1,2 MB", "340 KB". */
+export function formatFileSize(bytes: number): string {
+    if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toLocaleString('id-ID', { maximumFractionDigits: 1 })} MB`;
+    return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+}
+
+/** Inisial untuk avatar: "Nadia Kusuma" → "NK". */
+export function initials(name: string): string {
+    return name
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((part) => part[0]?.toUpperCase() ?? '')
+        .join('');
+}

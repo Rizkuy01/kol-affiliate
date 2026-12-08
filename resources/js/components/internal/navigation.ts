@@ -1,5 +1,5 @@
 import { type NavItem } from '@/types';
-import { Database, LayoutDashboard, Users } from 'lucide-react';
+import { Contact, Database, LayoutDashboard, Users } from 'lucide-react';
 
 const masterDataRoute = 'internal.pengaturan.master.index';
 
@@ -9,6 +9,7 @@ const masterDataRoute = 'internal.pengaturan.master.index';
  */
 export const mainNavigation: NavItem[] = [
     { title: 'Dashboard', routeName: 'internal.dashboard', active: 'internal.dashboard', icon: LayoutDashboard },
+    { title: 'Talent', routeName: 'internal.talent.index', active: 'internal.talent.*', icon: Contact, permission: 'talents.view' },
     {
         title: 'Master data',
         routeName: 'internal.pengaturan.master.home',

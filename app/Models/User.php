@@ -4,12 +4,14 @@ namespace App\Models;
 
 use App\Domain\ActivityLog\Concerns\LogsBusinessActivity;
 use App\Domain\Shared\Concerns\HasPublicUlid;
+use App\Domain\Talent\Models\Talent;
 use App\Domain\User\Enums\Role;
 use App\Domain\User\Notifications\ResetPasswordNotification;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
@@ -110,6 +112,16 @@ class User extends Authenticatable
     public function isTalent(): bool
     {
         return $this->role() === Role::Talent;
+    }
+
+    /**
+     * Data talent yang ditautkan ke akun portal ini (`talents.user_id`).
+     *
+     * @return HasOne<Talent, $this>
+     */
+    public function talent(): HasOne
+    {
+        return $this->hasOne(Talent::class);
     }
 
     /**

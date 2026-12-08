@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Portal;
 
+use App\Domain\Talent\Models\Talent;
 use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -11,8 +13,13 @@ use Inertia\Response;
  */
 class HomeController extends Controller
 {
-    public function __invoke(): Response
+    public function __invoke(Request $request): Response
     {
-        return Inertia::render('portal/home');
+        /** @var Talent $talent Diisi middleware `talent.linked`. */
+        $talent = $request->attributes->get('talent');
+
+        return Inertia::render('portal/home', [
+            'talentName' => $talent->name,
+        ]);
     }
 }

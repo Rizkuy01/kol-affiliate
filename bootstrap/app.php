@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureTalentIsLinked;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\HandleInertiaRequests;
 use Illuminate\Foundation\Application;
@@ -29,6 +30,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => RoleMiddleware::class,
             'permission' => PermissionMiddleware::class,
+            'talent.linked' => EnsureTalentIsLinked::class,
         ]);
 
         $middleware->redirectGuestsTo(fn () => route('login'));

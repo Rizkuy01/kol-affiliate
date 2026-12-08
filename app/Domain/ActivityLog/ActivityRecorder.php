@@ -50,13 +50,19 @@ class ActivityRecorder
      *
      * @param  array<string, mixed>  $context  Keterangan tambahan yang ikut ditampilkan.
      */
-    public function action(Model $subject, string $event, string $description, array $context = []): ?Activity
+    public function action(Model $subject, string $event, string $description, array $context = [], ?Model $causer = null): ?Activity
     {
-        return activity(self::LOG_DATA)
+        $logger = activity(self::LOG_DATA)
             ->performedOn($subject)
             ->event($event)
-            ->withProperties(['model' => $subject::class] + ($context === [] ? [] : ['context' => $context]))
-            ->log($description);
+            ->withProperties(['model' => $subject::class] + ($context === [] ? [] : ['context' => $context]));
+
+        // Bawaan: pengguna yang sedang login. Diisi eksplisit untuk tamu, mis. aktivasi undangan.
+        if ($causer) {
+            $logger->causedBy($causer);
+        }
+
+        return $logger->log($description);
     }
 
     /**

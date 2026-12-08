@@ -3,7 +3,10 @@
 namespace App\Providers;
 
 use App\Domain\ActivityLog\Listeners\LogAuthenticationEvents;
+use App\Domain\Talent\Models\Talent;
+use App\Domain\Talent\Policies\TalentPolicy;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -29,5 +32,8 @@ class AppServiceProvider extends ServiceProvider
         Password::defaults(fn () => Password::min(10)->letters()->numbers());
 
         Event::subscribe(LogAuthenticationEvents::class);
+
+        // Model berada di app/Domain, jadi policy didaftarkan eksplisit.
+        Gate::policy(Talent::class, TalentPolicy::class);
     }
 }

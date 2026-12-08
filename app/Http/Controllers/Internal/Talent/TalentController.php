@@ -1,0 +1,238 @@
+<?php
+
+namespace App\Http\Controllers\Internal\Talent;
+
+use App\Domain\ActivityLog\ActivityHistory;
+use App\Domain\MasterData\Models\MasterDataModel;
+use App\Domain\MasterData\Models\Niche;
+use App\Domain\MasterData\Models\Platform;
+use App\Domain\Shared\Support\SocialUsername;
+use App\Domain\Talent\Actions\SaveTalent;
+use App\Domain\Talent\Enums\TalentStatus;
+use App\Domain\Talent\Enums\TalentType;
+use App\Domain\Talent\Models\Talent;
+use App\Domain\Talent\Support\DuplicateTalentFinder;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Internal\TalentRequest;
+use App\Http\Resources\Internal\ActivityResource;
+use App\Http\Resources\Internal\TalentListResource;
+use App\Http\Resources\Internal\TalentResource;
+use App\Http\Resources\Internal\TalentSensitiveResource;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/**
+ * Daftar, form, dan detail talent (FR-TAL-01–06, SRS §6.1 `/app/talent`).
+ */
+class TalentController extends Controller
+{
+    public function index(Request $request): Response
+    {
+        Gate::authorize('viewAny', Talent::class);
+
+        $filters = $request->validate([
+            'tipe' => ['nullable', Rule::enum(TalentType::class)],
+            'cari' => ['nullable', 'string', 'max:100'],
+            'status' => ['nullable', Rule::enum(TalentStatus::class)],
+            'niche' => ['nullable', 'integer'],
+            'platform' => ['nullable', 'integer'],
+        ]);
+
+        $talents = Talent::query()
+            ->with(['niches', 'socialAccounts.platform'])
+            ->when($filters['tipe'] ?? null, fn (Builder $q, string $tipe) => TalentType::from($tipe)->apply($q))
+            ->when($filters['cari'] ?? null, fn (Builder $q, string $term) => $this->search($q, $term))
+            ->when($filters['status'] ?? null, fn (Builder $q, string $status) => $q->where('status', $status))
+            ->when($filters['niche'] ?? null, fn (Builder $q, int $id) => $q->whereHas('niches', fn (Builder $n) => $n->whereKey($id)))
+            ->when($filters['platform'] ?? null, fn (Builder $q, int $id) => $q->whereHas('socialAccounts', fn (Builder $s) => $s->where('platform_id', $id)))
+            ->orderBy('name')
+            ->paginate(25)
+            ->withQueryString()
+            ->through(fn (Talent $talent) => TalentListResource::make($talent)->resolve($request));
+
+        $statusCounts = Talent::query()->select('status', DB::raw('count(*) as total'))->groupBy('status')->pluck('total', 'status');
+
+        return Inertia::render('internal/talent/index', [
+            'talents' => $talents,
+            'filters' => [
+                'tipe' => $filters['tipe'] ?? '',
+                'cari' => $filters['cari'] ?? '',
+                'status' => $filters['status'] ?? '',
+                'niche' => (string) ($filters['niche'] ?? ''),
+                'platform' => (string) ($filters['platform'] ?? ''),
+            ],
+            'summary' => [
+                'total' => (int) $statusCounts->sum(),
+                'active' => (int) ($statusCounts[TalentStatus::Active->value] ?? 0),
+                'prospect' => (int) ($statusCounts[TalentStatus::Prospect->value] ?? 0),
+            ],
+            'statuses' => TalentStatus::options(),
+            'niches' => $this->options(Niche::query()->orderBy('name')),
+            'platforms' => $this->options(Platform::query()->orderBy('name')),
+            'canCreate' => $request->user()->can('create', Talent::class),
+        ]);
+    }
+
+    public function create(): Response
+    {
+        Gate::authorize('create', Talent::class);
+
+        return Inertia::render('internal/talent/form', [
+            'talent' => null,
+            ...$this->formOptions(),
+        ]);
+    }
+
+    public function store(TalentRequest $request, SaveTalent $save, DuplicateTalentFinder $finder): RedirectResponse
+    {
+        Gate::authorize('create', Talent::class);
+
+        $data = $request->validated();
+
+        if (! $request->boolean('confirm_duplicate')) {
+            $this->warnAboutDuplicates($finder, $data);
+        }
+
+        $talent = $save->handle(new Talent, $data);
+
+        return to_route('internal.talent.show', $talent)->with('success', "Talent {$talent->name} ditambahkan.");
+    }
+
+    public function show(Request $request, Talent $talent, ActivityHistory $history): Response
+    {
+        Gate::authorize('view', $talent);
+
+        $talent->load(['niches', 'socialAccounts.platform', 'addresses', 'user', 'latestInvitation.sender', 'attachments']);
+        $user = $request->user();
+
+        return Inertia::render('internal/talent/show', [
+            'talent' => TalentResource::make($talent)->resolve($request),
+            'sensitive' => $user->can('viewSensitive', $talent)
+                ? TalentSensitiveResource::make($talent)->resolve($request)
+                : null,
+            'activities' => $user->can('viewActivity', $talent)
+                ? ActivityResource::collection($history->for($talent))->resolve($request)
+                : null,
+            'can' => [
+                'update' => $user->can('update', $talent),
+                'delete' => $user->can('delete', $talent),
+                'updateSensitive' => $user->can('updateSensitive', $talent),
+                'managePortalAccount' => $user->can('managePortalAccount', $talent),
+            ],
+        ]);
+    }
+
+    public function edit(Request $request, Talent $talent): Response
+    {
+        Gate::authorize('update', $talent);
+
+        $talent->load(['niches', 'socialAccounts.platform', 'addresses', 'user', 'latestInvitation']);
+
+        return Inertia::render('internal/talent/form', [
+            'talent' => TalentResource::make($talent)->resolve($request),
+            ...$this->formOptions($talent),
+        ]);
+    }
+
+    public function update(TalentRequest $request, Talent $talent, SaveTalent $save): RedirectResponse
+    {
+        Gate::authorize('update', $talent);
+
+        $save->handle($talent, $request->validated());
+
+        return to_route('internal.talent.show', $talent)->with('success', 'Perubahan data talent disimpan.');
+    }
+
+    /**
+     * FR-TAL-06: soft delete; data dan riwayatnya tetap ada. Akun portal ikut dinonaktifkan.
+     */
+    public function destroy(Talent $talent): RedirectResponse
+    {
+        Gate::authorize('delete', $talent);
+
+        DB::transaction(function () use ($talent) {
+            $talent->user?->update(['is_active' => false]);
+            $talent->delete();
+        });
+
+        return to_route('internal.talent.index')->with('success', "Talent {$talent->name} dihapus.");
+    }
+
+    /**
+     * @param  Builder<Talent>  $query
+     */
+    private function search(Builder $query, string $term): void
+    {
+        $like = '%'.mb_strtolower(trim($term)).'%';
+        $username = '%'.SocialUsername::normalize($term).'%';
+        $digits = ltrim((string) preg_replace('/\D+/', '', $term), '0');
+
+        $query->where(function (Builder $q) use ($like, $username, $digits) {
+            $q->whereRaw('LOWER(name) LIKE ?', [$like])
+                ->orWhere('email', 'like', $like)
+                ->orWhereHas('socialAccounts', fn (Builder $s) => $s->where('username', 'like', $username));
+
+            // Telepon disimpan +62...; cocokkan tanpa awalan 0 agar "0812" menemukan "+62812".
+            if (strlen($digits) >= 4) {
+                $q->orWhere('phone', 'like', '%'.$digits.'%');
+            }
+        });
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private function warnAboutDuplicates(DuplicateTalentFinder $finder, array $data): void
+    {
+        $duplicates = $finder->find($data['email'] ?? null, $data['phone'] ?? null, $data['social_accounts'] ?? []);
+
+        if ($duplicates === []) {
+            return;
+        }
+
+        $list = implode('; ', array_map(
+            fn (array $d) => $d['name'].' ('.implode(', ', $d['reasons']).')',
+            $duplicates,
+        ));
+
+        throw ValidationException::withMessages([
+            'duplicate' => "Kemungkinan data ganda dengan talent yang sudah ada: {$list}.",
+        ]);
+    }
+
+    /**
+     * Pilihan form: master data aktif, ditambah yang sudah terpasang walaupun nonaktif.
+     *
+     * @return array<string, mixed>
+     */
+    private function formOptions(?Talent $talent = null): array
+    {
+        $nicheIds = $talent?->niches->pluck('id')->all() ?? [];
+        $platformIds = $talent?->socialAccounts->pluck('platform_id')->all() ?? [];
+
+        return [
+            'statuses' => TalentStatus::options(),
+            'niches' => $this->options(Niche::query()->where(fn (Builder $q) => $q->where('is_active', true)->orWhereIn('id', $nicheIds))->orderBy('name')),
+            'platforms' => $this->options(Platform::query()->where(fn (Builder $q) => $q->where('is_active', true)->orWhereIn('id', $platformIds))->orderBy('name')),
+        ];
+    }
+
+    /**
+     * @param  Builder<MasterDataModel>  $query
+     * @return list<array{value: string, label: string}>
+     */
+    private function options(Builder $query): array
+    {
+        return $query->get(['id', 'name'])
+            ->map(fn ($row) => ['value' => (string) $row->id, 'label' => $row->name])
+            ->values()
+            ->all();
+    }
+}

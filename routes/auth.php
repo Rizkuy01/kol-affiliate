@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\ConfirmablePasswordController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
+use App\Http\Controllers\Auth\TalentInvitationController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -23,7 +24,19 @@ Route::middleware('guest')->group(function () {
 
     Route::post('reset-password', [NewPasswordController::class, 'store'])
         ->name('password.store');
+
+    // Aktivasi akun portal talent (FR-INV-04–06)
+    Route::get('invitation/{token}', [TalentInvitationController::class, 'show'])
+        ->where('token', '[A-Za-z0-9]{64}')
+        ->name('invitation.show');
+    Route::post('invitation/{token}', [TalentInvitationController::class, 'store'])
+        ->where('token', '[A-Za-z0-9]{64}')
+        ->middleware('throttle:10,1')
+        ->name('invitation.store');
 });
+
+// Pemberitahuan Privasi: dapat dibuka tamu dan talent kapan saja (FR-PDP-01, FR-PTL-10)
+Route::inertia('privasi', 'privacy')->name('privacy');
 
 Route::middleware('auth')->group(function () {
     Route::get('confirm-password', [ConfirmablePasswordController::class, 'show'])

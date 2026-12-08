@@ -27,7 +27,7 @@ class DatabaseSeeder extends Seeder
             ['Admin KOL', 'admin@kol.test', 'admin'],
             ['Finance', 'finance@kol.test', 'finance'],
             ['Management', 'management@kol.test', 'management'],
-            // Sementara belum terhubung ke data talent; ditautkan saat modul Talent dibuat.
+            // Ditautkan ke talent "Nadia Kusuma" oleh TalentDemoSeeder.
             ['Talent Uji', 'talent@kol.test', 'talent'],
         ];
 
@@ -41,5 +41,7 @@ class DatabaseSeeder extends Seeder
                 ],
             )->syncRoles([$role]);
         }
+
+        $this->call(TalentDemoSeeder::class);
     }
 }

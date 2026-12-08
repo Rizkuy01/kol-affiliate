@@ -7,6 +7,9 @@ use App\Http\Controllers\Internal\Akun\ProfileController;
 use App\Http\Controllers\Internal\DashboardController;
 use App\Http\Controllers\Internal\Pengaturan\MasterDataController;
 use App\Http\Controllers\Internal\Pengaturan\UserController;
+use App\Http\Controllers\Internal\Talent\PortalAccountController;
+use App\Http\Controllers\Internal\Talent\SensitiveDataController;
+use App\Http\Controllers\Internal\Talent\TalentController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -24,6 +27,25 @@ Route::prefix('app')
         Route::patch('akun', [ProfileController::class, 'update'])->name('akun.update');
         Route::get('akun/password', [PasswordController::class, 'edit'])->name('akun.password.edit');
         Route::put('akun/password', [PasswordController::class, 'update'])->name('akun.password.update');
+
+        // Talent (FR-TAL, FR-INV). Otorisasi rinci di TalentPolicy.
+        Route::prefix('talent')->name('talent.')->group(function () {
+            Route::get('/', [TalentController::class, 'index'])->name('index');
+            Route::get('create', [TalentController::class, 'create'])->name('create');
+            Route::post('/', [TalentController::class, 'store'])->name('store');
+            Route::get('{talent}', [TalentController::class, 'show'])->name('show');
+            Route::get('{talent}/edit', [TalentController::class, 'edit'])->name('edit');
+            Route::put('{talent}', [TalentController::class, 'update'])->name('update');
+            Route::delete('{talent}', [TalentController::class, 'destroy'])->name('destroy');
+
+            Route::post('{talent}/data-sensitif', [SensitiveDataController::class, 'update'])->name('sensitif.update');
+            Route::get('{talent}/dokumen/{attachment}', [SensitiveDataController::class, 'download'])->name('dokumen');
+
+            Route::post('{talent}/undangan', [PortalAccountController::class, 'invite'])
+                ->middleware('throttle:6,1')
+                ->name('undangan');
+            Route::patch('{talent}/akun-portal/status', [PortalAccountController::class, 'toggle'])->name('akun-portal.status');
+        });
 
         Route::prefix('pengaturan')->name('pengaturan.')->group(function () {
             // Pengguna internal (Superadmin)

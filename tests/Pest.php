@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Talent\Models\Talent;
 use App\Domain\User\Enums\Role;
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
@@ -32,5 +33,12 @@ pest()->extend(TestCase::class)
  */
 function userWithRole(Role $role, array $attributes = []): User
 {
-    return User::factory()->role($role)->create($attributes);
+    $user = User::factory()->role($role)->create($attributes);
+
+    // Akun portal selalu tertaut ke data talent (middleware `talent.linked`).
+    if ($role === Role::Talent) {
+        Talent::factory()->forUser($user)->create();
+    }
+
+    return $user;
 }

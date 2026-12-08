@@ -1,7 +1,22 @@
 import { formatDateTime } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { type ActivityEntry } from '@/types';
-import { ArrowRight, History, KeyRound, LockKeyhole, LogIn, LogOut, PencilLine, Plus, ShieldAlert, Trash2 } from 'lucide-react';
+import {
+    ArrowRight,
+    FileDown,
+    FileUp,
+    History,
+    KeyRound,
+    LockKeyhole,
+    LogIn,
+    LogOut,
+    PencilLine,
+    Plus,
+    Send,
+    ShieldAlert,
+    Trash2,
+    UserCheck,
+} from 'lucide-react';
 
 interface ActivityTimelineProps {
     activities: ActivityEntry[];
@@ -17,6 +32,10 @@ const ICONS = {
     login_failed: ShieldAlert,
     password_changed: KeyRound,
     password_reset: KeyRound,
+    invitation_sent: Send,
+    portal_activated: UserCheck,
+    document_uploaded: FileUp,
+    document_downloaded: FileDown,
 } as const;
 
 /**
@@ -63,7 +82,8 @@ export default function ActivityTimeline({ activities, emptyText = 'Belum ada ri
 
                             {activity.context?.email && (
                                 <p className="text-body-sm text-on-surface-variant mt-1">
-                                    Email yang dicoba: <span className="font-mono">{activity.context.email}</span>
+                                    {activity.event === 'login_failed' ? 'Email yang dicoba: ' : 'Email: '}
+                                    <span className="font-mono">{activity.context.email}</span>
                                 </p>
                             )}
 

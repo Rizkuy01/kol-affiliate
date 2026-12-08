@@ -1,18 +1,19 @@
 import PortalLayout from '@/layouts/portal-layout';
-import { type AuthenticatedSharedData } from '@/types';
-import { Head, usePage } from '@inertiajs/react';
-import { Handshake } from 'lucide-react';
+import { Head } from '@inertiajs/react';
+import { Handshake, ShieldCheck } from 'lucide-react';
+
+interface Props {
+    talentName: string;
+}
 
 /** Beranda Portal Talent (FR-PTL-01). Kartu ringkas ditambahkan bersama modul Portal. */
-export default function PortalHome() {
-    const { auth } = usePage<AuthenticatedSharedData>().props;
-
+export default function PortalHome({ talentName }: Props) {
     return (
         <PortalLayout title="Beranda">
             <Head title="Beranda" />
 
             <div>
-                <h1 className="text-headline-md text-on-surface">Halo, {auth.user.name}</h1>
+                <h1 className="text-headline-md text-on-surface">Halo, {talentName}</h1>
                 <p className="text-body-md text-on-surface-variant mt-1">Selamat datang di portal talent.</p>
             </div>
 
@@ -27,6 +28,12 @@ export default function PortalHome() {
                     </p>
                 </div>
             </section>
+
+            {/* FR-PTL-10: Pemberitahuan Privasi dapat dibuka kapan saja. */}
+            <a href={route('privacy')} className="text-body-md text-primary inline-flex items-center gap-1.5 self-start hover:underline">
+                <ShieldCheck className="size-4" aria-hidden="true" />
+                Pemberitahuan Privasi
+            </a>
         </PortalLayout>
     );
 }
