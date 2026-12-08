@@ -1,0 +1,558 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Collaboration List &amp; Detail — KOL &amp; Affiliate V1.0</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#00647C',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#007F9D',
+        'on-primary-container': '#FAFDFF',
+        'primary-soft': '#DDF4FF',
+        'on-primary-soft': '#003543',
+        'secondary': '#406370',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#C3E8F8',
+        'on-secondary-container': '#133542',
+        'tertiary': '#894E00',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#FFDCBF',
+        'on-tertiary-container': '#4B2800',
+        'success': '#0F766E',
+        'on-success': '#FFFFFF',
+        'success-container': '#CCFBF1',
+        'on-success-container': '#115E59',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'background': '#F6FAFD',
+        'on-background': '#171C1E',
+        'surface': '#F6FAFD',
+        'surface-dim': '#D6DBDD',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F0F4F7',
+        'surface-container': '#EAEEF1',
+        'surface-container-high': '#E5E9EB',
+        'surface-container-highest': '#DFE3E6',
+        'on-surface': '#171C1E',
+        'surface-variant': '#D9E4EA',
+        'on-surface-variant': '#3E484D',
+        'outline': '#6E797E',
+        'outline-variant': '#BDC8CE',
+        'inverse-surface': '#2C3133',
+        'inverse-on-surface': '#EDF1F4',
+        'inverse-primary': '#6CD3F7',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@400;500&amp;family=Red+Hat+Text:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Left Sidebar (Shell Parity) -->
+    <aside class="hidden lg:flex w-60 shrink-0 min-h-[1024px] bg-surface-container-lowest border-r border-outline-variant flex-col justify-between p-4" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-6">
+        <div class="flex items-center gap-3 px-2 pt-1">
+          <div class="w-9 h-9 rounded-md bg-primary flex items-center justify-center text-on-primary shrink-0">
+            <span class="material-symbols-outlined text-[20px]">hub</span>
+          </div>
+          <div class="min-w-0">
+            <p data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface leading-tight">KOL &amp; Affiliate</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">V1.0 • Admin Ops</p>
+          </div>
+        </div>
+
+        <nav aria-label="Menu Utama" class="flex flex-col gap-1">
+          <a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Dashboard</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">groups</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Talent</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">campaign</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Campaign</span>
+          </a>
+          <a href="#" aria-current="page" class="flex items-center gap-3 px-3 py-2 rounded bg-primary-soft text-on-primary-soft transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] text-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">handshake</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-primary">Collaboration</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">inventory_2</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Products</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">local_shipping</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Shipment</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">movie</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Content</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">payments</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Finance</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bar_chart</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Reports</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="pt-4 border-t border-outline-variant flex flex-col gap-1">
+        <a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Settings</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Top Bar (Shell Parity) -->
+      <header class="h-16 bg-surface-container-lowest border-b border-outline-variant px-6 flex items-center justify-between gap-4">
+        <div class="relative w-full max-w-md">
+          <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true">search</span>
+          <input type="search" placeholder="Cari talent, collaboration, atau nomor resi..." class="w-full pl-9 pr-4 py-2 rounded bg-surface border border-outline-variant text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+        </div>
+
+        <div class="flex items-center gap-4">
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifikasi" class="relative inline-flex items-center justify-center w-9 h-9 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]">notifications</span>
+            <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary-container" aria-hidden="true"></span>
+          </button>
+
+          <div class="flex items-center gap-2.5 pl-3 border-l border-outline-variant">
+            <div class="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-label text-label-md">
+              RP
+            </div>
+            <div class="hidden sm:block">
+              <p data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface leading-none">Rani Pratama</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant mt-0.5">Admin KOL &amp; Affiliate</p>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-6 max-w-[1360px] w-full mx-auto flex flex-col gap-6">
+        <!-- Page Header -->
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Collaboration</h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant mt-1">Pusat pencatatan kesepakatan, pengiriman produk, deliverables, dan pengajuan Finance.</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <!-- COMPONENT: button-secondary -->
+            <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-surface-container-lowest text-primary border border-outline-variant hover:bg-primary-soft transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Export XLSX</span>
+            </button>
+            <!-- COMPONENT: button-with-icon -->
+            <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-primary text-on-primary hover:bg-primary-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Buat Collaboration</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Master-Detail Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Left Column: Collaboration List (5 cols) -->
+          <section aria-label="Daftar Collaboration" class="lg:col-span-5 bg-surface-container-lowest border border-outline-variant rounded-md flex flex-col overflow-hidden">
+            <div class="p-4 border-b border-outline-variant bg-surface flex flex-col gap-3">
+              <div class="flex items-center justify-between gap-2">
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Daftar Collaboration</h2>
+                <span data-design-text-token="label-md" class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-md tabular-nums">4 aktif</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <select aria-label="Filter Campaign" class="flex-1 px-3 py-1.5 rounded bg-surface-container-lowest border border-outline-variant text-body-sm text-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus:border-primary">
+                  <option>Semua Campaign</option>
+                  <option>Glow Serum Launch Q4</option>
+                  <option>12.12 Affiliate Push</option>
+                  <option>Tanpa Campaign Formal</option>
+                </select>
+                <select aria-label="Filter PIC" class="px-3 py-1.5 rounded bg-surface-container-lowest border border-outline-variant text-body-sm text-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus:border-primary">
+                  <option>Semua PIC</option>
+                  <option>Rani P.</option>
+                  <option>Budi S.</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="collab-list" class="divide-y divide-outline-variant">
+              <!-- Item 1 (Selected) -->
+              <button type="button" data-collab-id="COL-2026-084" data-talent="Nadia Kusuma (@nadiakusuma)" data-campaign="Glow Serum Launch Q4" data-type="KOL" data-barter="Rp 1.850.000" data-pic="Rani Pratama" data-date="2 Des 2026" data-status-collab="In Progress" data-status-ship="Delivered" data-status-content="Published" data-status-finance="Unpaid" class="collab-item w-full text-left p-4 bg-primary-soft/50 border-l-4 border-l-primary flex flex-col gap-2 transition-colors duration-state-change">
+                <div class="flex items-center justify-between gap-2">
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-primary">COL-2026-084</span>
+                  <span class="px-2 py-0.5 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-md">KOL</span>
+                </div>
+                <div>
+                  <p data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Nadia Kusuma</p>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Glow Serum Launch Q4 • Barter Rp 1.850.000</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                  <span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-md">Delivered</span>
+                  <span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-md">Published</span>
+                  <span class="px-2 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-md">Unpaid</span>
+                </div>
+              </button>
+
+              <!-- Item 2 -->
+              <button type="button" data-collab-id="COL-2026-083" data-talent="Dimas Pratama (@dimas.tech)" data-campaign="Year-End Creator Kit" data-type="KOL" data-barter="Rp 2.400.000" data-pic="Rani Pratama" data-date="1 Des 2026" data-status-collab="In Progress" data-status-ship="In Transit" data-status-content="Not Started" data-status-finance="Partially Paid" class="collab-item w-full text-left p-4 hover:bg-surface-container-low flex flex-col gap-2 transition-colors duration-state-change">
+                <div class="flex items-center justify-between gap-2">
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface-variant">COL-2026-083</span>
+                  <span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label text-label-md">KOL</span>
+                </div>
+                <div>
+                  <p data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Dimas Pratama</p>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Year-End Creator Kit • Barter Rp 2.400.000</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                  <span class="px-2 py-0.5 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-md">In Transit</span>
+                  <span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label text-label-md">Konten Not Started</span>
+                  <span class="px-2 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-md">Partially Paid</span>
+                </div>
+              </button>
+
+              <!-- Item 3 -->
+              <button type="button" data-collab-id="COL-2026-081" data-talent="Aulia Putri (@aulia.daily)" data-campaign="12.12 Affiliate Push" data-type="Affiliate" data-barter="Rp 950.000" data-pic="Budi Santoso" data-date="28 Nov 2026" data-status-collab="In Progress" data-status-ship="Delivered" data-status-content="Revision Required" data-status-finance="Cancelled" class="collab-item w-full text-left p-4 hover:bg-surface-container-low flex flex-col gap-2 transition-colors duration-state-change">
+                <div class="flex items-center justify-between gap-2">
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface-variant">COL-2026-081</span>
+                  <span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-md">Affiliate</span>
+                </div>
+                <div>
+                  <p data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Aulia Putri</p>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">12.12 Affiliate Push • Barter Rp 950.000</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                  <span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-md">Delivered</span>
+                  <span class="px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label text-label-md">Revision Required</span>
+                  <span class="px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label text-label-md">Cancelled</span>
+                </div>
+              </button>
+
+              <!-- Item 4 -->
+              <button type="button" data-collab-id="COL-2026-079" data-talent="Sinta Dewi (@sintashopee)" data-campaign="Tanpa Campaign Formal" data-type="Affiliate" data-barter="Rp 620.000" data-pic="Budi Santoso" data-date="24 Nov 2026" data-status-collab="Completed" data-status-ship="Delivered" data-status-content="Published" data-status-finance="Paid" class="collab-item w-full text-left p-4 hover:bg-surface-container-low flex flex-col gap-2 transition-colors duration-state-change">
+                <div class="flex items-center justify-between gap-2">
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface-variant">COL-2026-079</span>
+                  <span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-md">Affiliate</span>
+                </div>
+                <div>
+                  <p data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Sinta Dewi</p>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Tanpa Campaign Formal • Barter Rp 620.000</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                  <span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-md">Published</span>
+                  <span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-md">Paid</span>
+                </div>
+              </button>
+            </div>
+          </section>
+
+          <!-- Right Column: Collaboration Detail (7 cols) -->
+          <section aria-label="Detail Collaboration" class="lg:col-span-7 bg-surface-container-lowest border border-outline-variant rounded-md flex flex-col">
+            <!-- Detail Header -->
+            <header class="p-5 border-b border-outline-variant flex flex-col gap-4">
+              <div class="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                  <div class="flex items-center gap-2.5">
+                    <span id="detail-id" data-design-text-token="mono-md" class="font-mono text-mono-md text-primary">COL-2026-084</span>
+                    <span id="detail-type" class="px-2.5 py-0.5 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-md">KOL</span>
+                  </div>
+                  <h2 id="detail-talent" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface mt-1">Nadia Kusuma (@nadiakusuma)</h2>
+                  <p id="detail-meta" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant mt-0.5">Campaign: Glow Serum Launch Q4 • Kesepakatan: 2 Des 2026 • PIC: Rani Pratama</p>
+                </div>
+                <div class="text-right">
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Barter Value</p>
+                  <p id="detail-barter" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface tabular-nums mt-0.5">Rp 1.850.000</p>
+                </div>
+              </div>
+
+              <!-- 4 Independent Status Pills (Section 4.3) -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+                <div class="p-3 rounded bg-surface border border-outline-variant">
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Collaboration</p>
+                  <p id="st-collab" data-design-text-token="title-sm" class="font-title text-title-sm text-primary mt-1">In Progress</p>
+                </div>
+                <div class="p-3 rounded bg-surface border border-outline-variant">
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Pengiriman</p>
+                  <p id="st-ship" data-design-text-token="title-sm" class="font-title text-title-sm text-success mt-1">Delivered</p>
+                </div>
+                <div class="p-3 rounded bg-surface border border-outline-variant">
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Deliverables</p>
+                  <p id="st-content" data-design-text-token="title-sm" class="font-title text-title-sm text-success mt-1">Published</p>
+                </div>
+                <div class="p-3 rounded bg-surface border border-outline-variant">
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Finance</p>
+                  <p id="st-finance" data-design-text-token="title-sm" class="font-title text-title-sm text-warning mt-1">Unpaid</p>
+                </div>
+              </div>
+            </header>
+
+            <!-- Detail Tabs -->
+            <div class="px-5 pt-3 border-b border-outline-variant flex items-center gap-6 overflow-x-auto" role="tablist" aria-label="Detail Sections">
+              <button type="button" role="tab" data-panel="panel-produk" aria-selected="true" class="detail-tab pb-3 border-b-2 border-primary text-primary font-label text-label-lg whitespace-nowrap focus-visible:outline-none">Produk &amp; Pengiriman</button>
+              <button type="button" role="tab" data-panel="panel-deliverables" aria-selected="false" class="detail-tab pb-3 border-b-2 border-transparent text-on-surface-variant hover:text-on-surface font-label text-label-lg whitespace-nowrap focus-visible:outline-none">Deliverables (2)</button>
+              <button type="button" role="tab" data-panel="panel-finance" aria-selected="false" class="detail-tab pb-3 border-b-2 border-transparent text-on-surface-variant hover:text-on-surface font-label text-label-lg whitespace-nowrap focus-visible:outline-none">Finance</button>
+              <button type="button" role="tab" data-panel="panel-log" aria-selected="false" class="detail-tab pb-3 border-b-2 border-transparent text-on-surface-variant hover:text-on-surface font-label text-label-lg whitespace-nowrap focus-visible:outline-none">Riwayat Aktivitas</button>
+            </div>
+
+            <!-- Panel: Produk & Pengiriman -->
+            <div id="panel-produk" role="tabpanel" class="detail-panel p-5 flex flex-col gap-5">
+              <div class="flex items-center justify-between gap-2">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Alokasi Produk (Gratis / Barter)</h3>
+                <button type="button" class="text-primary hover:underline font-label text-label-md">+ Alokasi Produk</button>
+              </div>
+
+              <!-- COMPONENT: table-standard -->
+              <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="w-full border border-outline-variant rounded overflow-hidden">
+                <table class="w-full text-left border-collapse">
+                  <thead class="bg-surface-container-low border-b border-outline-variant">
+                    <tr>
+                      <th scope="col" class="px-4 py-2.5 text-on-surface-variant font-label text-label-md">Produk</th>
+                      <th scope="col" class="px-4 py-2.5 text-on-surface-variant font-label text-label-md">Qty</th>
+                      <th scope="col" class="px-4 py-2.5 text-on-surface-variant font-label text-label-md text-right">Nilai Barter</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-outline-variant">
+                    <tr>
+                      <td class="px-4 py-3 font-body text-body-md text-on-surface">Hydra Barrier Serum 30ml</td>
+                      <td class="px-4 py-3 font-body text-body-md text-on-surface tabular-nums">2 pcs</td>
+                      <td class="px-4 py-3 font-mono text-mono-md text-on-surface text-right tabular-nums">Rp 900.000</td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-3 font-body text-body-md text-on-surface">Daily UV Milk SPF 50+</td>
+                      <td class="px-4 py-3 font-body text-body-md text-on-surface tabular-nums">2 pcs</td>
+                      <td class="px-4 py-3 font-mono text-mono-md text-on-surface text-right tabular-nums">Rp 950.000</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 pt-2">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Informasi Pengiriman (Manual)</h3>
+                <button type="button" class="px-3 py-1.5 rounded bg-primary-soft text-on-primary-soft font-label text-label-md hover:bg-secondary-container transition-colors duration-state-change">Perbarui Status</button>
+              </div>
+
+              <div class="p-4 rounded bg-surface border border-outline-variant grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Ekspedisi &amp; Nomor Resi (AWB)</p>
+                  <p data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface mt-1 tabular-nums">J&amp;T Express • JP8829104421</p>
+                </div>
+                <div>
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Tanggal Kirim &amp; Diterima</p>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface mt-1">Dikirim 3 Des 2026 • Diterima 5 Des 2026</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel: Deliverables -->
+            <div id="panel-deliverables" role="tabpanel" class="detail-panel hidden p-5 flex flex-col gap-4">
+              <div class="flex items-center justify-between gap-2">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Kewajiban Konten</h3>
+                <button type="button" class="px-3 py-1.5 rounded bg-primary text-on-primary font-label text-label-md">+ Tambah Deliverable</button>
+              </div>
+              <div class="p-4 rounded bg-surface border border-outline-variant flex items-center justify-between gap-4">
+                <div>
+                  <p data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">TikTok Video Review (60s)</p>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant mt-0.5">Deadline: 7 Des 2026 • Tayang: 6 Des 2026</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-md">Published</span>
+              </div>
+              <div class="p-4 rounded bg-surface border border-outline-variant flex items-center justify-between gap-4">
+                <div>
+                  <p data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Instagram Story (3 Frames + Link)</p>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant mt-0.5">Deadline: 9 Des 2026</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-md">Scheduled</span>
+              </div>
+            </div>
+
+            <!-- Panel: Finance -->
+            <div id="panel-finance" role="tabpanel" class="detail-panel hidden p-5 flex flex-col gap-4">
+              <div class="flex items-center justify-between gap-2">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Pengajuan Pembayaran</h3>
+                <span class="px-2.5 py-1 rounded-full bg-warning-container text-on-warning-container font-label text-label-md">Unpaid</span>
+              </div>
+              <div class="p-4 rounded bg-surface border border-outline-variant grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Jenis &amp; Nominal Pengajuan</p>
+                  <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface mt-1 tabular-nums">Fee Produksi Konten • Rp 1.500.000</p>
+                </div>
+                <div>
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Status termin</p>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant mt-1">DP • Rp 500.000 • Unpaid<br>Pelunasan • Rp 1.000.000 • Unpaid</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel: Riwayat Aktivitas -->
+            <div id="panel-log" role="tabpanel" class="detail-panel hidden p-5 flex flex-col gap-3">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Riwayat Aktivitas</h3>
+              <div class="border-l-2 border-outline-variant pl-4 flex flex-col gap-4">
+                <div>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Pengajuan pembayaran <span class="font-mono text-mono-md">FIN-2026-041</span> dikirim ke Finance</p>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">6 Des 2026, 14:20 • oleh Rani Pratama</p>
+                </div>
+                <div>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Status deliverable TikTok Video diubah ke <strong>Published</strong></p>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">6 Des 2026, 11:05 • oleh Rani Pratama</p>
+                </div>
+                <div>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Paket diterima talent (J&amp;T Express)</p>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">5 Des 2026, 16:40 • oleh Rani Pratama</p>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var collabItems = document.querySelectorAll('.collab-item');
+      var detailTabs = document.querySelectorAll('.detail-tab');
+      var detailPanels = document.querySelectorAll('.detail-panel');
+
+      collabItems.forEach(function (item) {
+        item.addEventListener('click', function () {
+          collabItems.forEach(function (el) {
+            el.classList.remove('bg-primary-soft/50', 'border-l-4', 'border-l-primary');
+            el.classList.add('hover:bg-surface-container-low');
+          });
+          item.classList.add('bg-primary-soft/50', 'border-l-4', 'border-l-primary');
+          item.classList.remove('hover:bg-surface-container-low');
+
+          document.getElementById('detail-id').textContent = item.getAttribute('data-collab-id');
+          document.getElementById('detail-type').textContent = item.getAttribute('data-type');
+          document.getElementById('detail-talent').textContent = item.getAttribute('data-talent');
+          document.getElementById('detail-barter').textContent = item.getAttribute('data-barter');
+          document.getElementById('detail-meta').textContent =
+            'Campaign: ' + item.getAttribute('data-campaign') +
+            ' • Kesepakatan: ' + item.getAttribute('data-date') +
+            ' • PIC: ' + item.getAttribute('data-pic');
+
+          document.getElementById('st-collab').textContent = item.getAttribute('data-status-collab');
+          document.getElementById('st-ship').textContent = item.getAttribute('data-status-ship');
+          document.getElementById('st-content').textContent = item.getAttribute('data-status-content');
+          var financeStatus = item.getAttribute('data-status-finance');
+          var financeIndicator = document.getElementById('st-finance');
+          financeIndicator.textContent = financeStatus;
+          financeIndicator.classList.remove('text-warning', 'text-success', 'text-error', 'text-on-surface-variant');
+          if (financeStatus === 'Paid') {
+            financeIndicator.classList.add('text-success');
+          } else if (financeStatus === 'Cancelled') {
+            financeIndicator.classList.add('text-error');
+          } else if (financeStatus === 'Tidak Ada') {
+            financeIndicator.classList.add('text-on-surface-variant');
+          } else {
+            financeIndicator.classList.add('text-warning');
+          }
+        });
+      });
+
+      detailTabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          var targetId = tab.getAttribute('data-panel');
+          detailTabs.forEach(function (t) {
+            t.setAttribute('aria-selected', 'false');
+            t.classList.remove('border-primary', 'text-primary');
+            t.classList.add('border-transparent', 'text-on-surface-variant');
+          });
+          tab.setAttribute('aria-selected', 'true');
+          tab.classList.add('border-primary', 'text-primary');
+          tab.classList.remove('border-transparent', 'text-on-surface-variant');
+
+          detailPanels.forEach(function (p) {
+            if (p.id === targetId) {
+              p.classList.remove('hidden');
+            } else {
+              p.classList.add('hidden');
+            }
+          });
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

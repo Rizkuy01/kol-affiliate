@@ -1,0 +1,613 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Master Data Talent — KOL &amp; Affiliate V1.0</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#00647C',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#007F9D',
+        'on-primary-container': '#FAFDFF',
+        'primary-soft': '#DDF4FF',
+        'on-primary-soft': '#003543',
+        'secondary': '#406370',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#C3E8F8',
+        'on-secondary-container': '#133542',
+        'tertiary': '#894E00',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#FFDCBF',
+        'on-tertiary-container': '#4B2800',
+        'success': '#0F766E',
+        'on-success': '#FFFFFF',
+        'success-container': '#CCFBF1',
+        'on-success-container': '#115E59',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'background': '#F6FAFD',
+        'on-background': '#171C1E',
+        'surface': '#F6FAFD',
+        'surface-dim': '#D6DBDD',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F0F4F7',
+        'surface-container': '#EAEEF1',
+        'surface-container-high': '#E5E9EB',
+        'surface-container-highest': '#DFE3E6',
+        'on-surface': '#171C1E',
+        'surface-variant': '#D9E4EA',
+        'on-surface-variant': '#3E484D',
+        'outline': '#6E797E',
+        'outline-variant': '#BDC8CE',
+        'inverse-surface': '#2C3133',
+        'inverse-on-surface': '#EDF1F4',
+        'inverse-primary': '#6CD3F7',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@400;500&amp;family=Red+Hat+Text:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Left Sidebar -->
+    <aside class="hidden lg:flex w-60 shrink-0 min-h-[1024px] bg-surface-container-lowest border-r border-outline-variant flex-col justify-between p-4" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-6">
+        <!-- Brand Header -->
+        <div class="flex items-center gap-3 px-2 pt-1">
+          <div class="w-9 h-9 rounded-md bg-primary flex items-center justify-center text-on-primary shrink-0">
+            <span class="material-symbols-outlined text-[20px]">hub</span>
+          </div>
+          <div class="min-w-0">
+            <p data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface leading-tight">KOL &amp; Affiliate</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">V1.0 • Admin Ops</p>
+          </div>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Menu Utama" class="flex flex-col gap-1">
+          <a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Dashboard</span>
+          </a>
+          <a href="#" aria-current="page" class="flex items-center gap-3 px-3 py-2 rounded bg-primary-soft text-on-primary-soft transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] text-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">groups</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-primary">Talent</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">campaign</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Campaign</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">handshake</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Collaboration</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">inventory_2</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Products</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">local_shipping</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Shipment</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">movie</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Content</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">payments</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Finance</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bar_chart</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Reports</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="pt-4 border-t border-outline-variant flex flex-col gap-1">
+        <a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Settings</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Top Bar -->
+      <header class="h-16 bg-surface-container-lowest border-b border-outline-variant px-6 flex items-center justify-between gap-4">
+        <div class="relative w-full max-w-md">
+          <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true">search</span>
+          <input type="search" placeholder="Cari talent, collaboration, atau nomor resi..." class="w-full pl-9 pr-4 py-2 rounded bg-surface border border-outline-variant text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+        </div>
+
+        <div class="flex items-center gap-4">
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifikasi" class="relative inline-flex items-center justify-center w-9 h-9 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]">notifications</span>
+            <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary-container" aria-hidden="true"></span>
+          </button>
+
+          <div class="flex items-center gap-2.5 pl-3 border-l border-outline-variant">
+            <div class="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-label text-label-md">
+              RP
+            </div>
+            <div class="hidden sm:block">
+              <p data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface leading-none">Rani Pratama</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant mt-0.5">Admin KOL &amp; Affiliate</p>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-6 max-w-[1360px] w-full mx-auto flex flex-col gap-6">
+        <!-- Page Title & Actions -->
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Master Data Talent</h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant mt-1">Database terpadu KOL dan Affiliate beserta platform, niche, dan riwayat kerja sama.</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <!-- COMPONENT: button-secondary -->
+            <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-surface-container-lowest text-primary border border-outline-variant hover:bg-primary-soft transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Export CSV</span>
+            </button>
+            <!-- COMPONENT: button-with-icon -->
+            <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-primary text-on-primary hover:bg-primary-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Tambah Talent</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- KPI Summary Strip -->
+        <section aria-label="Ringkasan Talent" class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-stretch">
+          <!-- COMPONENT: card-elevated -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-container-lowest border border-outline-variant rounded-md p-5 flex flex-col justify-between gap-3">
+            <header class="flex items-center justify-between gap-2">
+              <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface-variant">Total Talent Terdaftar</h2>
+              <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">groups</span>
+            </header>
+            <div class="flex items-baseline gap-2.5">
+              <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">148</p>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-success">+12 bulan ini</span>
+            </div>
+          </article>
+
+          <!-- COMPONENT: card-elevated -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-container-lowest border border-outline-variant rounded-md p-5 flex flex-col justify-between gap-3">
+            <header class="flex items-center justify-between gap-2">
+              <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface-variant">Talent Active</h2>
+              <span class="material-symbols-outlined text-[20px] text-success" aria-hidden="true">verified</span>
+            </header>
+            <div class="flex items-baseline gap-2.5">
+              <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">94</p>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">63.5% dari total</span>
+            </div>
+          </article>
+
+          <!-- COMPONENT: card-elevated -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-container-lowest border border-outline-variant rounded-md p-5 flex flex-col justify-between gap-3">
+            <header class="flex items-center justify-between gap-2">
+              <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface-variant">Prospect &amp; Follow-up</h2>
+              <span class="material-symbols-outlined text-[20px] text-warning" aria-hidden="true">schedule_send</span>
+            </header>
+            <div class="flex items-baseline gap-2.5">
+              <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">36</p>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">8 butuh pendekatan</span>
+            </div>
+          </article>
+        </section>
+
+        <!-- Tabs + Filter Toolbar + Data Table -->
+        <section class="bg-surface-container-lowest border border-outline-variant rounded-md flex flex-col">
+          <!-- Segment Tabs -->
+          <div class="px-5 pt-4 border-b border-outline-variant flex flex-wrap items-center justify-between gap-4">
+            <div role="tablist" aria-label="Tipe Talent" class="flex items-center gap-6">
+              <button type="button" role="tab" data-filter-type="all" aria-selected="true" class="talent-tab pb-3 border-b-2 border-primary text-primary font-label text-label-lg focus-visible:outline-none">
+                <span data-design-text-token="label-lg">All Talent (6)</span>
+              </button>
+              <button type="button" role="tab" data-filter-type="KOL" aria-selected="false" class="talent-tab pb-3 border-b-2 border-transparent text-on-surface-variant hover:text-on-surface font-label text-label-lg focus-visible:outline-none">
+                <span data-design-text-token="label-lg">KOL</span>
+              </button>
+              <button type="button" role="tab" data-filter-type="Affiliate" aria-selected="false" class="talent-tab pb-3 border-b-2 border-transparent text-on-surface-variant hover:text-on-surface font-label text-label-lg focus-visible:outline-none">
+                <span data-design-text-token="label-lg">Affiliate</span>
+              </button>
+              <button type="button" role="tab" data-filter-type="KOL &amp; Affiliate" aria-selected="false" class="talent-tab pb-3 border-b-2 border-transparent text-on-surface-variant hover:text-on-surface font-label text-label-lg focus-visible:outline-none">
+                <span data-design-text-token="label-lg">KOL &amp; Affiliate</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Filter Row -->
+          <div class="p-4 border-b border-outline-variant bg-surface flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-3 flex-1">
+              <div class="relative w-full sm:w-72">
+                <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true">search</span>
+                <input id="talent-search" type="search" placeholder="Cari nama, @handle, atau niche..." class="w-full pl-9 pr-3 py-2 rounded bg-surface-container-lowest border border-outline-variant text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus:border-primary">
+              </div>
+              <select id="status-filter" aria-label="Filter Status" class="px-3 py-2 rounded bg-surface-container-lowest border border-outline-variant text-body-md text-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus:border-primary">
+                <option value="all">Semua Status</option>
+                <option value="Active">Active</option>
+                <option value="Prospect">Prospect</option>
+                <option value="Inactive">Inactive</option>
+              </select>
+              <select id="platform-filter" aria-label="Filter Platform" class="px-3 py-2 rounded bg-surface-container-lowest border border-outline-variant text-body-md text-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus:border-primary">
+                <option value="all">Semua Platform</option>
+                <option value="Instagram">Instagram</option>
+                <option value="TikTok">TikTok</option>
+                <option value="Shopee">Shopee</option>
+              </select>
+            </div>
+            <p id="talent-count" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">Menampilkan 6 talent</p>
+          </div>
+
+          <!-- COMPONENT: table-interactive -->
+          <div data-component-id="table-interactive" data-component-type="table" data-component-variant="interactive" class="w-full overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-surface-container-low border-b border-outline-variant">
+                <tr>
+                  <th scope="col" class="px-5 py-3 text-on-surface-variant">
+                    <span data-design-text-token="label-md" class="font-label text-label-md">Talent</span>
+                  </th>
+                  <th scope="col" class="px-4 py-3 text-on-surface-variant">
+                    <span data-design-text-token="label-md" class="font-label text-label-md">Tipe</span>
+                  </th>
+                  <th scope="col" class="px-4 py-3 text-on-surface-variant">
+                    <span data-design-text-token="label-md" class="font-label text-label-md">Platform &amp; Niche</span>
+                  </th>
+                  <th scope="col" class="px-4 py-3 text-on-surface-variant">
+                    <span data-design-text-token="label-md" class="font-label text-label-md">Status</span>
+                  </th>
+                  <th scope="col" class="px-4 py-3 text-on-surface-variant">
+                    <span data-design-text-token="label-md" class="font-label text-label-md">Collaboration</span>
+                  </th>
+                  <th scope="col" class="px-4 py-3 text-on-surface-variant">
+                    <span data-design-text-token="label-md" class="font-label text-label-md">Kontak</span>
+                  </th>
+                  <th scope="col" class="px-5 py-3 text-right text-on-surface-variant">
+                    <span data-design-text-token="label-md" class="font-label text-label-md">Aksi</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody id="talent-tbody" class="divide-y divide-outline-variant">
+                <tr class="talent-row hover:bg-primary-soft/40 transition-colors duration-state-change" data-type="KOL &amp; Affiliate" data-status="Active" data-platform="TikTok Instagram" data-search="nadia kusuma @nadiakusuma beauty skincare">
+                  <td class="px-5 py-3.5">
+                    <div class="flex items-center gap-3">
+                      <div class="w-9 h-9 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-label text-label-md shrink-0">NK</div>
+                      <div>
+                        <p data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Nadia Kusuma</p>
+                        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">@nadiakusuma</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3.5">
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-md">KOL &amp; Affiliate</span>
+                  </td>
+                  <td class="px-4 py-3.5">
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">TikTok, Instagram</p>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Beauty &amp; Skincare</p>
+                  </td>
+                  <td class="px-4 py-3.5">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-md">
+                      <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>Active
+                    </span>
+                  </td>
+                  <td class="px-4 py-3.5 tabular-nums">
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">4 selesai • 1 aktif</p>
+                  </td>
+                  <td class="px-4 py-3.5">
+                    <p data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface-variant tabular-nums">0812-8841-2209</p>
+                  </td>
+                  <td class="px-5 py-3.5 text-right">
+                    <button type="button" class="px-3 py-1.5 rounded text-primary hover:bg-primary-soft font-label text-label-md transition-colors duration-state-change">Detail</button>
+                  </td>
+                </tr>
+
+                <tr class="talent-row hover:bg-primary-soft/40 transition-colors duration-state-change" data-type="KOL" data-status="Active" data-platform="Instagram TikTok" data-search="dimas pratama @dimas.tech gadget tech">
+                  <td class="px-5 py-3.5">
+                    <div class="flex items-center gap-3">
+                      <div class="w-9 h-9 rounded-full bg-primary-soft text-on-primary-soft flex items-center justify-center font-label text-label-md shrink-0">DP</div>
+                      <div>
+                        <p data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Dimas Pratama</p>
+                        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">@dimas.tech</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3.5">
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant font-label text-label-md">KOL</span>
+                  </td>
+                  <td class="px-4 py-3.5">
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Instagram, TikTok</p>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Tech &amp; Lifestyle</p>
+                  </td>
+                  <td class="px-4 py-3.5">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-md">
+                      <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>Active
+                    </span>
+                  </td>
+                  <td class="px-4 py-3.5 tabular-nums">
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">2 selesai • 1 aktif</p>
+                  </td>
+                  <td class="px-4 py-3.5">
+                    <p data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface-variant tabular-nums">0813-4420-9102</p>
+                  </td>
+                  <td class="px-5 py-3.5 text-right">
+                    <button type="button" class="px-3 py-1.5 rounded text-primary hover:bg-primary-soft font-label text-label-md transition-colors duration-state-change">Detail</button>
+                  </td>
+                </tr>
+
+                <tr class="talent-row hover:bg-primary-soft/40 transition-colors duration-state-change" data-type="Affiliate" data-status="Active" data-platform="TikTok Shopee" data-search="sinta dewi @sintashopee home living">
+                  <td class="px-5 py-3.5">
+                    <div class="flex items-center gap-3">
+                      <div class="w-9 h-9 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-label text-label-md shrink-0">SD</div>
+                      <div>
+                        <p data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Sinta Dewi</p>
+                        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">@sintashopee</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3.5">
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-md">Affiliate</span>
+                  </td>
+                  <td class="px-4 py-3.5">
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">TikTok, Shopee</p>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Home &amp; Living</p>
+                  </td>
+                  <td class="px-4 py-3.5">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-md">
+                      <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>Active
+                    </span>
+                  </td>
+                  <td class="px-4 py-3.5 tabular-nums">
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">6 selesai</p>
+                  </td>
+                  <td class="px-4 py-3.5">
+                    <p data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface-variant tabular-nums">0857-1190-3341</p>
+                  </td>
+                  <td class="px-5 py-3.5 text-right">
+                    <button type="button" class="px-3 py-1.5 rounded text-primary hover:bg-primary-soft font-label text-label-md transition-colors duration-state-change">Detail</button>
+                  </td>
+                </tr>
+
+                <tr class="talent-row hover:bg-primary-soft/40 transition-colors duration-state-change" data-type="KOL" data-status="Prospect" data-platform="Instagram" data-search="kevin wijaya @kevinreview kuliner food">
+                  <td class="px-5 py-3.5">
+                    <div class="flex items-center gap-3">
+                      <div class="w-9 h-9 rounded-full bg-warning-container text-on-warning-container flex items-center justify-center font-label text-label-md shrink-0">KW</div>
+                      <div>
+                        <p data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Kevin Wijaya</p>
+                        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">@kevinreview</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3.5">
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant font-label text-label-md">KOL</span>
+                  </td>
+                  <td class="px-4 py-3.5">
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Instagram</p>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Food &amp; Beverage</p>
+                  </td>
+                  <td class="px-4 py-3.5">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-warning-container text-on-warning-container font-label text-label-md">
+                      <span class="w-1.5 h-1.5 rounded-full bg-warning" aria-hidden="true"></span>Prospect
+                    </span>
+                  </td>
+                  <td class="px-4 py-3.5 tabular-nums">
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Belum ada</p>
+                  </td>
+                  <td class="px-4 py-3.5">
+                    <p data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface-variant tabular-nums">0811-7762-4500</p>
+                  </td>
+                  <td class="px-5 py-3.5 text-right">
+                    <button type="button" class="px-3 py-1.5 rounded text-primary hover:bg-primary-soft font-label text-label-md transition-colors duration-state-change">Detail</button>
+                  </td>
+                </tr>
+
+                <tr class="talent-row hover:bg-primary-soft/40 transition-colors duration-state-change" data-type="KOL &amp; Affiliate" data-status="Active" data-platform="TikTok Shopee" data-search="aulia putri @aulia.daily fashion hijab">
+                  <td class="px-5 py-3.5">
+                    <div class="flex items-center gap-3">
+                      <div class="w-9 h-9 rounded-full bg-primary-soft text-on-primary-soft flex items-center justify-center font-label text-label-md shrink-0">AP</div>
+                      <div>
+                        <p data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Aulia Putri</p>
+                        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">@aulia.daily</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3.5">
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-md">KOL &amp; Affiliate</span>
+                  </td>
+                  <td class="px-4 py-3.5">
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">TikTok, Shopee</p>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Fashion &amp; Hijab</p>
+                  </td>
+                  <td class="px-4 py-3.5">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-md">
+                      <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>Active
+                    </span>
+                  </td>
+                  <td class="px-4 py-3.5 tabular-nums">
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">3 selesai • 2 aktif</p>
+                  </td>
+                  <td class="px-4 py-3.5">
+                    <p data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface-variant tabular-nums">0821-9902-1184</p>
+                  </td>
+                  <td class="px-5 py-3.5 text-right">
+                    <button type="button" class="px-3 py-1.5 rounded text-primary hover:bg-primary-soft font-label text-label-md transition-colors duration-state-change">Detail</button>
+                  </td>
+                </tr>
+
+                <tr class="talent-row hover:bg-primary-soft/40 transition-colors duration-state-change" data-type="Affiliate" data-status="Inactive" data-platform="TikTok" data-search="raka mahendra @rakafit sport fitness">
+                  <td class="px-5 py-3.5">
+                    <div class="flex items-center gap-3">
+                      <div class="w-9 h-9 rounded-full bg-surface-container-high text-on-surface-variant flex items-center justify-center font-label text-label-md shrink-0">RM</div>
+                      <div>
+                        <p data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Raka Mahendra</p>
+                        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">@rakafit</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3.5">
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-md">Affiliate</span>
+                  </td>
+                  <td class="px-4 py-3.5">
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">TikTok</p>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Sport &amp; Fitness</p>
+                  </td>
+                  <td class="px-4 py-3.5">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant font-label text-label-md">
+                      <span class="w-1.5 h-1.5 rounded-full bg-outline" aria-hidden="true"></span>Inactive
+                    </span>
+                  </td>
+                  <td class="px-4 py-3.5 tabular-nums">
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">1 selesai</p>
+                  </td>
+                  <td class="px-4 py-3.5">
+                    <p data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface-variant tabular-nums">0878-5510-7823</p>
+                  </td>
+                  <td class="px-5 py-3.5 text-right">
+                    <button type="button" class="px-3 py-1.5 rounded text-primary hover:bg-primary-soft font-label text-label-md transition-colors duration-state-change">Detail</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var activeType = 'all';
+      var tabs = document.querySelectorAll('.talent-tab');
+      var searchInput = document.getElementById('talent-search');
+      var statusFilter = document.getElementById('status-filter');
+      var platformFilter = document.getElementById('platform-filter');
+      var rows = document.querySelectorAll('.talent-row');
+      var countLabel = document.getElementById('talent-count');
+
+      function applyFilters() {
+        var query = (searchInput.value || '').toLowerCase().trim();
+        var status = statusFilter.value;
+        var platform = platformFilter.value;
+        var visibleCount = 0;
+
+        rows.forEach(function (row) {
+          var rowType = row.getAttribute('data-type');
+          var rowStatus = row.getAttribute('data-status');
+          var rowPlatform = row.getAttribute('data-platform') || '';
+          var rowSearch = (row.getAttribute('data-search') || '').toLowerCase();
+
+          var matchType = activeType === 'all' || rowType === activeType;
+          var matchStatus = status === 'all' || rowStatus === status;
+          var matchPlatform = platform === 'all' || rowPlatform.indexOf(platform) !== -1;
+          var matchQuery = !query || rowSearch.indexOf(query) !== -1;
+
+          if (matchType && matchStatus && matchPlatform && matchQuery) {
+            row.classList.remove('hidden');
+            visibleCount++;
+          } else {
+            row.classList.add('hidden');
+          }
+        });
+
+        countLabel.textContent = 'Menampilkan ' + visibleCount + ' talent';
+      }
+
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          activeType = tab.getAttribute('data-filter-type');
+          tabs.forEach(function (t) {
+            t.setAttribute('aria-selected', 'false');
+            t.classList.remove('border-primary', 'text-primary');
+            t.classList.add('border-transparent', 'text-on-surface-variant');
+          });
+          tab.setAttribute('aria-selected', 'true');
+          tab.classList.add('border-primary', 'text-primary');
+          tab.classList.remove('border-transparent', 'text-on-surface-variant');
+          applyFilters();
+        });
+      });
+
+      searchInput.addEventListener('input', applyFilters);
+      statusFilter.addEventListener('change', applyFilters);
+      platformFilter.addEventListener('change', applyFilters);
+    })();
+  </script>
+
+
+</body></html>
