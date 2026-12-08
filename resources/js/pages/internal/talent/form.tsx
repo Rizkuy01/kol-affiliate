@@ -1,3 +1,4 @@
+import FormField from '@/components/form-field';
 import InputError from '@/components/input-error';
 import PageHeader from '@/components/page-header';
 import SectionCard from '@/components/section-card';
@@ -13,7 +14,7 @@ import { type Option } from '@/types';
 import { type TalentDetail } from '@/types/talent';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { AtSign, LoaderCircle, Lock, MapPin, NotebookPen, Plus, Trash2, TriangleAlert, UserRound } from 'lucide-react';
-import { FormEventHandler, type ComponentProps, type ReactNode } from 'react';
+import { FormEventHandler, type ComponentProps } from 'react';
 
 interface Props {
     talent: TalentDetail | null;
@@ -197,7 +198,7 @@ export default function TalentFormPage({ talent, statuses, niches, platforms }: 
                 )}
 
                 <FormSection title="Data dasar" icon={UserRound} description="Identitas, kontak, dan kategori talent.">
-                    <Field id="name" label="Nama" error={fieldError('name')}>
+                    <FormField id="name" label="Nama" error={fieldError('name')}>
                         <Input
                             id="name"
                             value={data.name}
@@ -205,10 +206,10 @@ export default function TalentFormPage({ talent, statuses, niches, platforms }: 
                             autoFocus
                             aria-invalid={Boolean(errors.name)}
                         />
-                    </Field>
+                    </FormField>
 
                     <div className="grid gap-5 sm:grid-cols-2">
-                        <Field id="email" label="Email" optional error={fieldError('email')} hint="Dibutuhkan untuk undangan Portal Talent.">
+                        <FormField id="email" label="Email" optional error={fieldError('email')} hint="Dibutuhkan untuk undangan Portal Talent.">
                             <Input
                                 id="email"
                                 type="email"
@@ -218,8 +219,8 @@ export default function TalentFormPage({ talent, statuses, niches, platforms }: 
                                 autoComplete="off"
                                 aria-invalid={Boolean(errors.email)}
                             />
-                        </Field>
-                        <Field id="phone" label="Nomor telepon" optional error={fieldError('phone')}>
+                        </FormField>
+                        <FormField id="phone" label="Nomor telepon" optional error={fieldError('phone')}>
                             <Input
                                 id="phone"
                                 type="tel"
@@ -229,7 +230,7 @@ export default function TalentFormPage({ talent, statuses, niches, platforms }: 
                                 onChange={(e) => setData('phone', e.target.value)}
                                 aria-invalid={Boolean(errors.phone)}
                             />
-                        </Field>
+                        </FormField>
                     </div>
 
                     <div className="grid gap-5 sm:grid-cols-2">
@@ -246,7 +247,7 @@ export default function TalentFormPage({ talent, statuses, niches, platforms }: 
                             </div>
                             <InputError message={fieldError('type')} />
                         </fieldset>
-                        <Field id="status" label="Status" error={fieldError('status')}>
+                        <FormField id="status" label="Status" error={fieldError('status')}>
                             <NativeSelect id="status" value={data.status} onChange={(e) => setData('status', e.target.value)}>
                                 {statuses.map((s) => (
                                     <option key={s.value} value={s.value}>
@@ -254,7 +255,7 @@ export default function TalentFormPage({ talent, statuses, niches, platforms }: 
                                     </option>
                                 ))}
                             </NativeSelect>
-                        </Field>
+                        </FormField>
                     </div>
 
                     <fieldset>
@@ -318,7 +319,7 @@ export default function TalentFormPage({ talent, statuses, niches, platforms }: 
                                 return (
                                     <li key={account.id ?? `baru-${index}`} className="border-outline-variant rounded-md border p-4">
                                         <div className="grid gap-4 sm:grid-cols-[180px_1fr]">
-                                            <Field id={`${prefix}.platform_id`} label="Platform" error={fieldError(`${prefix}.platform_id`)}>
+                                            <FormField id={`${prefix}.platform_id`} label="Platform" error={fieldError(`${prefix}.platform_id`)}>
                                                 <NativeSelect
                                                     id={`${prefix}.platform_id`}
                                                     value={account.platform_id}
@@ -334,8 +335,8 @@ export default function TalentFormPage({ talent, statuses, niches, platforms }: 
                                                         </option>
                                                     ))}
                                                 </NativeSelect>
-                                            </Field>
-                                            <Field id={`${prefix}.username`} label="Username" error={fieldError(`${prefix}.username`)}>
+                                            </FormField>
+                                            <FormField id={`${prefix}.username`} label="Username" error={fieldError(`${prefix}.username`)}>
                                                 <div className="relative">
                                                     <span
                                                         className="text-on-surface-variant absolute top-1/2 left-3.5 -translate-y-1/2"
@@ -352,10 +353,10 @@ export default function TalentFormPage({ talent, statuses, niches, platforms }: 
                                                         aria-invalid={Boolean(fieldError(`${prefix}.username`))}
                                                     />
                                                 </div>
-                                            </Field>
+                                            </FormField>
                                         </div>
                                         <div className="mt-4 grid gap-4 sm:grid-cols-[1fr_180px_auto] sm:items-end">
-                                            <Field id={`${prefix}.url`} label="URL profil" optional error={fieldError(`${prefix}.url`)}>
+                                            <FormField id={`${prefix}.url`} label="URL profil" optional error={fieldError(`${prefix}.url`)}>
                                                 <Input
                                                     id={`${prefix}.url`}
                                                     type="url"
@@ -365,8 +366,13 @@ export default function TalentFormPage({ talent, statuses, niches, platforms }: 
                                                     onChange={(e) => updateAccount(index, { url: e.target.value })}
                                                     aria-invalid={Boolean(fieldError(`${prefix}.url`))}
                                                 />
-                                            </Field>
-                                            <Field id={`${prefix}.followers`} label="Followers" optional error={fieldError(`${prefix}.followers`)}>
+                                            </FormField>
+                                            <FormField
+                                                id={`${prefix}.followers`}
+                                                label="Followers"
+                                                optional
+                                                error={fieldError(`${prefix}.followers`)}
+                                            >
                                                 <Input
                                                     id={`${prefix}.followers`}
                                                     inputMode="numeric"
@@ -374,7 +380,7 @@ export default function TalentFormPage({ talent, statuses, niches, platforms }: 
                                                     onChange={(e) => updateAccount(index, { followers: e.target.value.replace(/\D/g, '') })}
                                                     aria-invalid={Boolean(fieldError(`${prefix}.followers`))}
                                                 />
-                                            </Field>
+                                            </FormField>
                                             <Button
                                                 type="button"
                                                 variant="ghost"
@@ -448,7 +454,7 @@ export default function TalentFormPage({ talent, statuses, niches, platforms }: 
                                             </Button>
                                         </div>
                                         <div className="grid gap-4 sm:grid-cols-3">
-                                            <Field id={`${prefix}.label`} label="Label" error={fieldError(`${prefix}.label`)}>
+                                            <FormField id={`${prefix}.label`} label="Label" error={fieldError(`${prefix}.label`)}>
                                                 <Input
                                                     id={`${prefix}.label`}
                                                     placeholder="Rumah, Kantor"
@@ -456,8 +462,8 @@ export default function TalentFormPage({ talent, statuses, niches, platforms }: 
                                                     onChange={(e) => updateAddress(index, { label: e.target.value })}
                                                     aria-invalid={Boolean(fieldError(`${prefix}.label`))}
                                                 />
-                                            </Field>
-                                            <Field
+                                            </FormField>
+                                            <FormField
                                                 id={`${prefix}.recipient_name`}
                                                 label="Nama penerima"
                                                 error={fieldError(`${prefix}.recipient_name`)}
@@ -468,8 +474,8 @@ export default function TalentFormPage({ talent, statuses, niches, platforms }: 
                                                     onChange={(e) => updateAddress(index, { recipient_name: e.target.value })}
                                                     aria-invalid={Boolean(fieldError(`${prefix}.recipient_name`))}
                                                 />
-                                            </Field>
-                                            <Field id={`${prefix}.phone`} label="Telepon penerima" error={fieldError(`${prefix}.phone`)}>
+                                            </FormField>
+                                            <FormField id={`${prefix}.phone`} label="Telepon penerima" error={fieldError(`${prefix}.phone`)}>
                                                 <Input
                                                     id={`${prefix}.phone`}
                                                     type="tel"
@@ -478,10 +484,14 @@ export default function TalentFormPage({ talent, statuses, niches, platforms }: 
                                                     onChange={(e) => updateAddress(index, { phone: e.target.value })}
                                                     aria-invalid={Boolean(fieldError(`${prefix}.phone`))}
                                                 />
-                                            </Field>
+                                            </FormField>
                                         </div>
                                         <div className="mt-4">
-                                            <Field id={`${prefix}.address_line`} label="Alamat lengkap" error={fieldError(`${prefix}.address_line`)}>
+                                            <FormField
+                                                id={`${prefix}.address_line`}
+                                                label="Alamat lengkap"
+                                                error={fieldError(`${prefix}.address_line`)}
+                                            >
                                                 <Textarea
                                                     id={`${prefix}.address_line`}
                                                     rows={2}
@@ -491,26 +501,31 @@ export default function TalentFormPage({ talent, statuses, niches, platforms }: 
                                                     onChange={(e) => updateAddress(index, { address_line: e.target.value })}
                                                     aria-invalid={Boolean(fieldError(`${prefix}.address_line`))}
                                                 />
-                                            </Field>
+                                            </FormField>
                                         </div>
                                         <div className="mt-4 grid gap-4 sm:grid-cols-[1fr_1fr_140px]">
-                                            <Field id={`${prefix}.city`} label="Kota/Kabupaten" error={fieldError(`${prefix}.city`)}>
+                                            <FormField id={`${prefix}.city`} label="Kota/Kabupaten" error={fieldError(`${prefix}.city`)}>
                                                 <Input
                                                     id={`${prefix}.city`}
                                                     value={address.city}
                                                     onChange={(e) => updateAddress(index, { city: e.target.value })}
                                                     aria-invalid={Boolean(fieldError(`${prefix}.city`))}
                                                 />
-                                            </Field>
-                                            <Field id={`${prefix}.province`} label="Provinsi" error={fieldError(`${prefix}.province`)}>
+                                            </FormField>
+                                            <FormField id={`${prefix}.province`} label="Provinsi" error={fieldError(`${prefix}.province`)}>
                                                 <Input
                                                     id={`${prefix}.province`}
                                                     value={address.province}
                                                     onChange={(e) => updateAddress(index, { province: e.target.value })}
                                                     aria-invalid={Boolean(fieldError(`${prefix}.province`))}
                                                 />
-                                            </Field>
-                                            <Field id={`${prefix}.postal_code`} label="Kode pos" optional error={fieldError(`${prefix}.postal_code`)}>
+                                            </FormField>
+                                            <FormField
+                                                id={`${prefix}.postal_code`}
+                                                label="Kode pos"
+                                                optional
+                                                error={fieldError(`${prefix}.postal_code`)}
+                                            >
                                                 <Input
                                                     id={`${prefix}.postal_code`}
                                                     inputMode="numeric"
@@ -519,7 +534,7 @@ export default function TalentFormPage({ talent, statuses, niches, platforms }: 
                                                     onChange={(e) => updateAddress(index, { postal_code: e.target.value.replace(/\D/g, '') })}
                                                     aria-invalid={Boolean(fieldError(`${prefix}.postal_code`))}
                                                 />
-                                            </Field>
+                                            </FormField>
                                         </div>
                                     </li>
                                 );
@@ -529,7 +544,7 @@ export default function TalentFormPage({ talent, statuses, niches, platforms }: 
                 </FormSection>
 
                 <FormSection title="Catatan internal" icon={NotebookPen} tone="neutral">
-                    <Field
+                    <FormField
                         id="internal_notes"
                         label="Catatan"
                         optional
@@ -542,7 +557,7 @@ export default function TalentFormPage({ talent, statuses, niches, platforms }: 
                         }
                     >
                         <Textarea id="internal_notes" value={data.internal_notes} onChange={(e) => setData('internal_notes', e.target.value)} />
-                    </Field>
+                    </FormField>
                 </FormSection>
 
                 <div className="flex flex-wrap gap-2">
@@ -564,34 +579,6 @@ function FormSection({ children, ...props }: ComponentProps<typeof SectionCard>)
         <SectionCard {...props}>
             <div className="flex flex-col gap-5">{children}</div>
         </SectionCard>
-    );
-}
-
-function Field({
-    id,
-    label,
-    optional = false,
-    hint,
-    error,
-    children,
-}: {
-    id: string;
-    label: string;
-    optional?: boolean;
-    hint?: ReactNode;
-    error?: string;
-    children: ReactNode;
-}) {
-    return (
-        <div className="flex flex-col gap-1.5">
-            <Label htmlFor={id} className="text-label-md">
-                {label}
-                {optional && <span className="text-on-surface-variant font-normal"> (opsional)</span>}
-            </Label>
-            {children}
-            {hint && <p className="text-body-sm text-on-surface-variant">{hint}</p>}
-            <InputError message={error} />
-        </div>
     );
 }
 

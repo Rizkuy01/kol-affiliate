@@ -4,6 +4,7 @@ use App\Domain\MasterData\Enums\MasterDataType;
 use App\Domain\User\Enums\Role;
 use App\Http\Controllers\Internal\Akun\PasswordController;
 use App\Http\Controllers\Internal\Akun\ProfileController;
+use App\Http\Controllers\Internal\Campaign\CampaignController;
 use App\Http\Controllers\Internal\DashboardController;
 use App\Http\Controllers\Internal\Pengaturan\MasterDataController;
 use App\Http\Controllers\Internal\Pengaturan\UserController;
@@ -45,6 +46,18 @@ Route::prefix('app')
                 ->middleware('throttle:6,1')
                 ->name('undangan');
             Route::patch('{talent}/akun-portal/status', [PortalAccountController::class, 'toggle'])->name('akun-portal.status');
+        });
+
+        // Campaign (FR-CMP). Otorisasi rinci di CampaignPolicy.
+        Route::prefix('campaign')->name('campaign.')->group(function () {
+            Route::get('/', [CampaignController::class, 'index'])->name('index');
+            Route::get('create', [CampaignController::class, 'create'])->name('create');
+            Route::post('/', [CampaignController::class, 'store'])->name('store');
+            Route::get('{campaign}', [CampaignController::class, 'show'])->name('show');
+            Route::get('{campaign}/edit', [CampaignController::class, 'edit'])->name('edit');
+            Route::put('{campaign}', [CampaignController::class, 'update'])->name('update');
+            Route::patch('{campaign}/status', [CampaignController::class, 'changeStatus'])->name('status');
+            Route::delete('{campaign}', [CampaignController::class, 'destroy'])->name('destroy');
         });
 
         Route::prefix('pengaturan')->name('pengaturan.')->group(function () {

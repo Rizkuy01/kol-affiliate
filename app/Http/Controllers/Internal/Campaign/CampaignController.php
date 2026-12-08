@@ -1,0 +1,205 @@
+<?php
+
+namespace App\Http\Controllers\Internal\Campaign;
+
+use App\Domain\ActivityLog\ActivityHistory;
+use App\Domain\Campaign\Actions\ChangeCampaignStatus;
+use App\Domain\Campaign\Actions\SaveCampaign;
+use App\Domain\Campaign\Enums\CampaignStatus;
+use App\Domain\Campaign\Models\Campaign;
+use App\Domain\Shared\Support\PerPage;
+use App\Domain\Shared\Support\SearchTerm;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Internal\CampaignRequest;
+use App\Http\Resources\Internal\ActivityResource;
+use App\Http\Resources\Internal\CampaignResource;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/**
+ * Campaign (FR-CMP-01..03).
+ */
+class CampaignController extends Controller
+{
+    public function index(Request $request): Response
+    {
+        Gate::authorize('viewAny', Campaign::class);
+
+        $filters = $request->validate([
+            'cari' => ['nullable', 'string', 'max:100'],
+            'status' => ['nullable', Rule::enum(CampaignStatus::class)],
+            'pic' => ['nullable', 'integer'],
+        ]);
+
+        $campaigns = Campaign::query()
+            ->with('pic')
+            ->when($filters['cari'] ?? null, fn (Builder $q, string $term) => $this->search($q, $term))
+            ->when($filters['status'] ?? null, fn (Builder $q, string $status) => $q->where('status', $status))
+            ->when($filters['pic'] ?? null, fn (Builder $q, int $id) => $q->where('pic_user_id', $id))
+            ->orderByDesc('start_date')
+            ->orderByDesc('id')
+            ->paginate(PerPage::from($request))
+            ->withQueryString()
+            ->through(fn (Campaign $campaign) => CampaignResource::make($campaign)->resolve($request));
+
+        $counts = Campaign::query()->select('status', DB::raw('count(*) as total'))->groupBy('status')->pluck('total', 'status');
+
+        return Inertia::render('internal/campaign/index', [
+            'campaigns' => $campaigns,
+            'filters' => [
+                'cari' => $filters['cari'] ?? '',
+                'status' => $filters['status'] ?? '',
+                'pic' => (string) ($filters['pic'] ?? ''),
+            ],
+            'summary' => collect(CampaignStatus::cases())
+                ->mapWithKeys(fn (CampaignStatus $s) => [$s->value => (int) ($counts[$s->value] ?? 0)])
+                ->put('total', (int) $counts->sum()),
+            'statuses' => CampaignStatus::options(),
+            'pics' => $this->picOptions(),
+            'canCreate' => $request->user()->can('create', Campaign::class),
+        ]);
+    }
+
+    public function create(Request $request): Response
+    {
+        Gate::authorize('create', Campaign::class);
+
+        return Inertia::render('internal/campaign/form', [
+            'campaign' => null,
+            'defaultPicId' => $request->user()->id,
+            'pics' => $this->picOptions(),
+        ]);
+    }
+
+    public function store(CampaignRequest $request, SaveCampaign $save): RedirectResponse
+    {
+        Gate::authorize('create', Campaign::class);
+
+        $campaign = $save->handle(new Campaign, $request->validated());
+
+        return to_route('internal.campaign.show', $campaign)->with('success', "Campaign {$campaign->code} dibuat sebagai Draft.");
+    }
+
+    public function show(Request $request, Campaign $campaign, ActivityHistory $history): Response
+    {
+        Gate::authorize('view', $campaign);
+
+        $campaign->load('pic');
+        $user = $request->user();
+
+        return Inertia::render('internal/campaign/show', [
+            'campaign' => CampaignResource::make($campaign)->resolve($request),
+            // FR-CMP-03: diisi dari collaboration, produk, pembayaran, dan konten
+            // setelah modul-modul tersebut tersedia.
+            'summary' => [
+                'collaborations' => 0,
+                'talents' => 0,
+                'barter_value' => 0,
+                'payment_submitted' => 0,
+                'payment_paid' => 0,
+                'deliverables_published' => 0,
+                'deliverables_total' => 0,
+            ],
+            'activities' => $user->can('viewActivity', $campaign)
+                ? ActivityResource::collection($history->for($campaign))->resolve($request)
+                : null,
+            'can' => [
+                'update' => $user->can('update', $campaign),
+                'changeStatus' => $user->can('changeStatus', $campaign),
+                'delete' => $user->can('delete', $campaign),
+            ],
+        ]);
+    }
+
+    public function edit(Request $request, Campaign $campaign): Response
+    {
+        Gate::authorize('update', $campaign);
+
+        $campaign->load('pic');
+
+        return Inertia::render('internal/campaign/form', [
+            'campaign' => CampaignResource::make($campaign)->resolve($request),
+            'defaultPicId' => $campaign->pic_user_id,
+            'pics' => $this->picOptions($campaign->pic_user_id),
+        ]);
+    }
+
+    public function update(CampaignRequest $request, Campaign $campaign, SaveCampaign $save): RedirectResponse
+    {
+        Gate::authorize('update', $campaign);
+
+        $save->handle($campaign, $request->validated());
+
+        return to_route('internal.campaign.show', $campaign)->with('success', 'Perubahan campaign disimpan.');
+    }
+
+    public function changeStatus(Request $request, Campaign $campaign, ChangeCampaignStatus $change): RedirectResponse
+    {
+        Gate::authorize('changeStatus', $campaign);
+
+        $data = $request->validate(['status' => ['required', Rule::enum(CampaignStatus::class)]]);
+
+        $change->handle($campaign, CampaignStatus::from($data['status']));
+
+        return back()->with('success', "Status campaign menjadi {$campaign->status->label()}.");
+    }
+
+    public function destroy(Campaign $campaign): RedirectResponse
+    {
+        Gate::authorize('delete', $campaign);
+
+        $campaign->delete();
+
+        return to_route('internal.campaign.index')->with('success', "Campaign {$campaign->code} dihapus.");
+    }
+
+    /**
+     * Pencarian global: kode, nama, deskripsi, tujuan, PIC, dan status.
+     *
+     * @param  Builder<Campaign>  $query
+     */
+    private function search(Builder $query, string $term): void
+    {
+        $like = SearchTerm::like($term);
+        $statuses = SearchTerm::matchingKeys(
+            collect(CampaignStatus::cases())->mapWithKeys(fn (CampaignStatus $s) => [$s->value => $s->label()])->all(),
+            $term,
+        );
+
+        $query->where(function (Builder $q) use ($like, $statuses) {
+            $q->whereRaw('LOWER(code) LIKE ?', [$like])
+                ->orWhereRaw('LOWER(name) LIKE ?', [$like])
+                ->orWhereRaw('LOWER(description) LIKE ?', [$like])
+                ->orWhereRaw('LOWER(objective) LIKE ?', [$like])
+                ->orWhereHas('pic', fn (Builder $p) => $p->whereRaw('LOWER(name) LIKE ?', [$like]));
+
+            if ($statuses !== []) {
+                $q->orWhereIn('status', $statuses);
+            }
+        });
+    }
+
+    /**
+     * Pengguna internal aktif sebagai pilihan PIC. PIC lama tetap disertakan
+     * walau akunnya sudah nonaktif, agar form edit tidak kehilangan nilainya.
+     *
+     * @return list<array{value: string, label: string}>
+     */
+    private function picOptions(?int $currentPicId = null): array
+    {
+        return User::query()
+            ->internal()
+            ->where(fn (Builder $q) => $q->where('is_active', true)->when($currentPicId, fn (Builder $q) => $q->orWhereKey($currentPicId)))
+            ->orderBy('name')
+            ->get(['id', 'name'])
+            ->map(fn (User $user) => ['value' => (string) $user->id, 'label' => $user->name])
+            ->all();
+    }
+}

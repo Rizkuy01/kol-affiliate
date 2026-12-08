@@ -12,6 +12,7 @@ import {
     Contact,
     Database,
     Layers,
+    Megaphone,
     Plus,
     Sparkles,
     UserRoundCheck,
@@ -30,7 +31,7 @@ const ROADMAP = [
     { label: 'Master data', done: true },
     { label: 'Riwayat aktivitas', done: true },
     { label: 'Talent', done: true },
-    { label: 'Campaign', done: false },
+    { label: 'Campaign', done: true },
     { label: 'Kerja sama', done: false },
     { label: 'Pengiriman produk', done: false },
     { label: 'Konten', done: false },
@@ -91,6 +92,14 @@ export default function Dashboard({ talentStats }: Props) {
                                 icon={Contact}
                                 title="Data talent"
                                 text="Cari dan kelola KOL & affiliate."
+                            />
+                        )}
+                        {can('campaigns.view') && (
+                            <QuickLink
+                                href={route('internal.campaign.index')}
+                                icon={Megaphone}
+                                title="Campaign"
+                                text="Periode, tujuan, dan PIC campaign."
                             />
                         )}
                         {can('master.view') && (
