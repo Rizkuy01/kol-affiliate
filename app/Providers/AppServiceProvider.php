@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Domain\ActivityLog\Listeners\LogAuthenticationEvents;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -25,5 +27,7 @@ class AppServiceProvider extends ServiceProvider
     {
         // FR-AUTH-05: minimal 10 karakter, mengandung huruf dan angka.
         Password::defaults(fn () => Password::min(10)->letters()->numbers());
+
+        Event::subscribe(LogAuthenticationEvents::class);
     }
 }

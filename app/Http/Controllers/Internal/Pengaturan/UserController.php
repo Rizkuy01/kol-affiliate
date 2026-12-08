@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers\Internal\Pengaturan;
 
+use App\Domain\ActivityLog\ActivityHistory;
+use App\Domain\ActivityLog\ActivityRecorder;
 use App\Domain\User\Actions\CreateInternalUser;
 use App\Domain\User\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Internal\UserRequest;
+use App\Http\Resources\Internal\ActivityResource;
 use App\Http\Resources\Internal\UserResource;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
@@ -77,17 +80,20 @@ class UserController extends Controller
             ->with('success', "Akun {$user->name} dibuat. Tautan untuk mengatur password telah dikirim ke {$user->email}.");
     }
 
-    public function edit(Request $request, User $user): Response
+    public function edit(Request $request, User $user, ActivityHistory $history): Response
     {
         $this->ensureInternal($user);
 
         return Inertia::render('internal/pengaturan/pengguna/form', [
             'user' => UserResource::make($user->load('roles'))->resolve($request),
             'roles' => $this->roleOptions(),
+            'activities' => $request->user()->can('activity_log.view')
+                ? ActivityResource::collection($history->for($user))->resolve($request)
+                : null,
         ]);
     }
 
-    public function update(UserRequest $request, User $user): RedirectResponse
+    public function update(UserRequest $request, User $user, ActivityRecorder $recorder): RedirectResponse
     {
         $this->ensureInternal($user);
 
@@ -97,8 +103,14 @@ class UserController extends Controller
             throw ValidationException::withMessages(['role' => 'Anda tidak dapat mengubah role akun sendiri.']);
         }
 
+        $oldRole = $user->role();
+
         $user->update($request->safe()->only(['name', 'email']));
-        $user->syncRoles([$role->value]);
+
+        if ($oldRole !== $role) {
+            $user->syncRoles([$role->value]);
+            $recorder->changes($user, 'Role pengguna diubah', ['role' => $role->value], ['role' => $oldRole?->value]);
+        }
 
         return to_route('internal.pengaturan.pengguna.index')->with('success', "Akun {$user->name} diperbarui.");
     }
@@ -118,7 +130,7 @@ class UserController extends Controller
             : "Akun {$user->name} dinonaktifkan. Riwayat aktivitasnya tetap tersimpan.");
     }
 
-    public function sendSetupLink(User $user, CreateInternalUser $createUser): RedirectResponse
+    public function sendSetupLink(User $user, CreateInternalUser $createUser, ActivityRecorder $recorder): RedirectResponse
     {
         $this->ensureInternal($user);
 
@@ -127,6 +139,7 @@ class UserController extends Controller
         }
 
         $createUser->sendSetupLink($user);
+        $recorder->action($user, 'password_link_sent', 'Tautan atur password dikirim');
 
         return back()->with('success', "Tautan untuk mengatur password dikirim ke {$user->email}.");
     }

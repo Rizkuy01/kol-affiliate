@@ -80,3 +80,18 @@ export interface Paginated<T> {
     to: number | null;
     links: PaginationLink[];
 }
+
+/** Satu entri activity log untuk tab Riwayat (App\Http\Resources\Internal\ActivityResource). */
+export interface ActivityEntry {
+    id: number;
+    description: string;
+    event: string | null;
+    log: string | null;
+    /** Null jika dilakukan sistem (seeder, scheduler) atau tamu (gagal login). */
+    causer: string | null;
+    created_at: string;
+    changes: { field: string; old: string | null; new: string | null }[];
+    /** Kelompok data terenkripsi yang berubah; nilainya tidak pernah dicatat. */
+    sensitive: string[];
+    context: { ip?: string; email?: string } | null;
+}

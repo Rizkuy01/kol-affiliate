@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Internal\Akun;
 
+use App\Domain\ActivityLog\ActivityRecorder;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,7 +17,7 @@ class PasswordController extends Controller
         return Inertia::render('internal/akun/password');
     }
 
-    public function update(Request $request): RedirectResponse
+    public function update(Request $request, ActivityRecorder $recorder): RedirectResponse
     {
         $validated = $request->validate([
             'current_password' => ['required', 'current_password'],
@@ -24,6 +25,7 @@ class PasswordController extends Controller
         ]);
 
         $request->user()->update(['password' => $validated['password']]);
+        $recorder->auth('password_changed', 'Password diubah', $request->user(), ['ip' => $request->ip()]);
 
         return back()->with('success', 'Password berhasil diubah.');
     }

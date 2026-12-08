@@ -1,11 +1,12 @@
 import InputError from '@/components/input-error';
+import ActivityTimeline from '@/components/internal/activity-timeline';
 import PageHeader from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import InternalLayout from '@/layouts/internal-layout';
-import { type Option } from '@/types';
+import { type ActivityEntry, type Option } from '@/types';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { Info, LoaderCircle } from 'lucide-react';
 import { FormEventHandler } from 'react';
@@ -14,6 +15,8 @@ import { type InternalUser } from './index';
 interface Props {
     user: InternalUser | null;
     roles: Option[];
+    /** Hanya ada saat mengubah pengguna dan pengguna yang login boleh melihat log. */
+    activities?: ActivityEntry[] | null;
 }
 
 interface UserForm {
@@ -22,7 +25,7 @@ interface UserForm {
     role: string;
 }
 
-export default function PenggunaForm({ user, roles }: Props) {
+export default function PenggunaForm({ user, roles, activities }: Props) {
     const isEdit = user !== null;
     const { data, setData, post, put, processing, errors } = useForm<Required<UserForm>>({
         name: user?.name ?? '',
@@ -125,6 +128,15 @@ export default function PenggunaForm({ user, roles }: Props) {
                     </div>
                 </form>
             </section>
+
+            {activities && (
+                <section className="bg-surface-container-lowest border-outline-variant max-w-2xl rounded-lg border p-6" aria-labelledby="riwayat">
+                    <h2 id="riwayat" className="font-heading text-title-md text-on-surface mb-4">
+                        Riwayat
+                    </h2>
+                    <ActivityTimeline activities={activities} />
+                </section>
+            )}
         </InternalLayout>
     );
 }

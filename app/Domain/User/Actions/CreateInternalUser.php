@@ -2,6 +2,7 @@
 
 namespace App\Domain\User\Actions;
 
+use App\Domain\ActivityLog\ActivityRecorder;
 use App\Domain\User\Enums\Role;
 use App\Domain\User\Notifications\AccountCreatedNotification;
 use App\Models\User;
@@ -16,6 +17,8 @@ use InvalidArgumentException;
  */
 class CreateInternalUser
 {
+    public function __construct(private readonly ActivityRecorder $recorder) {}
+
     public function handle(string $name, string $email, Role $role): User
     {
         if (! $role->isInternal()) {
@@ -23,14 +26,23 @@ class CreateInternalUser
         }
 
         $user = DB::transaction(function () use ($name, $email, $role) {
-            $user = User::create([
+            // Role diberikan setelah user tersimpan, jadi log otomatis diganti satu
+            // entri manual yang sudah memuat role.
+            $user = activity()->withoutLogs(fn () => User::create([
                 'name' => $name,
                 'email' => $email,
                 'password' => Str::password(40),
                 'is_active' => true,
-            ]);
+            ]));
 
             $user->syncRoles([$role->value]);
+
+            $this->recorder->changes($user, 'Pengguna ditambahkan', [
+                'name' => $user->name,
+                'email' => $user->email,
+                'role' => $role->value,
+                'is_active' => true,
+            ], event: 'created');
 
             return $user;
         });

@@ -62,6 +62,20 @@ enum MasterDataType: string
     }
 
     /**
+     * @param  class-string<MasterDataModel>  $class
+     */
+    public static function fromModel(string $class): self
+    {
+        foreach (self::cases() as $case) {
+            if ($case->modelClass() === $class) {
+                return $case;
+            }
+        }
+
+        throw new \InvalidArgumentException("{$class} bukan model master data.");
+    }
+
+    /**
      * @return Builder<MasterDataModel>
      */
     public function query()

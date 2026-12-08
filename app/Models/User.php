@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Domain\ActivityLog\Concerns\LogsBusinessActivity;
 use App\Domain\Shared\Concerns\HasPublicUlid;
 use App\Domain\User\Enums\Role;
 use App\Domain\User\Notifications\ResetPasswordNotification;
@@ -17,7 +18,7 @@ use Spatie\Permission\Traits\HasRoles;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, HasPublicUlid, HasRoles, Notifiable;
+    use HasFactory, HasPublicUlid, HasRoles, LogsBusinessActivity, Notifiable;
 
     /**
      * @var list<string>
@@ -28,6 +29,13 @@ class User extends Authenticatable
         'password',
         'is_active',
     ];
+
+    /**
+     * Sama dengan default kolom, agar nilai lama di activity log tidak kosong.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = ['is_active' => true];
 
     /**
      * @var list<string>
@@ -49,6 +57,31 @@ class User extends Authenticatable
             'privacy_accepted_at' => 'datetime',
             'last_login_at' => 'datetime',
         ];
+    }
+
+    public static function activityEntityLabel(): string
+    {
+        return 'Pengguna';
+    }
+
+    /**
+     * Password, token, dan waktu login tidak dicatat sebagai perubahan data.
+     *
+     * @return list<string>
+     */
+    protected function activityAttributes(): array
+    {
+        return ['name', 'email', 'is_active'];
+    }
+
+    public static function activityAttributeLabels(): array
+    {
+        return ['name' => 'Nama', 'email' => 'Email', 'is_active' => 'Aktif', 'role' => 'Role'];
+    }
+
+    public static function activityValueLabel(string $attribute, mixed $value): ?string
+    {
+        return $attribute === 'role' && is_string($value) ? Role::tryFrom($value)?->label() : null;
     }
 
     /**
