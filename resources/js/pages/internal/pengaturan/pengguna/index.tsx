@@ -8,12 +8,13 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
+import { useListFilters } from '@/hooks/use-list-filters';
 import InternalLayout from '@/layouts/internal-layout';
 import { formatDateTime } from '@/lib/format';
 import { type Option, type Paginated } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
 import { Ellipsis, Mail, Pencil, Plus, Power, Search } from 'lucide-react';
-import { FormEventHandler, useState } from 'react';
+import { type FormEventHandler, useState } from 'react';
 
 export interface InternalUser {
     ulid: string;
@@ -42,24 +43,13 @@ interface Props {
 type PendingAction = { type: 'status' | 'link'; user: InternalUser } | null;
 
 export default function PenggunaIndex({ users, filters, roles }: Props) {
-    const [form, setForm] = useState<Filters>(filters);
+    const { form, setFilter: changeFilter, setSearch, apply } = useListFilters<Filters>(route('internal.pengaturan.pengguna.index'), filters);
     const [pending, setPending] = useState<PendingAction>(null);
     const [processing, setProcessing] = useState(false);
 
-    const applyFilters = (next: Filters) => {
-        const query = Object.fromEntries(Object.entries(next).filter(([, value]) => value !== ''));
-        router.get(route('internal.pengaturan.pengguna.index'), query, { preserveState: true, preserveScroll: true, replace: true });
-    };
-
     const submitSearch: FormEventHandler = (e) => {
         e.preventDefault();
-        applyFilters(form);
-    };
-
-    const changeFilter = (key: keyof Filters, value: string) => {
-        const next = { ...form, [key]: value };
-        setForm(next);
-        applyFilters(next);
+        apply();
     };
 
     const runPending = () => {
@@ -110,10 +100,10 @@ export default function PenggunaIndex({ users, filters, roles }: Props) {
                             <Input
                                 id="cari"
                                 type="search"
-                                placeholder="Cari nama atau email, lalu tekan Enter"
+                                placeholder="Cari nama, email, role, atau status"
                                 className="pl-9"
                                 value={form.cari}
-                                onChange={(e) => setForm({ ...form, cari: e.target.value })}
+                                onChange={(e) => setSearch('cari', e.target.value)}
                             />
                         </div>
                     </div>

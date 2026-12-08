@@ -6,6 +6,8 @@ use App\Domain\ActivityLog\ActivityHistory;
 use App\Domain\MasterData\Models\MasterDataModel;
 use App\Domain\MasterData\Models\Niche;
 use App\Domain\MasterData\Models\Platform;
+use App\Domain\Shared\Support\PerPage;
+use App\Domain\Shared\Support\SearchTerm;
 use App\Domain\Shared\Support\SocialUsername;
 use App\Domain\Talent\Actions\SaveTalent;
 use App\Domain\Talent\Enums\TalentStatus;
@@ -53,7 +55,7 @@ class TalentController extends Controller
             ->when($filters['niche'] ?? null, fn (Builder $q, int $id) => $q->whereHas('niches', fn (Builder $n) => $n->whereKey($id)))
             ->when($filters['platform'] ?? null, fn (Builder $q, int $id) => $q->whereHas('socialAccounts', fn (Builder $s) => $s->where('platform_id', $id)))
             ->orderBy('name')
-            ->paginate(25)
+            ->paginate(PerPage::from($request))
             ->withQueryString()
             ->through(fn (Talent $talent) => TalentListResource::make($talent)->resolve($request));
 
@@ -170,14 +172,35 @@ class TalentController extends Controller
      */
     private function search(Builder $query, string $term): void
     {
-        $like = '%'.mb_strtolower(trim($term)).'%';
+        $like = SearchTerm::like($term);
         $username = '%'.SocialUsername::normalize($term).'%';
         $digits = ltrim((string) preg_replace('/\D+/', '', $term), '0');
+        $statuses = SearchTerm::matchingKeys(
+            collect(TalentStatus::cases())->mapWithKeys(fn (TalentStatus $s) => [$s->value => $s->label()])->all(),
+            $term,
+        );
+        $types = SearchTerm::matchingKeys(
+            collect(TalentType::cases())->mapWithKeys(fn (TalentType $t) => [$t->value => $t->label()])->all(),
+            $term,
+        );
 
-        $query->where(function (Builder $q) use ($like, $username, $digits) {
+        // Pencarian global: semua kolom yang tampil di tabel (nama, kontak,
+        // akun sosial & platformnya, niche, tipe, status).
+        $query->where(function (Builder $q) use ($like, $username, $digits, $statuses, $types) {
             $q->whereRaw('LOWER(name) LIKE ?', [$like])
-                ->orWhere('email', 'like', $like)
-                ->orWhereHas('socialAccounts', fn (Builder $s) => $s->where('username', 'like', $username));
+                ->orWhereRaw('LOWER(email) LIKE ?', [$like])
+                ->orWhereHas('socialAccounts', fn (Builder $s) => $s
+                    ->where('username', 'like', $username)
+                    ->orWhereHas('platform', fn (Builder $p) => $p->whereRaw('LOWER(name) LIKE ?', [$like])))
+                ->orWhereHas('niches', fn (Builder $n) => $n->whereRaw('LOWER(name) LIKE ?', [$like]));
+
+            if ($statuses !== []) {
+                $q->orWhereIn('status', $statuses);
+            }
+
+            foreach ($types as $type) {
+                $q->orWhere(fn (Builder $t) => TalentType::from($type)->apply($t));
+            }
 
             // Telepon disimpan +62...; cocokkan tanpa awalan 0 agar "0812" menemukan "+62812".
             if (strlen($digits) >= 4) {

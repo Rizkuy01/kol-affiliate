@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Internal\Pengaturan;
 use App\Domain\MasterData\Enums\MasterDataType;
 use App\Domain\MasterData\Models\MasterDataModel;
 use App\Domain\Shared\Enums\DocumentCategory;
+use App\Domain\Shared\Support\PerPage;
+use App\Domain\Shared\Support\SearchTerm;
 use App\Http\Controllers\Controller;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -30,16 +32,38 @@ class MasterDataController extends Controller
         ]);
 
         $rows = $jenis->query()
-            ->when($filters['cari'] ?? null, function (Builder $query, string $term) {
-                $like = '%'.mb_strtolower($term).'%';
-                $query->where(fn (Builder $q) => $q
-                    ->whereRaw('LOWER(name) LIKE ?', [$like])
-                    ->orWhereRaw('LOWER(code) LIKE ?', [$like]));
+            ->when($filters['cari'] ?? null, function (Builder $query, string $term) use ($jenis) {
+                // Pencarian global: semua kolom yang tampil di tabel jenis ini.
+                $like = SearchTerm::like($term);
+                $states = SearchTerm::matchingActiveStates($term);
+                $documents = $jenis === MasterDataType::PaymentType
+                    ? SearchTerm::matchingKeys(
+                        collect(DocumentCategory::cases())->mapWithKeys(fn (DocumentCategory $c) => [$c->value => $c->label()])->all(),
+                        $term,
+                    )
+                    : [];
+
+                $query->where(function (Builder $q) use ($jenis, $like, $states, $documents) {
+                    $q->whereRaw('LOWER(name) LIKE ?', [$like])
+                        ->orWhereRaw('LOWER(code) LIKE ?', [$like]);
+
+                    if ($jenis === MasterDataType::Courier) {
+                        $q->orWhereRaw('LOWER(tracking_url_template) LIKE ?', [$like]);
+                    }
+
+                    foreach ($documents as $category) {
+                        $q->orWhereJsonContains('required_document_categories', $category);
+                    }
+
+                    if ($states !== []) {
+                        $q->orWhereIn('is_active', $states);
+                    }
+                });
             })
             ->when($filters['status'] ?? null, fn (Builder $query, string $status) => $query->where('is_active', $status === 'aktif'))
             ->orderByDesc('is_active')
             ->orderBy('name')
-            ->paginate(25)
+            ->paginate(PerPage::from($request))
             ->withQueryString()
             ->through(fn (MasterDataModel $model) => $jenis->toRow($model));
 

@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Internal\Pengaturan;
 
 use App\Domain\ActivityLog\ActivityHistory;
 use App\Domain\ActivityLog\ActivityRecorder;
+use App\Domain\Shared\Support\PerPage;
+use App\Domain\Shared\Support\SearchTerm;
 use App\Domain\User\Actions\CreateInternalUser;
 use App\Domain\User\Enums\Role;
 use App\Http\Controllers\Controller;
@@ -36,16 +38,11 @@ class UserController extends Controller
         $users = User::query()
             ->internal()
             ->with('roles')
-            ->when($filters['cari'] ?? null, function (Builder $query, string $term) {
-                $like = '%'.mb_strtolower($term).'%';
-                $query->where(fn (Builder $q) => $q
-                    ->whereRaw('LOWER(name) LIKE ?', [$like])
-                    ->orWhereRaw('LOWER(email) LIKE ?', [$like]));
-            })
+            ->when($filters['cari'] ?? null, fn (Builder $query, string $term) => $this->search($query, $term))
             ->when($filters['role'] ?? null, fn (Builder $query, string $role) => $query->role($role))
             ->when($filters['status'] ?? null, fn (Builder $query, string $status) => $query->where('is_active', $status === 'aktif'))
             ->orderBy('name')
-            ->paginate(25)
+            ->paginate(PerPage::from($request))
             ->withQueryString()
             ->through(fn (User $user) => UserResource::make($user)->resolve($request));
 
@@ -147,6 +144,34 @@ class UserController extends Controller
     private function ensureInternal(User $user): void
     {
         abort_unless($user->isInternal(), 404);
+    }
+
+    /**
+     * Pencarian global: nama, email, role, dan status.
+     *
+     * @param  Builder<User>  $query
+     */
+    private function search(Builder $query, string $term): void
+    {
+        $like = SearchTerm::like($term);
+        $roles = SearchTerm::matchingKeys(
+            collect(Role::internal())->mapWithKeys(fn (Role $r) => [$r->value => $r->label()])->all(),
+            $term,
+        );
+        $states = SearchTerm::matchingActiveStates($term);
+
+        $query->where(function (Builder $q) use ($like, $roles, $states) {
+            $q->whereRaw('LOWER(name) LIKE ?', [$like])
+                ->orWhereRaw('LOWER(email) LIKE ?', [$like]);
+
+            if ($roles !== []) {
+                $q->orWhereHas('roles', fn (Builder $r) => $r->whereIn('name', $roles));
+            }
+
+            if ($states !== []) {
+                $q->orWhereIn('is_active', $states);
+            }
+        });
     }
 
     /**

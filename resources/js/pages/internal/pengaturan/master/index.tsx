@@ -7,11 +7,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
+import { useListFilters } from '@/hooks/use-list-filters';
 import InternalLayout from '@/layouts/internal-layout';
 import { type Option, type Paginated } from '@/types';
 import { Head, router } from '@inertiajs/react';
 import { Pencil, Plus, Power, Search } from 'lucide-react';
-import { FormEventHandler, useState } from 'react';
+import { type FormEventHandler, useState } from 'react';
 
 interface Filters {
     cari: string;
@@ -27,24 +28,15 @@ interface Props {
 }
 
 export default function MasterDataIndex({ jenis, rows, filters, canManage, documentCategories }: Props) {
-    const [form, setForm] = useState<Filters>(filters);
+    const { form, setFilter, setSearch, apply } = useListFilters<Filters>(route('internal.pengaturan.master.index', { jenis: jenis.value }), filters);
     const [editing, setEditing] = useState<MasterDataRow | null>(null);
     const [formOpen, setFormOpen] = useState(false);
     const [toggling, setToggling] = useState<MasterDataRow | null>(null);
     const [processing, setProcessing] = useState(false);
 
-    const applyFilters = (next: Filters) => {
-        const query = Object.fromEntries(Object.entries(next).filter(([, value]) => value !== ''));
-        router.get(route('internal.pengaturan.master.index', { jenis: jenis.value }), query, {
-            preserveState: true,
-            preserveScroll: true,
-            replace: true,
-        });
-    };
-
     const submitSearch: FormEventHandler = (e) => {
         e.preventDefault();
-        applyFilters(form);
+        apply();
     };
 
     const openForm = (row: MasterDataRow | null) => {
@@ -102,10 +94,10 @@ export default function MasterDataIndex({ jenis, rows, filters, canManage, docum
                                 <Input
                                     id="cari"
                                     type="search"
-                                    placeholder="Cari nama atau kode, lalu tekan Enter"
+                                    placeholder={`Cari di semua kolom ${jenis.label.toLowerCase()}`}
                                     className="pl-9"
                                     value={form.cari}
-                                    onChange={(e) => setForm({ ...form, cari: e.target.value })}
+                                    onChange={(e) => setSearch('cari', e.target.value)}
                                 />
                             </div>
                         </div>
@@ -113,15 +105,7 @@ export default function MasterDataIndex({ jenis, rows, filters, canManage, docum
                             <Label htmlFor="status" className="sr-only">
                                 Status
                             </Label>
-                            <NativeSelect
-                                id="status"
-                                value={form.status}
-                                onChange={(e) => {
-                                    const next = { ...form, status: e.target.value };
-                                    setForm(next);
-                                    applyFilters(next);
-                                }}
-                            >
+                            <NativeSelect id="status" value={form.status} onChange={(e) => setFilter('status', e.target.value)}>
                                 <option value="">Semua status</option>
                                 <option value="aktif">Aktif</option>
                                 <option value="nonaktif">Nonaktif</option>
