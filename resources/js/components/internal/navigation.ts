@@ -1,5 +1,5 @@
 import { type NavItem } from '@/types';
-import { LayoutDashboard, Users } from 'lucide-react';
+import { Database, LayoutDashboard, Users } from 'lucide-react';
 
 /**
  * Menu sidebar Area Internal. Item hanya tampil jika user memiliki `permission`
@@ -16,5 +16,12 @@ export const settingsNavigation: NavItem[] = [
         active: 'internal.pengaturan.pengguna.*',
         icon: Users,
         permission: 'users.manage',
+    },
+    {
+        title: 'Master data',
+        routeName: 'internal.pengaturan.master.home',
+        active: 'internal.pengaturan.master.*',
+        icon: Database,
+        permission: 'master.view',
     },
 ];
