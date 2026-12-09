@@ -12,7 +12,7 @@ import {
 import { cn } from '@/lib/utils';
 import { type AuthenticatedSharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-import { House, LogOut, type LucideIcon } from 'lucide-react';
+import { Bell, Handshake, House, LogOut, UserRound, Video, Wallet, type LucideIcon } from 'lucide-react';
 import { type ReactNode } from 'react';
 
 interface PortalNavItem {
@@ -22,11 +22,14 @@ interface PortalNavItem {
     icon: LucideIcon;
 }
 
-/**
- * Navigasi bawah Portal Talent (FR-PTL-02). Kerja Sama, Konten, Pembayaran,
- * dan Profil ditambahkan bersama modul Portal.
- */
-const portalNavigation: PortalNavItem[] = [{ title: 'Beranda', routeName: 'portal.home', active: 'portal.home', icon: House }];
+/** Navigasi bawah Portal Talent (FR-PTL-02, SRS §6.2). */
+const portalNavigation: PortalNavItem[] = [
+    { title: 'Beranda', routeName: 'portal.home', active: 'portal.home', icon: House },
+    { title: 'Kerja Sama', routeName: 'portal.kerja-sama', active: 'portal.kerja-sama*', icon: Handshake },
+    { title: 'Konten', routeName: 'portal.konten', active: 'portal.konten*', icon: Video },
+    { title: 'Pembayaran', routeName: 'portal.pembayaran', active: 'portal.pembayaran*', icon: Wallet },
+    { title: 'Profil', routeName: 'portal.profil', active: 'portal.profil*', icon: UserRound },
+];
 
 /** Layout Portal Talent (`/portal`), mobile-first (SRS §3.3, BR-TPL-10). */
 export default function PortalLayout({ children, title }: { children: ReactNode; title?: string }) {
@@ -38,6 +41,13 @@ export default function PortalLayout({ children, title }: { children: ReactNode;
                         <AppLogoIcon size="sm" />
                     </Link>
                     <p className="text-title-md text-on-surface min-w-0 flex-1 truncate">{title ?? 'KOL & Affiliate'}</p>
+                    <Link
+                        href={route('portal.notifikasi')}
+                        aria-label="Notifikasi"
+                        className="text-on-surface-variant hover:bg-surface-container flex size-11 items-center justify-center rounded-full"
+                    >
+                        <Bell className="size-5" aria-hidden="true" />
+                    </Link>
                     <PortalUserMenu />
                 </div>
             </header>

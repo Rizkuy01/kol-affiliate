@@ -1,6 +1,7 @@
 <?php
 
 use App\Domain\User\Enums\Role;
+use App\Http\Controllers\ComingSoonController;
 use App\Http\Controllers\Portal\HomeController;
 use Illuminate\Support\Facades\Route;
 
@@ -14,4 +15,9 @@ Route::prefix('portal')
     ->middleware(['auth', 'role:'.Role::Talent->value, 'talent.linked'])
     ->group(function () {
         Route::get('/', HomeController::class)->name('home');
+
+        // Menu yang modulnya belum dibuat (SRS §6.2).
+        foreach (['kerja-sama', 'konten', 'pembayaran', 'profil', 'notifikasi'] as $page) {
+            Route::get($page, ComingSoonController::class)->defaults('page', "portal.{$page}")->name($page);
+        }
     });

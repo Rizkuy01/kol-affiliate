@@ -44,6 +44,8 @@ export interface NavSubItem {
     routeName: string;
     /** Parameter route; juga dipakai untuk menandai submenu aktif. */
     params?: Record<string, string>;
+    /** Permission yang dibutuhkan agar submenu tampil. */
+    permission?: string;
 }
 
 export interface NavItem {
@@ -55,8 +57,8 @@ export interface NavItem {
     /** Nama route Ziggy untuk menandai menu aktif (mendukung wildcard, mis. "internal.pengaturan.*"). */
     active: string;
     icon: LucideIcon;
-    /** Permission yang dibutuhkan agar menu tampil. */
-    permission?: string;
+    /** Permission yang dibutuhkan agar menu tampil; daftar berarti cukup salah satu. */
+    permission?: string | string[];
 }
 
 export interface Option<T extends string = string> {

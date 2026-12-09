@@ -2,6 +2,7 @@
 
 use App\Domain\MasterData\Enums\MasterDataType;
 use App\Domain\User\Enums\Role;
+use App\Http\Controllers\ComingSoonController;
 use App\Http\Controllers\Internal\Akun\PasswordController;
 use App\Http\Controllers\Internal\Akun\ProfileController;
 use App\Http\Controllers\Internal\Campaign\CampaignController;
@@ -80,7 +81,35 @@ Route::prefix('app')
             Route::delete('{campaign}', [CampaignController::class, 'destroy'])->name('destroy');
         });
 
-        Route::prefix('pengaturan')->name('pengaturan.')->group(function () {
+        // Menu yang modulnya belum dibuat (SRS §6.1). Diganti controller sebenarnya saat modul selesai.
+        $comingSoon = fn (string $uri, string $page, string $name, ?string $permission = null) => Route::get($uri, ComingSoonController::class)
+            ->defaults('page', $page)
+            ->middleware($permission ? ["permission:{$permission}"] : [])
+            ->name($name);
+
+        $comingSoon('produk', 'produk', 'produk.index', 'products.view');
+        $comingSoon('produk/alokasi', 'produk.alokasi', 'produk.alokasi', 'products.view');
+        $comingSoon('pengiriman', 'pengiriman', 'pengiriman.index', 'shipments.view');
+        $comingSoon('konten', 'konten', 'konten.index', 'deliverables.view');
+        $comingSoon('keuangan/pengajuan', 'keuangan.pengajuan', 'keuangan.pengajuan.index', 'payments.view');
+        $comingSoon('keuangan/termin', 'keuangan.termin', 'keuangan.termin', 'payments.view');
+        $comingSoon('keuangan/riwayat', 'keuangan.riwayat', 'keuangan.riwayat', 'payments.view');
+        $comingSoon('notifikasi', 'notifikasi', 'notifikasi.index');
+
+        // Laporan RPT-01 s.d. RPT-07 (FR-RPT): akses per laporan mengikuti SRS §5.14.
+        foreach ([
+            'kerja-sama' => 'reports.operational',
+            'produk-barter' => 'reports.finance',
+            'pengiriman' => 'reports.operational',
+            'konten' => 'reports.operational',
+            'pembayaran' => 'reports.finance',
+            'campaign' => 'reports.operational',
+            'portal-talent' => 'talents.invite',
+        ] as $jenis => $permission) {
+            $comingSoon("laporan/{$jenis}", "laporan.{$jenis}", "laporan.{$jenis}", $permission);
+        }
+
+        Route::prefix('pengaturan')->name('pengaturan.')->group(function () use ($comingSoon) {
             // Pengguna internal (Superadmin)
             Route::middleware('permission:users.manage')->group(function () {
                 Route::get('pengguna', [UserController::class, 'index'])->name('pengguna.index');
@@ -93,6 +122,8 @@ Route::prefix('app')
                     ->middleware('throttle:6,1')
                     ->name('pengguna.tautan-password');
             });
+
+            $comingSoon('sistem', 'pengaturan.sistem', 'sistem', 'settings.manage|system.jobs.view');
 
             // Master data (FR-SET-02): dibaca `master.view`, diubah `settings.manage`
             Route::prefix('master')->name('master.')->group(function () {
