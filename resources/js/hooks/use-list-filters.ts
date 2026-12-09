@@ -32,6 +32,13 @@ export function useListFilters<F extends { [K in keyof F]: string }>(url: string
         visit(next);
     };
 
+    /** Ubah beberapa filter sekaligus (mis. mengosongkan rentang tanggal) dan langsung terapkan. */
+    const setFilters = (values: Partial<F>) => {
+        const next = { ...form, ...values };
+        setForm(next);
+        visit(next);
+    };
+
     /** Ubah kata kunci; dikirim otomatis setelah pengguna berhenti mengetik. */
     const setSearch = (key: keyof F, value: string) => {
         const next = { ...form, [key]: value };
@@ -43,5 +50,5 @@ export function useListFilters<F extends { [K in keyof F]: string }>(url: string
     /** Terapkan segera (mis. saat menekan Enter). */
     const apply = () => visit(form);
 
-    return { form, setFilter, setSearch, apply };
+    return { form, setFilter, setFilters, setSearch, apply };
 }

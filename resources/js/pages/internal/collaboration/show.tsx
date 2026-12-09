@@ -2,6 +2,7 @@ import ConfirmDialog from '@/components/confirm-dialog';
 import InitialsAvatar from '@/components/initials-avatar';
 import InputError from '@/components/input-error';
 import ActivityTimeline from '@/components/internal/activity-timeline';
+import ProductsTab from '@/components/internal/collaboration/products-tab';
 import SectionCard from '@/components/section-card';
 import SegmentedTabs from '@/components/segmented-tabs';
 import { Badge } from '@/components/ui/badge';
@@ -13,9 +14,11 @@ import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
 import InternalLayout from '@/layouts/internal-layout';
-import { formatDate, formatDateTime, formatFileSize } from '@/lib/format';
+import { formatDate, formatDateTime, formatFileSize, formatNumber, formatRupiah } from '@/lib/format';
+import { cn } from '@/lib/utils';
 import { type ActivityEntry, type Option } from '@/types';
 import { type Collaboration, type CollaborationDocument, type CollaborationStatusValue } from '@/types/collaboration';
+import { type ProductAllocation, type ProductOption } from '@/types/product';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import {
     Ban,
@@ -51,8 +54,10 @@ interface Props {
     documents: CollaborationDocument[];
     documentCategories: Option[];
     completionBlockers: string[];
+    allocations: ProductAllocation[];
+    productOptions: ProductOption[];
     activities: ActivityEntry[] | null;
-    can: { update: boolean; changeStatus: boolean; delete: boolean; manageDocuments: boolean };
+    can: { update: boolean; changeStatus: boolean; delete: boolean; manageDocuments: boolean; manageProducts: boolean };
 }
 
 type PendingAction =
@@ -113,6 +118,8 @@ export default function CollaborationShow({
     documents,
     documentCategories,
     completionBlockers,
+    allocations,
+    productOptions,
     activities,
     can,
 }: Props) {
@@ -166,7 +173,7 @@ export default function CollaborationShow({
 
     const tabs: { value: Tab; label: string }[] = [
         { value: 'ringkasan', label: 'Ringkasan' },
-        { value: 'produk', label: 'Produk' },
+        { value: 'produk', label: `Produk${allocations.length ? ` (${allocations.length})` : ''}` },
         { value: 'pengiriman', label: 'Pengiriman' },
         { value: 'konten', label: 'Konten' },
         { value: 'pembayaran', label: 'Pembayaran' },
@@ -295,8 +302,10 @@ export default function CollaborationShow({
 
             <SegmentedTabs label="Bagian kerja sama" options={tabs} value={tab} onChange={(v) => setTab(v as Tab)} className="self-start" />
 
-            {tab === 'ringkasan' && <SummaryTab collaboration={collaboration} onOpen={setTab} />}
-            {tab === 'produk' && <UpcomingTab icon={Package} title="Produk" text="Daftar produk barter dan nilainya akan dicatat di sini." />}
+            {tab === 'ringkasan' && <SummaryTab collaboration={collaboration} allocations={allocations} onOpen={setTab} />}
+            {tab === 'produk' && (
+                <ProductsTab collaboration={collaboration} allocations={allocations} productOptions={productOptions} canManage={can.manageProducts} />
+            )}
             {tab === 'pengiriman' && (
                 <UpcomingTab
                     icon={Truck}
@@ -360,13 +369,36 @@ export default function CollaborationShow({
     );
 }
 
-function SummaryTab({ collaboration, onOpen }: { collaboration: Collaboration; onOpen: (tab: Tab) => void }) {
+function SummaryTab({
+    collaboration,
+    allocations,
+    onOpen,
+}: {
+    collaboration: Collaboration;
+    allocations: ProductAllocation[];
+    onOpen: (tab: Tab) => void;
+}) {
+    const units = allocations.reduce((sum, a) => sum + a.quantity, 0);
+    const barterValue = allocations.reduce((sum, a) => sum + a.total_value, 0);
+
     return (
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
             <div className="flex min-w-0 flex-col gap-6">
                 <SectionCard title="Status proses" icon={Rocket} tone="emerald" description="Ringkasan setiap tahap kerja sama.">
                     <div className="grid gap-3 sm:grid-cols-2">
-                        <ProcessTile icon={Handshake} label="Kerja sama" value={collaboration.status.label} badge={collaboration.status.badge} />
+                        <ProcessTile
+                            icon={Handshake}
+                            label="Kerja sama"
+                            value={collaboration.status.label}
+                            badge={collaboration.status.badge}
+                            className="sm:col-span-2"
+                        />
+                        <ProcessTile
+                            icon={Package}
+                            label="Produk"
+                            value={allocations.length ? `${formatNumber(units)} unit · ${formatRupiah(barterValue)}` : 'Belum ada produk'}
+                            onOpen={() => onOpen('produk')}
+                        />
                         <ProcessTile icon={Truck} label="Pengiriman" value="Belum tersedia" onOpen={() => onOpen('pengiriman')} />
                         <ProcessTile icon={Video} label="Konten" value="Belum tersedia" onOpen={() => onOpen('konten')} />
                         <ProcessTile icon={Receipt} label="Pembayaran" value="Belum tersedia" onOpen={() => onOpen('pembayaran')} />
@@ -405,15 +437,17 @@ function ProcessTile({
     value,
     badge,
     onOpen,
+    className,
 }: {
     icon: LucideIcon;
     label: string;
     value: string;
     badge?: Collaboration['status']['badge'];
     onOpen?: () => void;
+    className?: string;
 }) {
     return (
-        <div className="bg-surface-container-low/70 flex items-center gap-3 rounded-xl px-4 py-3">
+        <div className={cn('bg-surface-container-low/70 flex items-center gap-3 rounded-xl px-4 py-3', className)}>
             <span
                 className="bg-surface-container-lowest text-on-surface-variant inline-flex size-9 shrink-0 items-center justify-center rounded-lg"
                 aria-hidden="true"

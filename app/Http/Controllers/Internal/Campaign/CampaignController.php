@@ -7,7 +7,9 @@ use App\Domain\Campaign\Actions\ChangeCampaignStatus;
 use App\Domain\Campaign\Actions\SaveCampaign;
 use App\Domain\Campaign\Enums\CampaignStatus;
 use App\Domain\Campaign\Models\Campaign;
+use App\Domain\Collaboration\Enums\CollaborationStatus;
 use App\Domain\Collaboration\Models\Collaboration;
+use App\Domain\Product\Models\ProductAllocation;
 use App\Domain\Shared\Support\PerPage;
 use App\Domain\Shared\Support\SearchTerm;
 use App\Http\Controllers\Controller;
@@ -105,12 +107,14 @@ class CampaignController extends Controller
         return Inertia::render('internal/campaign/show', [
             'campaign' => CampaignResource::make($campaign)->resolve($request),
             'collaborations' => CollaborationResource::collection($collaborations)->resolve($request),
-            // FR-CMP-03: nilai barter, pembayaran, dan konten diisi setelah modul
-            // Produk, Pembayaran, dan Konten tersedia.
+            // FR-CMP-03: pembayaran dan konten diisi setelah modul Pembayaran dan Konten tersedia.
             'summary' => [
                 'collaborations' => $collaborations->count(),
                 'talents' => $collaborations->pluck('talent_id')->unique()->count(),
-                'barter_value' => 0,
+                // Nilai barter dihitung dari alokasi, tanpa kerja sama yang dibatalkan (SRS §4.6).
+                'barter_value' => (int) ProductAllocation::query()
+                    ->whereIn('collaboration_id', $campaign->collaborations()->where('status', '!=', CollaborationStatus::Cancelled->value)->select('id'))
+                    ->sum(DB::raw('quantity * unit_value')),
                 'payment_submitted' => 0,
                 'payment_paid' => 0,
                 'deliverables_published' => 0,

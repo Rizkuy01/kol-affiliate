@@ -38,6 +38,12 @@ class CollaborationPolicy
         return $this->update($user, $collaboration);
     }
 
+    /** Alokasi produk (FR-PRD-02) dikunci bersama collaboration yang sudah selesai/dibatalkan. */
+    public function manageProducts(User $user, Collaboration $collaboration): bool
+    {
+        return $this->update($user, $collaboration);
+    }
+
     /** Dokumen kesepakatan tetap dapat dilengkapi setelah collaboration selesai (FR-COL-05). */
     public function manageDocuments(User $user, Collaboration $collaboration): bool
     {

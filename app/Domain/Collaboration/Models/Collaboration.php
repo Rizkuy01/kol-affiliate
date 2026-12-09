@@ -6,6 +6,7 @@ use App\Domain\ActivityLog\Concerns\LogsBusinessActivity;
 use App\Domain\Campaign\Models\Campaign;
 use App\Domain\Collaboration\Enums\CollaborationStatus;
 use App\Domain\Collaboration\Enums\CollaborationType;
+use App\Domain\Product\Models\ProductAllocation;
 use App\Domain\Shared\Concerns\HasPublicUlid;
 use App\Domain\Shared\Models\Attachment;
 use App\Domain\Talent\Models\Talent;
@@ -18,6 +19,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -100,6 +102,14 @@ class Collaboration extends Model
     public function pic(): BelongsTo
     {
         return $this->belongsTo(User::class, 'pic_user_id');
+    }
+
+    /**
+     * @return HasMany<ProductAllocation, $this>
+     */
+    public function allocations(): HasMany
+    {
+        return $this->hasMany(ProductAllocation::class)->orderBy('id');
     }
 
     /**

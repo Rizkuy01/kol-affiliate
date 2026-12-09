@@ -14,6 +14,7 @@ import {
     Handshake,
     Layers,
     Megaphone,
+    Package,
     Plus,
     Sparkles,
     UserRoundCheck,
@@ -34,6 +35,7 @@ const ROADMAP = [
     { label: 'Talent', done: true },
     { label: 'Campaign', done: true },
     { label: 'Kerja sama', done: true },
+    { label: 'Produk & alokasi', done: true },
     { label: 'Pengiriman produk', done: false },
     { label: 'Konten', done: false },
     { label: 'Pembayaran', done: false },
@@ -109,6 +111,14 @@ export default function Dashboard({ talentStats }: Props) {
                                 icon={Handshake}
                                 title="Kerja sama"
                                 text="Kesepakatan, dokumen, dan status kerja sama."
+                            />
+                        )}
+                        {can('products.view') && (
+                            <QuickLink
+                                href={route('internal.produk.index')}
+                                icon={Package}
+                                title="Produk"
+                                text="Master produk barter dan rekap alokasinya."
                             />
                         )}
                         {can('master.view') && (

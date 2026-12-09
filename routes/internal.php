@@ -6,11 +6,14 @@ use App\Http\Controllers\ComingSoonController;
 use App\Http\Controllers\Internal\Akun\PasswordController;
 use App\Http\Controllers\Internal\Akun\ProfileController;
 use App\Http\Controllers\Internal\Campaign\CampaignController;
+use App\Http\Controllers\Internal\Collaboration\AllocationController;
 use App\Http\Controllers\Internal\Collaboration\CollaborationController;
 use App\Http\Controllers\Internal\Collaboration\DocumentController;
 use App\Http\Controllers\Internal\DashboardController;
 use App\Http\Controllers\Internal\Pengaturan\MasterDataController;
 use App\Http\Controllers\Internal\Pengaturan\UserController;
+use App\Http\Controllers\Internal\Product\AllocationReportController;
+use App\Http\Controllers\Internal\Product\ProductController;
 use App\Http\Controllers\Internal\Talent\PortalAccountController;
 use App\Http\Controllers\Internal\Talent\SensitiveDataController;
 use App\Http\Controllers\Internal\Talent\TalentController;
@@ -67,6 +70,11 @@ Route::prefix('app')
             Route::post('{collaboration}/dokumen', [DocumentController::class, 'store'])->middleware('throttle:30,1')->name('dokumen.store');
             Route::get('{collaboration}/dokumen/{attachment}', [DocumentController::class, 'download'])->name('dokumen.download');
             Route::delete('{collaboration}/dokumen/{attachment}', [DocumentController::class, 'destroy'])->name('dokumen.destroy');
+
+            // Tab Produk (FR-PRD-02..04)
+            Route::post('{collaboration}/produk', [AllocationController::class, 'store'])->name('produk.store');
+            Route::put('{collaboration}/produk/{allocation}', [AllocationController::class, 'update'])->name('produk.update');
+            Route::delete('{collaboration}/produk/{allocation}', [AllocationController::class, 'destroy'])->name('produk.destroy');
         });
 
         // Campaign (FR-CMP). Otorisasi rinci di CampaignPolicy.
@@ -81,14 +89,22 @@ Route::prefix('app')
             Route::delete('{campaign}', [CampaignController::class, 'destroy'])->name('destroy');
         });
 
+        // Produk (FR-PRD-01, FR-PRD-05). Otorisasi rinci di ProductPolicy.
+        Route::prefix('produk')->name('produk.')->group(function () {
+            Route::get('/', [ProductController::class, 'index'])->name('index');
+            Route::get('alokasi', AllocationReportController::class)->name('alokasi');
+            Route::post('/', [ProductController::class, 'store'])->name('store');
+            Route::put('{product}', [ProductController::class, 'update'])->name('update');
+            Route::patch('{product}/status', [ProductController::class, 'toggleActive'])->name('status');
+            Route::delete('{product}', [ProductController::class, 'destroy'])->name('destroy');
+        });
+
         // Menu yang modulnya belum dibuat (SRS §6.1). Diganti controller sebenarnya saat modul selesai.
         $comingSoon = fn (string $uri, string $page, string $name, ?string $permission = null) => Route::get($uri, ComingSoonController::class)
             ->defaults('page', $page)
             ->middleware($permission ? ["permission:{$permission}"] : [])
             ->name($name);
 
-        $comingSoon('produk', 'produk', 'produk.index', 'products.view');
-        $comingSoon('produk/alokasi', 'produk.alokasi', 'produk.alokasi', 'products.view');
         $comingSoon('pengiriman', 'pengiriman', 'pengiriman.index', 'shipments.view');
         $comingSoon('konten', 'konten', 'konten.index', 'deliverables.view');
         $comingSoon('keuangan/pengajuan', 'keuangan.pengajuan', 'keuangan.pengajuan.index', 'payments.view');

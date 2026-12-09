@@ -11,6 +11,8 @@ use App\Domain\Collaboration\Enums\CollaborationStatus;
 use App\Domain\Collaboration\Enums\CollaborationType;
 use App\Domain\Collaboration\Models\Collaboration;
 use App\Domain\Collaboration\Support\CompletionBlockers;
+use App\Domain\Product\Models\Product;
+use App\Domain\Product\Models\ProductAllocation;
 use App\Domain\Shared\Support\PerPage;
 use App\Domain\Shared\Support\SearchTerm;
 use App\Domain\Talent\Models\Talent;
@@ -126,7 +128,7 @@ class CollaborationController extends Controller
     {
         Gate::authorize('view', $collaboration);
 
-        $collaboration->load(['talent.socialAccounts', 'campaign', 'pic', 'attachments.uploader']);
+        $collaboration->load(['talent.socialAccounts', 'campaign', 'pic', 'attachments.uploader', 'allocations.product']);
         $user = $request->user();
 
         return Inertia::render('internal/collaboration/show', [
@@ -142,6 +144,26 @@ class CollaborationController extends Controller
                 'url' => route('internal.collaboration.dokumen.download', [$collaboration, $attachment->ulid]),
             ])->values(),
             'documentCategories' => DocumentController::categoryOptions(),
+            'allocations' => $collaboration->allocations->map(fn (ProductAllocation $allocation) => [
+                'ulid' => $allocation->ulid,
+                'product' => [
+                    'sku' => $allocation->product->sku,
+                    'name' => $allocation->product->name,
+                    'category' => $allocation->product->category,
+                    'is_active' => $allocation->product->is_active,
+                ],
+                'quantity' => $allocation->quantity,
+                'unit_value' => $allocation->unit_value,
+                'total_value' => $allocation->totalValue(),
+                'shipped_quantity' => $allocation->shippedQuantity(),
+                'notes' => $allocation->notes,
+            ])->values(),
+            // Produk aktif yang belum dialokasikan; hanya dikirim bila pengguna dapat menambah alokasi.
+            'productOptions' => $user->can('manageProducts', $collaboration)
+                ? Product::query()->where('is_active', true)->whereNotIn('id', $collaboration->allocations->pluck('product_id'))->orderBy('name')->get(['id', 'sku', 'name', 'category', 'reference_value'])
+                    ->map(fn (Product $product) => $product->only(['id', 'sku', 'name', 'category', 'reference_value']))
+                    ->all()
+                : [],
             'completionBlockers' => $collaboration->status === CollaborationStatus::InProgress ? $blockers->for($collaboration) : [],
             'activities' => $user->can('viewActivity', $collaboration)
                 ? ActivityResource::collection($history->for($collaboration))->resolve($request)
@@ -151,6 +173,7 @@ class CollaborationController extends Controller
                 'changeStatus' => $user->can('changeStatus', $collaboration),
                 'delete' => $user->can('delete', $collaboration),
                 'manageDocuments' => $user->can('manageDocuments', $collaboration),
+                'manageProducts' => $user->can('manageProducts', $collaboration),
             ],
         ]);
     }

@@ -18,18 +18,6 @@ class ComingSoonController extends Controller
      */
     public const PAGES = [
         // Area Internal
-        'produk' => [
-            'area' => 'internal',
-            'section' => 'Produk',
-            'title' => 'Master produk',
-            'description' => 'Daftar produk barter: SKU, kategori, dan nilai acuan.',
-        ],
-        'produk.alokasi' => [
-            'area' => 'internal',
-            'section' => 'Produk',
-            'title' => 'Rekap alokasi',
-            'description' => 'Rekap kuantitas dan nilai produk yang dialokasikan per produk, campaign, dan periode.',
-        ],
         'pengiriman' => [
             'area' => 'internal',
             'title' => 'Pengiriman',

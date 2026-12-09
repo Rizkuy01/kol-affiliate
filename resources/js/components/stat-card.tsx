@@ -14,7 +14,8 @@ const TONES = {
 interface StatCardProps {
     icon: ComponentType<{ className?: string }>;
     label: string;
-    value: number;
+    /** Angka diformat otomatis; teks (mis. rupiah) ditampilkan apa adanya. */
+    value: number | string;
     tone?: keyof typeof TONES;
     hint?: ReactNode;
 }
@@ -25,7 +26,9 @@ export default function StatCard({ icon: Icon, label, value, tone = 'primary', h
         <div className="panel flex items-start justify-between gap-4 p-5">
             <div className="min-w-0">
                 <p className="text-label-md text-on-surface-variant">{label}</p>
-                <p className="font-heading text-on-surface tabular mt-2 text-[30px] leading-none font-bold tracking-tight">{formatNumber(value)}</p>
+                <p className="font-heading text-on-surface tabular mt-2 text-[30px] leading-none font-bold tracking-tight">
+                    {typeof value === 'number' ? formatNumber(value) : value}
+                </p>
                 {hint && <p className="text-body-sm text-on-surface-variant mt-2">{hint}</p>}
             </div>
             <span className={cn('flex size-10 shrink-0 items-center justify-center rounded-xl', TONES[tone])} aria-hidden="true">
