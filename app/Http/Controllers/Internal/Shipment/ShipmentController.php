@@ -1,0 +1,324 @@
+<?php
+
+namespace App\Http\Controllers\Internal\Shipment;
+
+use App\Domain\ActivityLog\ActivityHistory;
+use App\Domain\ActivityLog\ActivityRecorder;
+use App\Domain\Collaboration\Enums\CollaborationStatus;
+use App\Domain\Collaboration\Models\Collaboration;
+use App\Domain\MasterData\Models\Courier;
+use App\Domain\Shared\Actions\StoreAttachment;
+use App\Domain\Shared\Enums\DocumentCategory;
+use App\Domain\Shared\Models\Attachment;
+use App\Domain\Shared\Support\PerPage;
+use App\Domain\Shared\Support\SearchTerm;
+use App\Domain\Shipment\Actions\ChangeShipmentStatus;
+use App\Domain\Shipment\Actions\SaveShipment;
+use App\Domain\Shipment\Enums\ShipmentStatus;
+use App\Domain\Shipment\Models\Shipment;
+use App\Domain\Shipment\Models\ShipmentItem;
+use App\Domain\Shipment\Models\ShipmentNote;
+use App\Domain\Shipment\Models\ShipmentStatusHistory;
+use App\Domain\Shipment\Support\ShipmentPresenter;
+use App\Http\Controllers\Controller;
+use App\Http\Resources\Internal\ActivityResource;
+use App\Models\User;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
+/**
+ * Pengiriman (FR-SHP-01..09): daftar global, detail, dan pengelolaan oleh Admin.
+ */
+class ShipmentController extends Controller
+{
+    public function index(Request $request): Response
+    {
+        Gate::authorize('viewAny', Shipment::class);
+
+        $filters = $request->validate([
+            'cari' => ['nullable', 'string', 'max:100'],
+            'status' => ['nullable', Rule::enum(ShipmentStatus::class)],
+            'ekspedisi' => ['nullable', 'integer'],
+            'pic' => ['nullable', 'integer'],
+            'macet' => ['nullable', 'boolean'],
+            'dari' => ['nullable', 'date'],
+            'sampai' => ['nullable', 'date', 'after_or_equal:dari'],
+        ]);
+
+        $base = fn () => Shipment::query()->whereHas('collaboration');
+
+        $shipments = $base()
+            ->with(ShipmentPresenter::SUMMARY_RELATIONS)
+            ->when($filters['cari'] ?? null, fn (Builder $q, string $term) => $this->search($q, $term))
+            ->when($filters['status'] ?? null, fn (Builder $q, string $status) => $q->where('status', $status))
+            ->when($filters['ekspedisi'] ?? null, fn (Builder $q, int $id) => $q->where('courier_id', $id))
+            ->when($filters['pic'] ?? null, fn (Builder $q, int $id) => $q->whereHas('collaboration', fn (Builder $c) => $c->where('pic_user_id', $id)))
+            ->when($filters['macet'] ?? false, fn (Builder $q) => $q->stuck())
+            // Periode memakai tanggal kirim; pengiriman yang belum dikirim memakai tanggal dibuat.
+            ->when($filters['dari'] ?? null, fn (Builder $q, string $date) => $q->whereRaw('COALESCE(shipped_at, DATE(created_at)) >= ?', [$date]))
+            ->when($filters['sampai'] ?? null, fn (Builder $q, string $date) => $q->whereRaw('COALESCE(shipped_at, DATE(created_at)) <= ?', [$date]))
+            ->latest('id')
+            ->paginate(PerPage::from($request))
+            ->withQueryString()
+            ->through(fn (Shipment $shipment) => ShipmentPresenter::summary($shipment));
+
+        $counts = $base()->select('status', DB::raw('count(*) as total'))->groupBy('status')->pluck('total', 'status');
+        $count = fn (ShipmentStatus ...$statuses) => (int) collect($statuses)->sum(fn (ShipmentStatus $s) => $counts[$s->value] ?? 0);
+
+        return Inertia::render('internal/pengiriman/index', [
+            'shipments' => $shipments,
+            'filters' => [
+                'cari' => $filters['cari'] ?? '',
+                'status' => $filters['status'] ?? '',
+                'ekspedisi' => (string) ($filters['ekspedisi'] ?? ''),
+                'pic' => (string) ($filters['pic'] ?? ''),
+                'macet' => ($filters['macet'] ?? false) ? '1' : '',
+                'dari' => $filters['dari'] ?? '',
+                'sampai' => $filters['sampai'] ?? '',
+            ],
+            'summary' => [
+                'preparing' => $count(ShipmentStatus::Packing, ShipmentStatus::Ready),
+                'in_transit' => $count(ShipmentStatus::InTransit),
+                'stuck' => $base()->stuck()->count(),
+                'problem' => $count(ShipmentStatus::Failed, ShipmentStatus::Returned),
+                'delivered_this_month' => $base()->where('status', ShipmentStatus::Delivered->value)
+                    ->whereBetween('received_at', [CarbonImmutable::now()->startOfMonth()->toDateString(), CarbonImmutable::now()->endOfMonth()->toDateString()])
+                    ->count(),
+            ],
+            'stuckDays' => Shipment::STUCK_DAYS,
+            'statuses' => ShipmentStatus::options(),
+            'couriers' => Courier::query()->orderBy('name')->get(['id', 'name'])
+                ->map(fn (Courier $c) => ['value' => (string) $c->id, 'label' => $c->name])->all(),
+            'pics' => User::query()->internal()->orderBy('name')->get(['id', 'name'])
+                ->map(fn (User $u) => ['value' => (string) $u->id, 'label' => $u->name])->all(),
+        ]);
+    }
+
+    public function show(Request $request, Shipment $shipment, ActivityHistory $history): Response
+    {
+        Gate::authorize('view', $shipment);
+
+        $shipment->load([
+            ...ShipmentPresenter::SUMMARY_RELATIONS,
+            'items.allocation.product.images',
+            'statusHistories.changer',
+            'notes.author',
+            'attachments.uploader',
+            'creator',
+        ]);
+        $user = $request->user();
+        $collaboration = $shipment->collaboration;
+
+        return Inertia::render('internal/pengiriman/show', [
+            'shipment' => [
+                ...ShipmentPresenter::summary($shipment),
+                'courier_id' => $shipment->courier_id,
+                'talent_address_id' => $shipment->talent_address_id,
+                'recipient_phone' => $shipment->recipient_phone,
+                'address_text' => $shipment->address_text,
+                'created_by' => $shipment->creator?->name,
+                'created_at' => $shipment->created_at?->toIso8601String(),
+                'items' => $shipment->items->map(fn (ShipmentItem $item) => [
+                    'allocation' => $item->allocation->ulid,
+                    'product_ulid' => $item->allocation->product->ulid,
+                    'name' => $item->allocation->product->name,
+                    'sku' => $item->allocation->product->sku,
+                    'cover_url' => $item->allocation->product->coverUrl(),
+                    'quantity' => $item->quantity,
+                    'allocated' => $item->allocation->quantity,
+                ])->values(),
+                'collaboration' => [
+                    ...ShipmentPresenter::summary($shipment)['collaboration'],
+                    'status' => ['label' => $collaboration->status->label(), 'badge' => $collaboration->status->badge()],
+                    'talent_ulid' => $collaboration->talent->ulid,
+                ],
+            ],
+            'timeline' => $shipment->statusHistories->map(fn (ShipmentStatusHistory $h) => [
+                'id' => $h->id,
+                'from' => $h->from_status ? ShipmentPresenter::status($h->from_status) : null,
+                'to' => ShipmentPresenter::status($h->to_status),
+                'note' => $h->note,
+                'is_correction' => $h->is_correction,
+                'source' => $h->source,
+                'by' => $h->changer?->name,
+                'at' => $h->changed_at->toIso8601String(),
+            ])->values(),
+            'notes' => $shipment->notes->map(fn (ShipmentNote $note) => [
+                'id' => $note->id,
+                'body' => $note->body,
+                'by' => $note->author?->name,
+                'at' => $note->created_at?->toIso8601String(),
+            ])->values(),
+            'proofs' => $shipment->attachments->map(fn (Attachment $file) => [
+                'ulid' => $file->ulid,
+                'original_name' => $file->original_name,
+                'mime_type' => $file->mime_type,
+                'size_bytes' => $file->size_bytes,
+                'uploaded_by' => $file->uploader?->name,
+                'created_at' => $file->created_at?->toIso8601String(),
+                'url' => route('internal.pengiriman.bukti.download', [$shipment, $file->ulid]),
+            ])->values(),
+            'nextStatuses' => array_map(fn (ShipmentStatus $s) => ShipmentPresenter::status($s), $shipment->status->nextStatuses()),
+            'isFinal' => $shipment->status->isFinal(),
+            'allowsItemChanges' => $shipment->status->allowsItemChanges(),
+            // SRS §5.5: sarankan kerja sama dimulai saat barang sudah dikirim, tanpa mengubah otomatis.
+            'suggestCollaborationStart' => $collaboration->status === CollaborationStatus::Agreed
+                && in_array($shipment->status, [ShipmentStatus::InTransit, ShipmentStatus::Delivered], true),
+            'formOptions' => $user->can('update', $shipment) ? ShipmentPresenter::formOptions($collaboration, $shipment) : null,
+            'activities' => $user->can('viewActivity', $shipment)
+                ? ActivityResource::collection($history->for($shipment))->resolve($request)
+                : null,
+            'can' => [
+                'update' => $user->can('update', $shipment),
+                'changeStatus' => $user->can('changeStatus', $shipment),
+                'addNote' => $user->can('addNote', $shipment),
+                'manageProof' => $user->can('manageProof', $shipment),
+                'viewCollaboration' => $user->can('view', $collaboration),
+            ],
+        ]);
+    }
+
+    public function store(Request $request, Collaboration $collaboration, SaveShipment $save): RedirectResponse
+    {
+        Gate::authorize('create', [Shipment::class, $collaboration]);
+
+        $shipment = $save->handle($collaboration, null, $this->validated($request, creating: true), $request->user());
+
+        return to_route('internal.pengiriman.show', $shipment)->with('success', "Pengiriman {$shipment->reference_no} dibuat.");
+    }
+
+    public function update(Request $request, Shipment $shipment, SaveShipment $save): RedirectResponse
+    {
+        Gate::authorize('update', $shipment);
+
+        $save->handle($shipment->collaboration, $shipment, $this->validated($request, creating: false), $request->user());
+
+        return back()->with('success', 'Perubahan pengiriman disimpan.');
+    }
+
+    public function changeStatus(Request $request, Shipment $shipment, ChangeShipmentStatus $change): RedirectResponse
+    {
+        Gate::authorize('changeStatus', $shipment);
+
+        $data = $request->validate([
+            'status' => ['required', Rule::enum(ShipmentStatus::class)],
+            'note' => ['nullable', 'string', 'max:2000'],
+            'awb_number' => ['nullable', 'string', 'max:100'],
+            'shipped_at' => ['nullable', 'date', 'before_or_equal:today'],
+            'received_at' => ['nullable', 'date', 'before_or_equal:today'],
+            'proof' => ['nullable', ...StoreAttachment::RULES],
+        ], [], [
+            'note' => 'catatan',
+            'awb_number' => 'nomor resi',
+            'shipped_at' => 'tanggal kirim',
+            'received_at' => 'tanggal diterima',
+            'proof' => 'bukti terima',
+        ]);
+
+        $to = ShipmentStatus::from($data['status']);
+        $change->handle($shipment, $to, $data, $request->user());
+
+        return back()->with('success', "Status pengiriman diubah menjadi {$to->label()}.");
+    }
+
+    public function storeNote(Request $request, Shipment $shipment, ActivityRecorder $recorder): RedirectResponse
+    {
+        Gate::authorize('addNote', $shipment);
+
+        $data = $request->validate(['body' => ['required', 'string', 'max:2000']], [], ['body' => 'catatan']);
+
+        $shipment->notes()->create(['body' => trim($data['body']), 'created_by' => $request->user()->id]);
+        $recorder->action($shipment, 'note_added', 'Catatan kendala/follow-up ditambahkan');
+
+        return back()->with('success', 'Catatan ditambahkan.');
+    }
+
+    public function storeProof(Request $request, Shipment $shipment, StoreAttachment $store, ActivityRecorder $recorder): RedirectResponse
+    {
+        Gate::authorize('manageProof', $shipment);
+
+        $data = $request->validate(['file' => ['required', ...StoreAttachment::RULES]], [], ['file' => 'bukti terima']);
+
+        $attachment = $store->handle($shipment, 'shipment', $data['file'], DocumentCategory::ReceiptProof, $request->user());
+        $recorder->action($shipment, 'proof_uploaded', 'Bukti terima diunggah', ['file' => $attachment->original_name]);
+
+        return back()->with('success', 'Bukti terima diunggah.');
+    }
+
+    public function downloadProof(Shipment $shipment, string $attachment): StreamedResponse
+    {
+        Gate::authorize('view', $shipment);
+
+        $file = $shipment->attachments()->where('ulid', $attachment)->firstOrFail();
+        abort_unless(Storage::disk($file->disk)->exists($file->path), 404);
+
+        return Storage::disk($file->disk)->download($file->path, $file->original_name);
+    }
+
+    public function destroyProof(Shipment $shipment, string $attachment, StoreAttachment $store, ActivityRecorder $recorder): RedirectResponse
+    {
+        Gate::authorize('manageProof', $shipment);
+
+        $file = $shipment->attachments()->where('ulid', $attachment)->firstOrFail();
+        $store->delete($file);
+        $recorder->action($shipment, 'proof_deleted', 'Bukti terima dihapus', ['file' => $file->original_name]);
+
+        return back()->with('success', 'Bukti terima dihapus.');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function validated(Request $request, bool $creating): array
+    {
+        return $request->validate([
+            'courier_id' => ['required', 'integer', Rule::exists('couriers', 'id')],
+            'talent_address_id' => ['nullable', 'integer'],
+            'awb_number' => ['nullable', 'string', 'max:100'],
+            'shipped_at' => ['nullable', 'date', 'before_or_equal:today'],
+            'estimated_arrival' => ['nullable', 'date'],
+            'status' => $creating
+                ? ['required', Rule::in([ShipmentStatus::Packing->value, ShipmentStatus::Ready->value, ShipmentStatus::InTransit->value])]
+                : ['prohibited'],
+            'items' => ['nullable', 'array', 'max:100'],
+            'items.*.allocation' => ['required', 'string', 'size:26', 'distinct'],
+            'items.*.quantity' => ['required', 'integer', 'min:0', 'max:100000'],
+        ], [], [
+            'courier_id' => 'ekspedisi',
+            'talent_address_id' => 'alamat',
+            'awb_number' => 'nomor resi',
+            'shipped_at' => 'tanggal kirim',
+            'estimated_arrival' => 'estimasi tiba',
+            'items.*.quantity' => 'jumlah',
+        ]);
+    }
+
+    private function search(Builder $query, string $term): void
+    {
+        $like = SearchTerm::like($term);
+        $statuses = SearchTerm::matchingKeys(
+            collect(ShipmentStatus::cases())->mapWithKeys(fn (ShipmentStatus $s) => [$s->value => $s->label()])->all(),
+            $term,
+        );
+
+        $query->where(function (Builder $q) use ($like, $statuses) {
+            $q->whereRaw('LOWER(reference_no) LIKE ?', [$like])
+                ->orWhereRaw('LOWER(awb_number) LIKE ?', [$like])
+                ->orWhereRaw('LOWER(recipient_name) LIKE ?', [$like])
+                ->orWhereHas('courier', fn (Builder $c) => $c->whereRaw('LOWER(name) LIKE ?', [$like]))
+                ->orWhereHas('collaboration', fn (Builder $c) => $c->where(fn (Builder $c) => $c
+                    ->whereRaw('LOWER(reference_no) LIKE ?', [$like])
+                    ->orWhereHas('talent', fn (Builder $t) => $t->withTrashed()->whereRaw('LOWER(name) LIKE ?', [$like]))))
+                ->when($statuses !== [], fn (Builder $q) => $q->orWhereIn('status', $statuses));
+        });
+    }
+}

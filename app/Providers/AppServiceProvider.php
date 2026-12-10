@@ -9,6 +9,8 @@ use App\Domain\Collaboration\Models\Collaboration;
 use App\Domain\Collaboration\Policies\CollaborationPolicy;
 use App\Domain\Product\Models\Product;
 use App\Domain\Product\Policies\ProductPolicy;
+use App\Domain\Shipment\Models\Shipment;
+use App\Domain\Shipment\Policies\ShipmentPolicy;
 use App\Domain\Talent\Models\Talent;
 use App\Domain\Talent\Policies\TalentPolicy;
 use Illuminate\Support\Facades\Event;
@@ -44,5 +46,6 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Campaign::class, CampaignPolicy::class);
         Gate::policy(Collaboration::class, CollaborationPolicy::class);
         Gate::policy(Product::class, ProductPolicy::class);
+        Gate::policy(Shipment::class, ShipmentPolicy::class);
     }
 }

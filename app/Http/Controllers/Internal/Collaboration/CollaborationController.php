@@ -15,6 +15,8 @@ use App\Domain\Product\Models\Product;
 use App\Domain\Product\Models\ProductAllocation;
 use App\Domain\Shared\Support\PerPage;
 use App\Domain\Shared\Support\SearchTerm;
+use App\Domain\Shipment\Models\Shipment;
+use App\Domain\Shipment\Support\ShipmentPresenter;
 use App\Domain\Talent\Models\Talent;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Internal\CollaborationRequest;
@@ -128,7 +130,10 @@ class CollaborationController extends Controller
     {
         Gate::authorize('view', $collaboration);
 
-        $collaboration->load(['talent.socialAccounts', 'campaign', 'pic', 'attachments.uploader', 'allocations.product.images']);
+        $collaboration->load([
+            'talent.socialAccounts', 'campaign', 'pic', 'attachments.uploader',
+            'allocations' => fn ($q) => $q->withShippedQuantity()->with('product.images'),
+        ]);
         $user = $request->user();
 
         return Inertia::render('internal/collaboration/show', [
@@ -166,6 +171,13 @@ class CollaborationController extends Controller
                     ->map(fn (Product $product) => $product->only(['id', 'sku', 'name', 'category', 'reference_value']))
                     ->all()
                 : [],
+            'shipments' => $user->can('viewAny', Shipment::class)
+                ? $collaboration->shipments()->with(ShipmentPresenter::SUMMARY_RELATIONS)->get()
+                    ->map(fn (Shipment $shipment) => ShipmentPresenter::summary($shipment))->values()
+                : null,
+            'shipmentForm' => $user->can('create', [Shipment::class, $collaboration])
+                ? ShipmentPresenter::formOptions($collaboration)
+                : null,
             'completionBlockers' => $collaboration->status === CollaborationStatus::InProgress ? $blockers->for($collaboration) : [],
             'activities' => $user->can('viewActivity', $collaboration)
                 ? ActivityResource::collection($history->for($collaboration))->resolve($request)
@@ -176,6 +188,7 @@ class CollaborationController extends Controller
                 'delete' => $user->can('delete', $collaboration),
                 'manageDocuments' => $user->can('manageDocuments', $collaboration),
                 'manageProducts' => $user->can('manageProducts', $collaboration),
+                'createShipment' => $user->can('create', [Shipment::class, $collaboration]),
             ],
         ]);
     }

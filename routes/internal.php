@@ -15,6 +15,7 @@ use App\Http\Controllers\Internal\Pengaturan\UserController;
 use App\Http\Controllers\Internal\Product\AllocationReportController;
 use App\Http\Controllers\Internal\Product\ProductController;
 use App\Http\Controllers\Internal\Product\ProductImageController;
+use App\Http\Controllers\Internal\Shipment\ShipmentController;
 use App\Http\Controllers\Internal\Talent\PortalAccountController;
 use App\Http\Controllers\Internal\Talent\SensitiveDataController;
 use App\Http\Controllers\Internal\Talent\TalentController;
@@ -76,6 +77,21 @@ Route::prefix('app')
             Route::post('{collaboration}/produk', [AllocationController::class, 'store'])->name('produk.store');
             Route::put('{collaboration}/produk/{allocation}', [AllocationController::class, 'update'])->name('produk.update');
             Route::delete('{collaboration}/produk/{allocation}', [AllocationController::class, 'destroy'])->name('produk.destroy');
+
+            // Tab Pengiriman (FR-SHP-01)
+            Route::post('{collaboration}/pengiriman', [ShipmentController::class, 'store'])->name('pengiriman.store');
+        });
+
+        // Pengiriman (FR-SHP). Otorisasi rinci di ShipmentPolicy.
+        Route::prefix('pengiriman')->name('pengiriman.')->group(function () {
+            Route::get('/', [ShipmentController::class, 'index'])->name('index');
+            Route::get('{shipment}', [ShipmentController::class, 'show'])->name('show');
+            Route::put('{shipment}', [ShipmentController::class, 'update'])->name('update');
+            Route::post('{shipment}/status', [ShipmentController::class, 'changeStatus'])->middleware('throttle:60,1')->name('status');
+            Route::post('{shipment}/catatan', [ShipmentController::class, 'storeNote'])->name('catatan.store');
+            Route::post('{shipment}/bukti', [ShipmentController::class, 'storeProof'])->middleware('throttle:30,1')->name('bukti.store');
+            Route::get('{shipment}/bukti/{attachment}', [ShipmentController::class, 'downloadProof'])->name('bukti.download');
+            Route::delete('{shipment}/bukti/{attachment}', [ShipmentController::class, 'destroyProof'])->name('bukti.destroy');
         });
 
         // Campaign (FR-CMP). Otorisasi rinci di CampaignPolicy.
@@ -114,7 +130,6 @@ Route::prefix('app')
             ->middleware($permission ? ["permission:{$permission}"] : [])
             ->name($name);
 
-        $comingSoon('pengiriman', 'pengiriman', 'pengiriman.index', 'shipments.view');
         $comingSoon('konten', 'konten', 'konten.index', 'deliverables.view');
         $comingSoon('keuangan/pengajuan', 'keuangan.pengajuan', 'keuangan.pengajuan.index', 'payments.view');
         $comingSoon('keuangan/termin', 'keuangan.termin', 'keuangan.termin', 'payments.view');

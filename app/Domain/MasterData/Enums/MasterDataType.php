@@ -118,8 +118,9 @@ enum MasterDataType: string
     private static function trackingTemplateRule(): Closure
     {
         return function (string $attribute, mixed $value, Closure $fail) {
-            if (! is_string($value) || ! str_contains($value, Courier::AWB_PLACEHOLDER)) {
-                $fail('Template URL pelacakan harus berisi '.Courier::AWB_PLACEHOLDER.' sebagai tempat nomor resi.');
+            // {awb} opsional: tanpa {awb}, tautan membuka halaman lacak resmi dan resi disalin ke clipboard.
+            if (! is_string($value)) {
+                $fail('Template URL pelacakan harus berupa URL http/https yang valid.');
 
                 return;
             }

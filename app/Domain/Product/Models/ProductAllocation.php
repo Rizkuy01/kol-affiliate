@@ -5,11 +5,15 @@ namespace App\Domain\Product\Models;
 use App\Domain\ActivityLog\Concerns\LogsBusinessActivity;
 use App\Domain\Collaboration\Models\Collaboration;
 use App\Domain\Shared\Concerns\HasPublicUlid;
+use App\Domain\Shipment\Enums\ShipmentStatus;
+use App\Domain\Shipment\Models\ShipmentItem;
 use Database\Factories\ProductAllocationFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Produk yang dialokasikan ke satu collaboration (SRS §4.6, FR-PRD-02..04).
@@ -67,12 +71,45 @@ class ProductAllocation extends Model
     }
 
     /**
-     * Jumlah yang sudah masuk ke pengiriman non-batal (FR-PRD-04, FR-SHP-02).
-     * Diisi oleh modul Pengiriman; sampai saat itu belum ada yang terkirim.
+     * @return HasMany<ShipmentItem, $this>
      */
-    public function shippedQuantity(): int
+    public function shipmentItems(): HasMany
     {
-        return 0;
+        return $this->hasMany(ShipmentItem::class);
+    }
+
+    /**
+     * Memuat `shipped_quantity` sekaligus untuk banyak alokasi (menghindari N+1).
+     *
+     * @param  Builder<self>  $query
+     */
+    public function scopeWithShippedQuantity(Builder $query): void
+    {
+        $query->withSum(['shipmentItems as shipped_quantity' => fn (Builder $q) => $q->whereHas(
+            'shipment',
+            fn (Builder $s) => $s->where('status', '!=', ShipmentStatus::Cancelled->value),
+        )], 'quantity');
+    }
+
+    /**
+     * Jumlah yang sudah masuk ke pengiriman non-batal (FR-PRD-04, FR-SHP-02).
+     * `$exceptShipmentId` dipakai saat mengubah pengiriman agar isinya sendiri tidak terhitung.
+     */
+    public function shippedQuantity(?int $exceptShipmentId = null): int
+    {
+        if ($exceptShipmentId === null && array_key_exists('shipped_quantity', $this->attributes)) {
+            return (int) $this->attributes['shipped_quantity'];
+        }
+
+        return (int) $this->shipmentItems()
+            ->whereHas('shipment', fn (Builder $q) => $q->where('status', '!=', ShipmentStatus::Cancelled->value))
+            ->when($exceptShipmentId, fn (Builder $q, int $id) => $q->where('shipment_id', '!=', $id))
+            ->sum('quantity');
+    }
+
+    public function remainingQuantity(?int $exceptShipmentId = null): int
+    {
+        return max(0, $this->quantity - $this->shippedQuantity($exceptShipmentId));
     }
 
     // --- Activity log (FR-LOG): tercatat di riwayat collaboration ---

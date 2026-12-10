@@ -174,8 +174,9 @@ export default function MasterDataFormDialog({ jenis, row, open, onOpenChange, d
                                 aria-invalid={Boolean(errors.tracking_url_template)}
                             />
                             <p id="md-tracking-hint" className="text-body-sm text-on-surface-variant">
-                                Tulis <code className="font-mono">{'{awb}'}</code> di posisi nomor resi. Jika diisi, nomor resi akan tampil sebagai
-                                tautan pelacakan.
+                                Alamat halaman lacak resmi ekspedisi. Jika situsnya mendukung, tulis <code className="font-mono">{'{awb}'}</code> di
+                                posisi nomor resi agar hasil lacak langsung terbuka; tanpa <code className="font-mono">{'{awb}'}</code>, resi disalin
+                                otomatis untuk ditempel di halaman tersebut.
                             </p>
                             <InputError message={errors.tracking_url_template} />
                         </div>

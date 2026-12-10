@@ -3,6 +3,7 @@ import InitialsAvatar from '@/components/initials-avatar';
 import InputError from '@/components/input-error';
 import ActivityTimeline from '@/components/internal/activity-timeline';
 import ProductsTab from '@/components/internal/collaboration/products-tab';
+import ShipmentsTab from '@/components/internal/shipment/shipments-tab';
 import SectionCard from '@/components/section-card';
 import SegmentedTabs from '@/components/segmented-tabs';
 import { Badge } from '@/components/ui/badge';
@@ -19,6 +20,7 @@ import { cn } from '@/lib/utils';
 import { type ActivityEntry, type Option } from '@/types';
 import { type Collaboration, type CollaborationDocument, type CollaborationStatusValue } from '@/types/collaboration';
 import { type ProductAllocation, type ProductOption } from '@/types/product';
+import { type ShipmentFormOptions, type ShipmentSummary } from '@/types/shipment';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import {
     Ban,
@@ -56,8 +58,18 @@ interface Props {
     completionBlockers: string[];
     allocations: ProductAllocation[];
     productOptions: ProductOption[];
+    /** null bila pengguna tidak berhak melihat pengiriman (Finance). */
+    shipments: ShipmentSummary[] | null;
+    shipmentForm: ShipmentFormOptions | null;
     activities: ActivityEntry[] | null;
-    can: { update: boolean; changeStatus: boolean; delete: boolean; manageDocuments: boolean; manageProducts: boolean };
+    can: {
+        update: boolean;
+        changeStatus: boolean;
+        delete: boolean;
+        manageDocuments: boolean;
+        manageProducts: boolean;
+        createShipment: boolean;
+    };
 }
 
 type PendingAction =
@@ -120,6 +132,8 @@ export default function CollaborationShow({
     completionBlockers,
     allocations,
     productOptions,
+    shipments,
+    shipmentForm,
     activities,
     can,
 }: Props) {
@@ -174,7 +188,7 @@ export default function CollaborationShow({
     const tabs: { value: Tab; label: string }[] = [
         { value: 'ringkasan', label: 'Ringkasan' },
         { value: 'produk', label: `Produk${allocations.length ? ` (${allocations.length})` : ''}` },
-        { value: 'pengiriman', label: 'Pengiriman' },
+        ...(shipments ? [{ value: 'pengiriman' as Tab, label: `Pengiriman${shipments.length ? ` (${shipments.length})` : ''}` }] : []),
         { value: 'konten', label: 'Konten' },
         { value: 'pembayaran', label: 'Pembayaran' },
         { value: 'dokumen', label: `Dokumen${documents.length ? ` (${documents.length})` : ''}` },
@@ -302,15 +316,17 @@ export default function CollaborationShow({
 
             <SegmentedTabs label="Bagian kerja sama" options={tabs} value={tab} onChange={(v) => setTab(v as Tab)} className="self-start" />
 
-            {tab === 'ringkasan' && <SummaryTab collaboration={collaboration} allocations={allocations} onOpen={setTab} />}
+            {tab === 'ringkasan' && <SummaryTab collaboration={collaboration} allocations={allocations} shipments={shipments} onOpen={setTab} />}
             {tab === 'produk' && (
                 <ProductsTab collaboration={collaboration} allocations={allocations} productOptions={productOptions} canManage={can.manageProducts} />
             )}
-            {tab === 'pengiriman' && (
-                <UpcomingTab
-                    icon={Truck}
-                    title="Pengiriman"
-                    text="Pengiriman produk dan pelacakan resi melalui agregator ekspedisi akan tampil di sini."
+            {tab === 'pengiriman' && shipments && (
+                <ShipmentsTab
+                    collaboration={collaboration}
+                    shipments={shipments}
+                    allocations={allocations}
+                    formOptions={shipmentForm}
+                    canCreate={can.createShipment}
                 />
             )}
             {tab === 'konten' && (
@@ -372,10 +388,12 @@ export default function CollaborationShow({
 function SummaryTab({
     collaboration,
     allocations,
+    shipments,
     onOpen,
 }: {
     collaboration: Collaboration;
     allocations: ProductAllocation[];
+    shipments: ShipmentSummary[] | null;
     onOpen: (tab: Tab) => void;
 }) {
     const units = allocations.reduce((sum, a) => sum + a.quantity, 0);
@@ -399,7 +417,14 @@ function SummaryTab({
                             value={allocations.length ? `${formatNumber(units)} unit · ${formatRupiah(barterValue)}` : 'Belum ada produk'}
                             onOpen={() => onOpen('produk')}
                         />
-                        <ProcessTile icon={Truck} label="Pengiriman" value="Belum tersedia" onOpen={() => onOpen('pengiriman')} />
+                        {shipments && (
+                            <ProcessTile
+                                icon={Truck}
+                                label="Pengiriman"
+                                value={shipmentSummary(shipments, allocations)}
+                                onOpen={() => onOpen('pengiriman')}
+                            />
+                        )}
                         <ProcessTile icon={Video} label="Konten" value="Belum tersedia" onOpen={() => onOpen('konten')} />
                         <ProcessTile icon={Receipt} label="Pembayaran" value="Belum tersedia" onOpen={() => onOpen('pembayaran')} />
                     </div>
@@ -429,6 +454,27 @@ function SummaryTab({
             </SectionCard>
         </div>
     );
+}
+
+/** Ringkasan pengiriman untuk tile Status proses, mis. "1 dari 2 diterima · 1 macet". */
+function shipmentSummary(shipments: ShipmentSummary[], allocations: ProductAllocation[]): string {
+    const allocated = allocations.reduce((sum, a) => sum + a.quantity, 0);
+    const shipped = allocations.reduce((sum, a) => sum + a.shipped_quantity, 0);
+    const active = shipments.filter((s) => s.status.value !== 'cancelled');
+
+    if (active.length === 0) {
+        return allocated > 0 ? `Belum dikirim · ${formatNumber(allocated)} unit menunggu` : 'Belum ada pengiriman';
+    }
+
+    const delivered = active.filter((s) => s.status.value === 'delivered').length;
+    const stuck = active.filter((s) => s.is_stuck).length;
+    const problem = active.filter((s) => s.status.value === 'failed' || s.status.value === 'returned').length;
+    const parts = [`${delivered} dari ${active.length} diterima`];
+    if (stuck) parts.push(`${stuck} macet`);
+    if (problem) parts.push(`${problem} bermasalah`);
+    if (shipped < allocated) parts.push(`${formatNumber(allocated - shipped)} unit belum dikirim`);
+
+    return parts.join(' · ');
 }
 
 function ProcessTile({

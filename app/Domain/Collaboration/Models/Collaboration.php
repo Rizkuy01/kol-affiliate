@@ -9,6 +9,7 @@ use App\Domain\Collaboration\Enums\CollaborationType;
 use App\Domain\Product\Models\ProductAllocation;
 use App\Domain\Shared\Concerns\HasPublicUlid;
 use App\Domain\Shared\Models\Attachment;
+use App\Domain\Shipment\Models\Shipment;
 use App\Domain\Talent\Models\Talent;
 use App\Domain\User\Enums\Role;
 use App\Models\User;
@@ -110,6 +111,14 @@ class Collaboration extends Model
     public function allocations(): HasMany
     {
         return $this->hasMany(ProductAllocation::class)->orderBy('id');
+    }
+
+    /**
+     * @return HasMany<Shipment, $this>
+     */
+    public function shipments(): HasMany
+    {
+        return $this->hasMany(Shipment::class)->latest('id');
     }
 
     /**

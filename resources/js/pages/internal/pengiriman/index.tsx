@@ -1,0 +1,327 @@
+import ClickableRow from '@/components/internal/clickable-row';
+import AwbLink from '@/components/internal/shipment/awb-link';
+import { StatusBadges } from '@/components/internal/shipment/shipments-tab';
+import PageHeader from '@/components/page-header';
+import Pagination from '@/components/pagination';
+import SegmentedTabs from '@/components/segmented-tabs';
+import StatCard from '@/components/stat-card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { NativeSelect } from '@/components/ui/native-select';
+import { useListFilters } from '@/hooks/use-list-filters';
+import InternalLayout from '@/layouts/internal-layout';
+import { formatDate } from '@/lib/format';
+import { cn } from '@/lib/utils';
+import { type Option, type Paginated } from '@/types';
+import { type ShipmentSummary } from '@/types/shipment';
+import { Head, Link } from '@inertiajs/react';
+import { CircleCheckBig, Clock, PackageOpen, Search, TriangleAlert, Truck, X } from 'lucide-react';
+import { type FormEventHandler } from 'react';
+
+interface Filters {
+    cari: string;
+    status: string;
+    ekspedisi: string;
+    pic: string;
+    macet: string;
+    dari: string;
+    sampai: string;
+}
+
+interface Props {
+    shipments: Paginated<ShipmentSummary>;
+    filters: Filters;
+    summary: { preparing: number; in_transit: number; stuck: number; problem: number; delivered_this_month: number };
+    stuckDays: number;
+    statuses: Option[];
+    couriers: Option[];
+    pics: Option[];
+}
+
+export default function ShipmentIndex({ shipments, filters, summary, stuckDays, statuses, couriers, pics }: Props) {
+    const { form, setFilter, setFilters, setSearch, apply } = useListFilters<Filters>(route('internal.pengiriman.index'), filters);
+
+    const submitSearch: FormEventHandler = (e) => {
+        e.preventDefault();
+        apply();
+    };
+
+    const hasFilters = Object.values(filters).some((value) => value !== '');
+    const hasPeriod = form.dari !== '' || form.sampai !== '';
+
+    return (
+        <InternalLayout breadcrumbs={[{ title: 'Pengiriman' }]}>
+            <Head title="Pengiriman" />
+
+            <PageHeader
+                title="Pengiriman"
+                description="Semua pengiriman produk ke talent. Pengiriman baru dibuat dari tab Pengiriman di detail kerja sama."
+            />
+
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                <StatCard icon={PackageOpen} label="Perlu dikirim" value={summary.preparing} tone="violet" hint="Dikemas atau siap kirim" />
+                <StatCard icon={Truck} label="Dalam pengiriman" value={summary.in_transit} tone="primary" />
+                <StatCard
+                    icon={TriangleAlert}
+                    label="Macet atau bermasalah"
+                    value={summary.stuck + summary.problem}
+                    tone="amber"
+                    hint={`${summary.stuck} macet > ${stuckDays} hari · ${summary.problem} gagal/kembali`}
+                />
+                <StatCard icon={CircleCheckBig} label="Diterima bulan ini" value={summary.delivered_this_month} tone="emerald" />
+            </div>
+
+            <section className="panel overflow-hidden">
+                <div className="flex flex-col gap-3 p-4 md:flex-row md:items-center md:justify-between md:p-5">
+                    <SegmentedTabs
+                        label="Status pengiriman"
+                        options={[{ value: '', label: 'Semua' }, ...statuses]}
+                        value={form.status}
+                        onChange={(v) => setFilter('status', v)}
+                        className="self-start"
+                    />
+                    <Button
+                        type="button"
+                        variant={form.macet === '1' ? 'default' : 'outline'}
+                        size="sm"
+                        aria-pressed={form.macet === '1'}
+                        onClick={() => setFilter('macet', form.macet === '1' ? '' : '1')}
+                        className="self-start"
+                    >
+                        <Clock />
+                        Hanya yang macet
+                    </Button>
+                </div>
+
+                <form onSubmit={submitSearch} className="grid gap-3 px-4 pb-4 md:grid-cols-2 md:px-5 xl:grid-cols-[1fr_auto_180px_180px]">
+                    <div className="md:col-span-2 xl:col-span-1">
+                        <Label htmlFor="cari" className="sr-only">
+                            Cari pengiriman
+                        </Label>
+                        <div className="relative">
+                            <Search className="text-on-surface-variant absolute top-1/2 left-3 size-4 -translate-y-1/2" aria-hidden="true" />
+                            <Input
+                                id="cari"
+                                type="search"
+                                placeholder="Cari nomor, resi, talent, penerima, ekspedisi, atau status"
+                                className="pl-9"
+                                value={form.cari}
+                                onChange={(e) => setSearch('cari', e.target.value)}
+                            />
+                        </div>
+                    </div>
+                    <fieldset className="flex items-center gap-2">
+                        <legend className="sr-only">Periode kirim</legend>
+                        <Label htmlFor="dari" className="sr-only">
+                            Dikirim dari tanggal
+                        </Label>
+                        <Input id="dari" type="date" className="w-[150px]" value={form.dari} onChange={(e) => setFilter('dari', e.target.value)} />
+                        <span className="text-on-surface-variant text-body-md">–</span>
+                        <Label htmlFor="sampai" className="sr-only">
+                            Sampai tanggal
+                        </Label>
+                        <Input
+                            id="sampai"
+                            type="date"
+                            className="w-[150px]"
+                            value={form.sampai}
+                            min={form.dari || undefined}
+                            onChange={(e) => setFilter('sampai', e.target.value)}
+                        />
+                        {hasPeriod && (
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                aria-label="Hapus filter periode"
+                                onClick={() => setFilters({ dari: '', sampai: '' })}
+                            >
+                                <X />
+                            </Button>
+                        )}
+                    </fieldset>
+                    <FilterSelect
+                        id="ekspedisi"
+                        label="Ekspedisi"
+                        placeholder="Semua ekspedisi"
+                        value={form.ekspedisi}
+                        options={couriers}
+                        onChange={(v) => setFilter('ekspedisi', v)}
+                    />
+                    <FilterSelect
+                        id="pic"
+                        label="PIC"
+                        placeholder="Semua PIC"
+                        value={form.pic}
+                        options={pics}
+                        onChange={(v) => setFilter('pic', v)}
+                    />
+                </form>
+
+                {shipments.data.length === 0 ? (
+                    <div className="border-outline-variant border-t px-6 py-12 text-center">
+                        <p className="text-title-md text-on-surface">{hasFilters ? 'Tidak ada pengiriman yang cocok' : 'Belum ada pengiriman'}</p>
+                        <p className="text-body-md text-on-surface-variant mt-1">
+                            {hasFilters ? 'Ubah kata kunci atau filter pencarian.' : 'Pengiriman dibuat dari tab Pengiriman di detail kerja sama.'}
+                        </p>
+                    </div>
+                ) : (
+                    <>
+                        <div className="hidden overflow-x-auto md:block">
+                            <table className="w-full text-left">
+                                <thead className="bg-surface-container-low/60 border-outline-variant border-y">
+                                    <tr className="text-label-sm text-outline tracking-wider uppercase">
+                                        <th scope="col" className="px-5 py-3.5">
+                                            Pengiriman
+                                        </th>
+                                        <th scope="col" className="px-5 py-3.5">
+                                            Talent
+                                        </th>
+                                        <th scope="col" className="px-5 py-3.5">
+                                            Ekspedisi & resi
+                                        </th>
+                                        <th scope="col" className="px-5 py-3.5">
+                                            Barang
+                                        </th>
+                                        <th scope="col" className="px-5 py-3.5 whitespace-nowrap">
+                                            Dikirim
+                                        </th>
+                                        <th scope="col" className="px-5 py-3.5">
+                                            Status
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-outline-variant/60 divide-y">
+                                    {shipments.data.map((shipment) => (
+                                        <ClickableRow
+                                            key={shipment.ulid}
+                                            href={route('internal.pengiriman.show', shipment.ulid)}
+                                            className={cn('text-body-md align-top', shipment.is_stuck && 'bg-warning-container/25')}
+                                        >
+                                            <td className="px-5 py-3.5">
+                                                <Link
+                                                    href={route('internal.pengiriman.show', shipment.ulid)}
+                                                    className="text-title-sm text-on-surface hover:text-primary font-mono"
+                                                >
+                                                    {shipment.reference_no}
+                                                </Link>
+                                                <p className="text-body-sm text-on-surface-variant font-mono">
+                                                    {shipment.collaboration.reference_no}
+                                                </p>
+                                            </td>
+                                            <td className="px-5 py-3.5">
+                                                <p className="text-on-surface">{shipment.collaboration.talent}</p>
+                                                {shipment.collaboration.pic && (
+                                                    <p className="text-body-sm text-on-surface-variant">PIC {shipment.collaboration.pic}</p>
+                                                )}
+                                            </td>
+                                            <td className="px-5 py-3.5">
+                                                <p className="text-on-surface">{shipment.courier}</p>
+                                                <AwbLink
+                                                    awb={shipment.awb_number}
+                                                    tracking={shipment.tracking}
+                                                    courier={shipment.courier}
+                                                    className="text-body-sm"
+                                                />
+                                            </td>
+                                            <td className="text-on-surface px-5 py-3.5">
+                                                {shipment.items.map((item, index) => (
+                                                    <span key={index} className="block">
+                                                        {item.name} <span className="text-on-surface-variant tabular">× {item.quantity}</span>
+                                                    </span>
+                                                ))}
+                                            </td>
+                                            <td className="text-on-surface tabular px-5 py-3.5 whitespace-nowrap">
+                                                {formatDate(shipment.shipped_at)}
+                                                {shipment.received_at ? (
+                                                    <span className="text-body-sm text-on-surface-variant block">
+                                                        Diterima {formatDate(shipment.received_at)}
+                                                    </span>
+                                                ) : (
+                                                    shipment.estimated_arrival && (
+                                                        <span className="text-body-sm text-on-surface-variant block">
+                                                            Estimasi {formatDate(shipment.estimated_arrival)}
+                                                        </span>
+                                                    )
+                                                )}
+                                            </td>
+                                            <td className="px-5 py-3.5">
+                                                <div className="flex flex-col items-start gap-1">
+                                                    <StatusBadges shipment={shipment} />
+                                                </div>
+                                            </td>
+                                        </ClickableRow>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <ul className="divide-outline-variant/60 border-outline-variant divide-y border-t md:hidden">
+                            {shipments.data.map((shipment) => (
+                                <li key={shipment.ulid}>
+                                    <Link
+                                        href={route('internal.pengiriman.show', shipment.ulid)}
+                                        className={cn(
+                                            'hover:bg-surface-container-low/60 flex flex-col gap-1.5 px-4 py-3.5',
+                                            shipment.is_stuck && 'bg-warning-container/25',
+                                        )}
+                                    >
+                                        <span className="flex items-center justify-between gap-2">
+                                            <span className="text-title-sm text-on-surface">{shipment.collaboration.talent}</span>
+                                            <span className="text-body-sm text-on-surface-variant font-mono">{shipment.reference_no}</span>
+                                        </span>
+                                        <span className="flex flex-wrap gap-1.5">
+                                            <StatusBadges shipment={shipment} />
+                                        </span>
+                                        <span className="text-body-sm text-on-surface-variant">
+                                            {shipment.courier}
+                                            {shipment.awb_number && <span className="font-mono"> · {shipment.awb_number}</span>}
+                                            {shipment.shipped_at && <> · dikirim {formatDate(shipment.shipped_at)}</>}
+                                        </span>
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
+                    </>
+                )}
+
+                <div className="border-outline-variant border-t px-5 py-3.5">
+                    <Pagination meta={shipments} />
+                </div>
+            </section>
+        </InternalLayout>
+    );
+}
+
+function FilterSelect({
+    id,
+    label,
+    placeholder,
+    value,
+    options,
+    onChange,
+}: {
+    id: string;
+    label: string;
+    placeholder: string;
+    value: string;
+    options: Option[];
+    onChange: (value: string) => void;
+}) {
+    return (
+        <div>
+            <Label htmlFor={id} className="sr-only">
+                {label}
+            </Label>
+            <NativeSelect id={id} value={value} onChange={(e) => onChange(e.target.value)}>
+                <option value="">{placeholder}</option>
+                {options.map((option) => (
+                    <option key={option.value} value={option.value}>
+                        {option.label}
+                    </option>
+                ))}
+            </NativeSelect>
+        </div>
+    );
+}

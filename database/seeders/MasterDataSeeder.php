@@ -17,12 +17,7 @@ use Illuminate\Database\Seeder;
  */
 class MasterDataSeeder extends Seeder
 {
-    /**
-     * Template URL pelacakan sengaja dikosongkan: format URL resmi tiap ekspedisi
-     * perlu diverifikasi dulu, lalu diisi Superadmin dari menu Master data.
-     *
-     * @var list<array{0: string, 1: string}>
-     */
+    /** @var list<array{0: string, 1: string}> */
     public const COURIERS = [
         ['jne', 'JNE'],
         ['jnt', 'J&T Express'],
@@ -38,6 +33,29 @@ class MasterDataSeeder extends Seeder
         ['gosend', 'GoSend'],
         ['grabexpress', 'GrabExpress'],
         ['kurir-internal', 'Kurir internal'],
+    ];
+
+    /**
+     * Halaman lacak resmi tiap ekspedisi (diperiksa 10 Des 2026). Yang memuat {awb}
+     * langsung membuka resi tersebut; yang lain hanya membuka halaman lacak karena
+     * situsnya memakai captcha/verifikasi nomor HP, jadi resi disalin ke clipboard.
+     * GoSend, GrabExpress, dan kurir internal tidak punya halaman lacak publik.
+     * Akan diganti pelacakan lewat API resmi tiap ekspedisi (CourierTracker).
+     *
+     * @var array<string, string>
+     */
+    public const TRACKING_URLS = [
+        'jne' => 'https://www.jne.co.id/tracking-package',
+        'jnt' => 'https://jet.co.id/track',
+        'sicepat' => 'https://www.sicepat.com/',
+        'anteraja' => 'https://anteraja.id/tracking/{awb}',
+        'ninja' => 'https://www.ninjaxpress.co/id-id/tracking?id={awb}',
+        'pos' => 'https://www.posindonesia.co.id/id/tracking/{awb}',
+        'tiki' => 'https://www.tiki.id/id/track',
+        'lion' => 'https://lionparcel.com/track/stt?q={awb}',
+        'idexpress' => 'https://idexpress.com/lacak-paket/',
+        'sap' => 'https://www.sapx.id/id/cek-awb/{awb}',
+        'paxel' => 'https://paxel.co/id/lacak-pengiriman',
     ];
 
     /** @var list<array{0: string, 1: string}> */
@@ -97,6 +115,10 @@ class MasterDataSeeder extends Seeder
     public function run(): void
     {
         $this->seed(Courier::class, self::COURIERS);
+        // Hanya mengisi yang masih kosong: template yang sudah diubah Superadmin tidak ditimpa.
+        foreach (self::TRACKING_URLS as $code => $url) {
+            Courier::query()->where('code', $code)->whereNull('tracking_url_template')->update(['tracking_url_template' => $url]);
+        }
         $this->seed(Platform::class, self::PLATFORMS);
         $this->seed(ContentFormat::class, self::CONTENT_FORMATS);
         $this->seed(Niche::class, self::NICHES);

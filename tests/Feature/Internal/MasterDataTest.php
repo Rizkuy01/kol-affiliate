@@ -157,15 +157,24 @@ describe('ekspedisi', function () {
             ->and(Courier::where('code', 'kurir-internal')->first()->trackingUrl('123'))->toBeNull();
     });
 
-    test('template URL pelacakan harus berisi {awb} dan URL http(s)', function (string $template) {
+    test('template URL pelacakan harus URL http(s)', function (string $template) {
         $this->actingAs($this->superadmin)
             ->post('/app/pengaturan/master/ekspedisi', ['name' => 'JNE', 'code' => 'jne', 'tracking_url_template' => $template])
             ->assertSessionHasErrors('tracking_url_template');
     })->with([
-        'tanpa {awb}' => 'https://ekspedisi.test/lacak',
         'bukan URL' => 'lacak {awb}',
         'skema lain' => 'ftp://ekspedisi.test/{awb}',
     ]);
+});
+
+test('template tanpa {awb} diterima sebagai halaman lacak resmi', function () {
+    $this->actingAs(userWithRole(Role::Superadmin))
+        ->post('/app/pengaturan/master/ekspedisi', ['name' => 'JNE', 'code' => 'jne', 'tracking_url_template' => 'https://www.jne.co.id/tracking-package'])
+        ->assertSessionHasNoErrors();
+
+    $courier = Courier::where('code', 'jne')->firstOrFail();
+    expect($courier->trackingUrl('JNE123'))->toBe('https://www.jne.co.id/tracking-package')
+        ->and($courier->trackingLinksDirectly())->toBeFalse();
 });
 
 describe('jenis pembayaran', function () {
