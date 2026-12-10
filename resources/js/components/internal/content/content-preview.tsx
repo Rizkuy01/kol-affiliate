@@ -17,11 +17,12 @@ export function ContentPreviewMedia({ url, title, className }: { url: string; ti
     const site = embed?.label ?? linkDomain(url);
 
     return (
-        <div className={cn('group bg-surface-container-low @container relative overflow-hidden rounded-xl', className)}>
+        <div className={cn('group bg-surface-container-low @container relative overflow-clip rounded-xl', className)}>
             {embed?.provider === 'instagram' && (
-                // Tinggi = header akun (54px) + media 4:5; bagian suka/komentar di bawahnya dipotong.
-                <div className="relative h-[calc(125cqw+54px)] bg-white">
-                    <EmbedFrame src={embed.src} title={`Pratinjau Instagram: ${title}`} className="h-[calc(125cqw+260px)]" />
+                // Hanya media 4:5 yang ditampilkan: header akun Instagram (54px, tombol "View profile"-nya
+                // menumpuk nama akun yang panjang) digeser keluar ke atas, bagian suka/komentar dipotong.
+                <div className="relative h-[125cqw] bg-black">
+                    <EmbedFrame src={embed.src} title={`Pratinjau Instagram: ${title}`} className="-mt-[54px] h-[calc(125cqw+260px)]" />
                 </div>
             )}
             {embed?.provider === 'tiktok' && (
