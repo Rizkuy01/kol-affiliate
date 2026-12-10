@@ -24,7 +24,7 @@ export default function DeliverablesTab({ collaboration, deliverables, formOptio
     const status = collaboration.status.value;
     const blockedReason =
         status === 'draft'
-            ? 'Konten dapat ditambahkan setelah kerja sama Disepakati.'
+            ? 'Konten beserta brief dan deadline-nya dapat ditambahkan setelah kerja sama Disepakati. Klik Tandai disepakati di atas, lalu tombol Tambah konten muncul di sini.'
             : status === 'on_hold'
               ? 'Kerja sama sedang ditunda; konten baru tidak dapat ditambahkan.'
               : null;
