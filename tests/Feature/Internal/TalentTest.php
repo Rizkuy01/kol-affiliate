@@ -43,7 +43,7 @@ describe('akses (SRS Lampiran A)', function () {
         $this->actingAs(userWithRole(Role::Talent))->get('/app/talent')->assertForbidden();
     });
 
-    test('hanya Admin yang dapat menambah, mengubah, dan menghapus', function (Role $role) {
+    test('hanya Admin dan Superadmin yang dapat menambah, mengubah, dan menghapus', function (Role $role) {
         $user = userWithRole($role);
         $talent = Talent::factory()->create();
 
@@ -51,7 +51,7 @@ describe('akses (SRS Lampiran A)', function () {
         $this->actingAs($user)->post('/app/talent', talentPayload())->assertForbidden();
         $this->actingAs($user)->put("/app/talent/{$talent->ulid}", talentPayload())->assertForbidden();
         $this->actingAs($user)->delete("/app/talent/{$talent->ulid}")->assertForbidden();
-    })->with([Role::Superadmin, Role::Finance, Role::Management]);
+    })->with([Role::Finance, Role::Management]);
 
     test('detail memakai ULID, bukan ID numerik', function () {
         $talent = Talent::factory()->create();

@@ -38,17 +38,17 @@ describe('halaman dan akses', function () {
         $this->actingAs(userWithRole($role))->get("/app/produk/{$product->ulid}")->assertOk()->assertInertia(fn (Assert $page) => $page
             ->component('internal/produk/show')
             ->where('product.ulid', $product->ulid)
-            ->where('can.update', $role === Role::Admin));
+            ->where('can.update', in_array($role, [Role::Admin, Role::Superadmin], true)));
     })->with([Role::Superadmin, Role::Admin, Role::Finance, Role::Management]);
 
-    test('hanya Admin yang membuka form dan mengelola gambar', function (Role $role) {
+    test('hanya Admin dan Superadmin yang membuka form dan mengelola gambar', function (Role $role) {
         $product = Product::factory()->create();
         $user = userWithRole($role);
 
         $this->actingAs($user)->get('/app/produk/create')->assertForbidden();
         $this->actingAs($user)->get("/app/produk/{$product->ulid}/edit")->assertForbidden();
         $this->actingAs($user)->post("/app/produk/{$product->ulid}/gambar", ['images' => [UploadedFile::fake()->image('a.jpg')]])->assertForbidden();
-    })->with([Role::Superadmin, Role::Finance, Role::Management]);
+    })->with([Role::Finance, Role::Management]);
 });
 
 describe('detail produk', function () {

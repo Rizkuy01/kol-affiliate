@@ -20,14 +20,14 @@ describe('master produk (FR-PRD-01)', function () {
         $this->actingAs(userWithRole($role))->get('/app/produk')->assertOk()->assertInertia(fn (Assert $page) => $page
             ->component('internal/produk/index')
             ->has('products.data', 2)
-            ->where('canManage', $role === Role::Admin));
+            ->where('canManage', in_array($role, [Role::Admin, Role::Superadmin], true)));
     })->with([Role::Superadmin, Role::Admin, Role::Finance, Role::Management]);
 
     test('talent tidak dapat membuka master produk', function () {
         $this->actingAs(userWithRole(Role::Talent))->get('/app/produk')->assertForbidden();
     });
 
-    test('hanya Admin yang dapat mengelola produk', function (Role $role) {
+    test('hanya Admin dan Superadmin yang dapat mengelola produk', function (Role $role) {
         $product = Product::factory()->create();
         $user = userWithRole($role);
 
@@ -35,7 +35,7 @@ describe('master produk (FR-PRD-01)', function () {
         $this->actingAs($user)->put("/app/produk/{$product->ulid}", ['sku' => 'A-1', 'name' => 'A', 'reference_value' => 1000])->assertForbidden();
         $this->actingAs($user)->patch("/app/produk/{$product->ulid}/status")->assertForbidden();
         $this->actingAs($user)->delete("/app/produk/{$product->ulid}")->assertForbidden();
-    })->with([Role::Superadmin, Role::Finance, Role::Management]);
+    })->with([Role::Finance, Role::Management]);
 
     test('Admin menambah produk; SKU disimpan huruf besar dan harus unik', function () {
         $this->actingAs($this->admin)
@@ -155,11 +155,11 @@ describe('alokasi di kerja sama (FR-PRD-02..04)', function () {
             ->assertForbidden();
     })->with([CollaborationStatus::Completed, CollaborationStatus::Cancelled]);
 
-    test('hanya Admin yang dapat mengalokasikan produk', function (Role $role) {
+    test('hanya Admin dan Superadmin yang dapat mengalokasikan produk', function (Role $role) {
         $this->actingAs(userWithRole($role))
             ->post("/app/collaboration/{$this->collaboration->ulid}/produk", ['product_id' => $this->product->id, 'quantity' => 1])
             ->assertForbidden();
-    })->with([Role::Superadmin, Role::Management]);
+    })->with([Role::Management]);
 
     test('alokasi dari kerja sama lain tidak dapat diubah lewat URL kerja sama ini', function () {
         $foreign = ProductAllocation::factory()->create();

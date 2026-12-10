@@ -59,7 +59,7 @@ describe('akses (SRS Lampiran A)', function () {
         $this->actingAs(userWithRole(Role::Talent))->get('/app/collaboration')->assertForbidden();
     });
 
-    test('hanya Admin yang dapat membuat dan mengubah kerja sama', function (Role $role) {
+    test('hanya Admin dan Superadmin yang dapat membuat dan mengubah kerja sama', function (Role $role) {
         $user = userWithRole($role);
         $collaboration = Collaboration::factory()->create();
 
@@ -68,7 +68,7 @@ describe('akses (SRS Lampiran A)', function () {
         $this->actingAs($user)->put("/app/collaboration/{$collaboration->ulid}", collaborationPayload())->assertForbidden();
         $this->actingAs($user)->patch("/app/collaboration/{$collaboration->ulid}/status", ['status' => 'agreed'])->assertForbidden();
         $this->actingAs($user)->delete("/app/collaboration/{$collaboration->ulid}")->assertForbidden();
-    })->with([Role::Superadmin, Role::Finance, Role::Management]);
+    })->with([Role::Finance, Role::Management]);
 });
 
 describe('membuat dan mengubah (FR-COL-01, FR-COL-02)', function () {

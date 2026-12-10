@@ -13,6 +13,9 @@ class RolePermissionSeeder extends Seeder
 
     /**
      * Permission => daftar role yang memilikinya (SRS Lampiran A).
+     *
+     * Superadmin ikut mengelola seluruh data operasional (keputusan pemilik produk),
+     * tetapi tetap tanpa akses data sensitif dan tanpa hak menandai Paid (BRL-17, NFR-SEC-11).
      */
     public const MATRIX = [
         'users.manage' => ['superadmin'],
@@ -20,28 +23,28 @@ class RolePermissionSeeder extends Seeder
         'master.view' => ['superadmin', 'admin', 'finance', 'management'],
 
         'talents.view' => ['superadmin', 'admin', 'finance', 'management'],
-        'talents.manage' => ['admin'],
+        'talents.manage' => ['superadmin', 'admin'],
         'talents.view_sensitive' => ['admin', 'finance'],
-        'talents.invite' => ['admin'],
+        'talents.invite' => ['superadmin', 'admin'],
         'talents.anonymize' => ['superadmin'],
 
         'campaigns.view' => ['superadmin', 'admin', 'finance', 'management'],
-        'campaigns.manage' => ['admin'],
+        'campaigns.manage' => ['superadmin', 'admin'],
 
         'collaborations.view' => ['superadmin', 'admin', 'finance', 'management'],
-        'collaborations.manage' => ['admin'],
+        'collaborations.manage' => ['superadmin', 'admin'],
 
         'products.view' => ['superadmin', 'admin', 'finance', 'management'],
-        'products.manage' => ['admin'],
+        'products.manage' => ['superadmin', 'admin'],
 
         'shipments.view' => ['superadmin', 'admin', 'management'],
-        'shipments.manage' => ['admin'],
+        'shipments.manage' => ['superadmin', 'admin'],
 
         'deliverables.view' => ['superadmin', 'admin', 'management'],
-        'deliverables.manage' => ['admin'],
+        'deliverables.manage' => ['superadmin', 'admin'],
 
         'payments.view' => ['superadmin', 'admin', 'finance', 'management'],
-        'payments.create' => ['admin'],
+        'payments.create' => ['superadmin', 'admin'],
         'payments.view_bank' => ['admin', 'finance'],
         'payments.mark_paid' => ['finance'],
         'payments.add_note' => ['finance'],

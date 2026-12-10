@@ -39,7 +39,7 @@ describe('akses (SRS Lampiran A)', function () {
         $this->actingAs(userWithRole(Role::Talent))->get('/app/campaign')->assertForbidden();
     });
 
-    test('hanya Admin yang dapat membuat dan mengubah campaign', function (Role $role) {
+    test('hanya Admin dan Superadmin yang dapat membuat dan mengubah campaign', function (Role $role) {
         $user = userWithRole($role);
         $campaign = Campaign::factory()->create();
 
@@ -47,7 +47,7 @@ describe('akses (SRS Lampiran A)', function () {
         $this->actingAs($user)->post('/app/campaign', campaignPayload())->assertForbidden();
         $this->actingAs($user)->put("/app/campaign/{$campaign->ulid}", campaignPayload())->assertForbidden();
         $this->actingAs($user)->patch("/app/campaign/{$campaign->ulid}/status", ['status' => 'active'])->assertForbidden();
-    })->with([Role::Superadmin, Role::Finance, Role::Management]);
+    })->with([Role::Finance, Role::Management]);
 });
 
 describe('membuat dan mengubah (FR-CMP-01)', function () {

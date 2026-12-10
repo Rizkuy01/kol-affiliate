@@ -69,9 +69,9 @@ describe('mengirim undangan (FR-INV-01–03)', function () {
         expect(TalentInvitation::count())->toBe(0);
     });
 
-    test('hanya Admin yang dapat mengundang', function (Role $role) {
+    test('hanya Admin dan Superadmin yang dapat mengundang', function (Role $role) {
         $this->actingAs(userWithRole($role))->post("/app/talent/{$this->talent->ulid}/undangan")->assertForbidden();
-    })->with([Role::Superadmin, Role::Finance, Role::Management]);
+    })->with([Role::Finance, Role::Management]);
 });
 
 describe('aktivasi (FR-INV-04–06)', function () {

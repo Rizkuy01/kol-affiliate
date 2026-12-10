@@ -77,14 +77,24 @@ describe('akses', function () {
         [Role::Finance, 403],
     ]);
 
-    test('hanya Admin yang membuat dan mengubah status pengiriman', function (Role $role) {
+    test('Superadmin dapat mengubah status pengiriman', function () {
+        $shipment = Shipment::factory()->create();
+
+        $this->actingAs(userWithRole(Role::Superadmin))
+            ->post("/app/pengiriman/{$shipment->ulid}/status", ['status' => 'ready'])
+            ->assertSessionHasNoErrors()->assertRedirect();
+
+        expect($shipment->fresh()->status)->toBe(ShipmentStatus::Ready);
+    });
+
+    test('hanya Admin dan Superadmin yang membuat dan mengubah status pengiriman', function (Role $role) {
         $shipment = Shipment::factory()->create();
         $user = userWithRole($role);
 
         $this->actingAs($user)->post("/app/collaboration/{$this->collaboration->ulid}/pengiriman", shipmentPayload())->assertForbidden();
         $this->actingAs($user)->post("/app/pengiriman/{$shipment->ulid}/status", ['status' => 'ready'])->assertForbidden();
         $this->actingAs($user)->post("/app/pengiriman/{$shipment->ulid}/catatan", ['body' => 'cek'])->assertForbidden();
-    })->with([Role::Superadmin, Role::Management]);
+    })->with([Role::Management]);
 
     test('tab Pengiriman tidak dikirim ke Finance', function () {
         $this->actingAs(userWithRole(Role::Finance));

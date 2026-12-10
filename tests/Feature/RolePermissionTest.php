@@ -43,3 +43,10 @@ test('Management dan Superadmin tidak memiliki akses data sensitif', function (R
     expect($user->can('talents.view_sensitive'))->toBeFalse()
         ->and($user->can('payments.view_bank'))->toBeFalse();
 })->with([Role::Superadmin, Role::Management]);
+
+test('Superadmin dapat mengelola seluruh data operasional', function (string $permission) {
+    expect(userWithRole(Role::Superadmin)->can($permission))->toBeTrue();
+})->with([
+    'talents.manage', 'talents.invite', 'campaigns.manage', 'collaborations.manage',
+    'products.manage', 'shipments.manage', 'deliverables.manage', 'payments.create',
+]);
