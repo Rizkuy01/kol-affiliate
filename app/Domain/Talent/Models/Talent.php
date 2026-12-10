@@ -4,6 +4,7 @@ namespace App\Domain\Talent\Models;
 
 use App\Domain\ActivityLog\Concerns\LogsBusinessActivity;
 use App\Domain\Collaboration\Models\Collaboration;
+use App\Domain\Content\Models\Deliverable;
 use App\Domain\MasterData\Models\Niche;
 use App\Domain\Shared\Concerns\HasPublicUlid;
 use App\Domain\Shared\Enums\DocumentCategory;
@@ -21,6 +22,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -143,6 +145,16 @@ class Talent extends Model
     public function collaborations(): HasMany
     {
         return $this->hasMany(Collaboration::class);
+    }
+
+    /**
+     * Semua deliverable konten talent lintas kerja sama (tab Konten di detail talent).
+     *
+     * @return HasManyThrough<Deliverable, Collaboration, $this>
+     */
+    public function deliverables(): HasManyThrough
+    {
+        return $this->hasManyThrough(Deliverable::class, Collaboration::class);
     }
 
     /**

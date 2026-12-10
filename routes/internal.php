@@ -9,6 +9,7 @@ use App\Http\Controllers\Internal\Campaign\CampaignController;
 use App\Http\Controllers\Internal\Collaboration\AllocationController;
 use App\Http\Controllers\Internal\Collaboration\CollaborationController;
 use App\Http\Controllers\Internal\Collaboration\DocumentController;
+use App\Http\Controllers\Internal\Content\DeliverableController;
 use App\Http\Controllers\Internal\DashboardController;
 use App\Http\Controllers\Internal\Pengaturan\MasterDataController;
 use App\Http\Controllers\Internal\Pengaturan\UserController;
@@ -80,6 +81,9 @@ Route::prefix('app')
 
             // Tab Pengiriman (FR-SHP-01)
             Route::post('{collaboration}/pengiriman', [ShipmentController::class, 'store'])->name('pengiriman.store');
+
+            // Tab Konten (FR-CNT-01)
+            Route::post('{collaboration}/konten', [DeliverableController::class, 'store'])->name('konten.store');
         });
 
         // Pengiriman (FR-SHP). Otorisasi rinci di ShipmentPolicy.
@@ -93,6 +97,17 @@ Route::prefix('app')
             Route::post('{shipment}/bukti', [ShipmentController::class, 'storeProof'])->middleware('throttle:30,1')->name('bukti.store');
             Route::get('{shipment}/bukti/{attachment}', [ShipmentController::class, 'downloadProof'])->name('bukti.download');
             Route::delete('{shipment}/bukti/{attachment}', [ShipmentController::class, 'destroyProof'])->name('bukti.destroy');
+        });
+
+        // Konten (FR-CNT). Otorisasi rinci di DeliverablePolicy.
+        Route::prefix('konten')->name('konten.')->group(function () {
+            Route::get('/', [DeliverableController::class, 'index'])->name('index');
+            Route::post('status-massal', [DeliverableController::class, 'bulkChangeStatus'])->middleware('throttle:30,1')->name('status-massal');
+            Route::get('{deliverable}', [DeliverableController::class, 'show'])->name('show');
+            Route::put('{deliverable}', [DeliverableController::class, 'update'])->name('update');
+            Route::delete('{deliverable}', [DeliverableController::class, 'destroy'])->name('destroy');
+            Route::post('{deliverable}/status', [DeliverableController::class, 'changeStatus'])->middleware('throttle:60,1')->name('status');
+            Route::post('{deliverable}/catatan', [DeliverableController::class, 'storeNote'])->name('catatan.store');
         });
 
         // Campaign (FR-CMP). Otorisasi rinci di CampaignPolicy.
@@ -131,7 +146,6 @@ Route::prefix('app')
             ->middleware($permission ? ["permission:{$permission}"] : [])
             ->name($name);
 
-        $comingSoon('konten', 'konten', 'konten.index', 'deliverables.view');
         $comingSoon('keuangan/pengajuan', 'keuangan.pengajuan', 'keuangan.pengajuan.index', 'payments.view');
         $comingSoon('keuangan/termin', 'keuangan.termin', 'keuangan.termin', 'payments.view');
         $comingSoon('keuangan/riwayat', 'keuangan.riwayat', 'keuangan.riwayat', 'payments.view');

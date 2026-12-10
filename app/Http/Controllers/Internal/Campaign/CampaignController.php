@@ -9,6 +9,8 @@ use App\Domain\Campaign\Enums\CampaignStatus;
 use App\Domain\Campaign\Models\Campaign;
 use App\Domain\Collaboration\Enums\CollaborationStatus;
 use App\Domain\Collaboration\Models\Collaboration;
+use App\Domain\Content\Enums\DeliverableStatus;
+use App\Domain\Content\Models\Deliverable;
 use App\Domain\Product\Models\ProductAllocation;
 use App\Domain\Shared\Support\PerPage;
 use App\Domain\Shared\Support\SearchTerm;
@@ -104,10 +106,15 @@ class CampaignController extends Controller
             ->latest('id')
             ->get();
 
+        // FR-CMP-03: progres konten dari kerja sama yang tidak dibatalkan; konten yang dibatalkan tidak dihitung.
+        $deliverables = Deliverable::query()
+            ->whereIn('collaboration_id', $campaign->collaborations()->where('status', '!=', CollaborationStatus::Cancelled->value)->select('id'))
+            ->where('status', '!=', DeliverableStatus::Cancelled->value);
+
         return Inertia::render('internal/campaign/show', [
             'campaign' => CampaignResource::make($campaign)->resolve($request),
             'collaborations' => CollaborationResource::collection($collaborations)->resolve($request),
-            // FR-CMP-03: pembayaran dan konten diisi setelah modul Pembayaran dan Konten tersedia.
+            // FR-CMP-03: pembayaran diisi setelah modul Pembayaran tersedia.
             'summary' => [
                 'collaborations' => $collaborations->count(),
                 'talents' => $collaborations->pluck('talent_id')->unique()->count(),
@@ -117,8 +124,8 @@ class CampaignController extends Controller
                     ->sum(DB::raw('quantity * unit_value')),
                 'payment_submitted' => 0,
                 'payment_paid' => 0,
-                'deliverables_published' => 0,
-                'deliverables_total' => 0,
+                'deliverables_published' => (clone $deliverables)->where('status', DeliverableStatus::Published->value)->count(),
+                'deliverables_total' => (clone $deliverables)->count(),
             ],
             'activities' => $user->can('viewActivity', $campaign)
                 ? ActivityResource::collection($history->for($campaign))->resolve($request)

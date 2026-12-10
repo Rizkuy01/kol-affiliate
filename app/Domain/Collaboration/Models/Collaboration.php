@@ -6,6 +6,7 @@ use App\Domain\ActivityLog\Concerns\LogsBusinessActivity;
 use App\Domain\Campaign\Models\Campaign;
 use App\Domain\Collaboration\Enums\CollaborationStatus;
 use App\Domain\Collaboration\Enums\CollaborationType;
+use App\Domain\Content\Models\Deliverable;
 use App\Domain\Product\Models\ProductAllocation;
 use App\Domain\Shared\Concerns\HasPublicUlid;
 use App\Domain\Shared\Models\Attachment;
@@ -119,6 +120,16 @@ class Collaboration extends Model
     public function shipments(): HasMany
     {
         return $this->hasMany(Shipment::class)->latest('id');
+    }
+
+    /**
+     * Deliverable konten, urut deadline terdekat (FR-CNT-01).
+     *
+     * @return HasMany<Deliverable, $this>
+     */
+    public function deliverables(): HasMany
+    {
+        return $this->hasMany(Deliverable::class)->orderBy('deadline')->orderBy('id');
     }
 
     /**

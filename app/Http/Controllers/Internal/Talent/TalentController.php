@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Internal\Talent;
 
 use App\Domain\ActivityLog\ActivityHistory;
 use App\Domain\Collaboration\Models\Collaboration;
+use App\Domain\Content\Models\Deliverable;
+use App\Domain\Content\Support\DeliverablePresenter;
 use App\Domain\MasterData\Models\MasterDataModel;
 use App\Domain\MasterData\Models\Niche;
 use App\Domain\MasterData\Models\Platform;
@@ -173,6 +175,12 @@ class TalentController extends Controller
         $talent->load(['niches', 'socialAccounts.platform', 'addresses', 'user', 'latestInvitation.sender', 'attachments']);
         $user = $request->user();
 
+        // Tab Konten: semua deliverable talent lintas kerja sama; yang masih berjalan di atas, deadline terdekat dulu.
+        $deliverables = $user->can('viewAny', Deliverable::class)
+            ? $talent->deliverables()->with(DeliverablePresenter::SUMMARY_RELATIONS)->orderBy('deliverables.deadline')->orderBy('deliverables.id')->get()
+                ->sortBy(fn (Deliverable $d) => $d->status->isFinal() ? 1 : 0)->values()
+            : null;
+
         return Inertia::render('internal/talent/show', [
             'talent' => TalentResource::make($talent)->resolve($request),
             'collaborations' => $user->can('viewAny', Collaboration::class)
@@ -181,6 +189,8 @@ class TalentController extends Controller
                 )->resolve($request)
                 : null,
             'canCreateCollaboration' => $user->can('create', Collaboration::class),
+            'deliverables' => $deliverables?->map(fn (Deliverable $d) => DeliverablePresenter::summary($d))->all(),
+            'deliverableCounts' => $deliverables ? DeliverablePresenter::counts($deliverables) : null,
             'sensitive' => $user->can('viewSensitive', $talent)
                 ? TalentSensitiveResource::make($talent)->resolve($request)
                 : null,

@@ -3,6 +3,8 @@
 namespace App\Domain\Collaboration\Support;
 
 use App\Domain\Collaboration\Models\Collaboration;
+use App\Domain\Content\Enums\DeliverableStatus;
+use App\Domain\Content\Models\Deliverable;
 use App\Domain\Shipment\Enums\ShipmentStatus;
 use App\Domain\Shipment\Models\Shipment;
 
@@ -27,7 +29,13 @@ class CompletionBlockers
             ->map(fn (Shipment $shipment) => "Pengiriman {$shipment->reference_no} masih {$shipment->status->label()}")
             ->all();
 
-        // Deliverable (modul Konten) dan payment_requests (modul Pembayaran) ditambahkan saat modulnya dibuat.
-        return array_values($blockers);
+        $deliverables = $collaboration->deliverables()
+            ->whereIn('status', DeliverableStatus::openValues())
+            ->get(['title', 'status'])
+            ->map(fn (Deliverable $deliverable) => "Konten {$deliverable->title} masih {$deliverable->status->label()}")
+            ->all();
+
+        // payment_requests (modul Pembayaran) ditambahkan saat modulnya dibuat.
+        return array_values([...$blockers, ...$deliverables]);
     }
 }

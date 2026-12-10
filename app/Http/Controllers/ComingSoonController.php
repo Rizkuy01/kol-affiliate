@@ -18,11 +18,6 @@ class ComingSoonController extends Controller
      */
     public const PAGES = [
         // Area Internal
-        'konten' => [
-            'area' => 'internal',
-            'title' => 'Konten',
-            'description' => 'Daftar deliverable konten talent, deadline, dan proses persetujuannya.',
-        ],
         'keuangan.pengajuan' => [
             'area' => 'internal',
             'section' => 'Keuangan',

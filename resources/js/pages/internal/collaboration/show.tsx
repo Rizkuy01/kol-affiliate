@@ -3,6 +3,7 @@ import InitialsAvatar from '@/components/initials-avatar';
 import InputError from '@/components/input-error';
 import ActivityTimeline from '@/components/internal/activity-timeline';
 import ProductsTab from '@/components/internal/collaboration/products-tab';
+import DeliverablesTab from '@/components/internal/content/deliverables-tab';
 import ShipmentsTab from '@/components/internal/shipment/shipments-tab';
 import SectionCard from '@/components/section-card';
 import SegmentedTabs from '@/components/segmented-tabs';
@@ -19,6 +20,7 @@ import { formatDate, formatDateTime, formatFileSize, formatNumber, formatRupiah 
 import { cn } from '@/lib/utils';
 import { type ActivityEntry, type Option } from '@/types';
 import { type Collaboration, type CollaborationDocument, type CollaborationStatusValue } from '@/types/collaboration';
+import { type DeliverableFormOptions, type DeliverableSummary } from '@/types/content';
 import { type ProductAllocation, type ProductOption } from '@/types/product';
 import { type ShipmentFormOptions, type ShipmentSummary } from '@/types/shipment';
 import { Head, Link, router, useForm } from '@inertiajs/react';
@@ -61,6 +63,9 @@ interface Props {
     /** null bila pengguna tidak berhak melihat pengiriman (Finance). */
     shipments: ShipmentSummary[] | null;
     shipmentForm: ShipmentFormOptions | null;
+    /** null bila pengguna tidak berhak melihat konten (Finance). */
+    deliverables: DeliverableSummary[] | null;
+    deliverableForm: DeliverableFormOptions | null;
     activities: ActivityEntry[] | null;
     can: {
         update: boolean;
@@ -69,6 +74,7 @@ interface Props {
         manageDocuments: boolean;
         manageProducts: boolean;
         createShipment: boolean;
+        createDeliverable: boolean;
     };
 }
 
@@ -79,6 +85,7 @@ type PendingAction =
     | null;
 
 type Tab = 'ringkasan' | 'produk' | 'pengiriman' | 'konten' | 'pembayaran' | 'dokumen' | 'riwayat';
+const TAB_VALUES: Tab[] = ['ringkasan', 'produk', 'pengiriman', 'konten', 'pembayaran', 'dokumen', 'riwayat'];
 
 interface StatusAction {
     label: string;
@@ -134,10 +141,16 @@ export default function CollaborationShow({
     productOptions,
     shipments,
     shipmentForm,
+    deliverables,
+    deliverableForm,
     activities,
     can,
 }: Props) {
-    const [tab, setTab] = useState<Tab>('ringkasan');
+    // ?tab=konten dsb. membuka tab tertentu, mis. setelah menghapus konten.
+    const [tab, setTab] = useState<Tab>(() => {
+        const requested = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('tab');
+        return requested && TAB_VALUES.includes(requested as Tab) ? (requested as Tab) : 'ringkasan';
+    });
     const [pending, setPending] = useState<PendingAction>(null);
     const [processing, setProcessing] = useState(false);
 
@@ -189,7 +202,7 @@ export default function CollaborationShow({
         { value: 'ringkasan', label: 'Ringkasan' },
         { value: 'produk', label: `Produk${allocations.length ? ` (${allocations.length})` : ''}` },
         ...(shipments ? [{ value: 'pengiriman' as Tab, label: `Pengiriman${shipments.length ? ` (${shipments.length})` : ''}` }] : []),
-        { value: 'konten', label: 'Konten' },
+        ...(deliverables ? [{ value: 'konten' as Tab, label: `Konten${deliverables.length ? ` (${deliverables.length})` : ''}` }] : []),
         { value: 'pembayaran', label: 'Pembayaran' },
         { value: 'dokumen', label: `Dokumen${documents.length ? ` (${documents.length})` : ''}` },
         ...(activities ? [{ value: 'riwayat' as Tab, label: 'Riwayat' }] : []),
@@ -316,7 +329,15 @@ export default function CollaborationShow({
 
             <SegmentedTabs label="Bagian kerja sama" options={tabs} value={tab} onChange={(v) => setTab(v as Tab)} className="self-start" />
 
-            {tab === 'ringkasan' && <SummaryTab collaboration={collaboration} allocations={allocations} shipments={shipments} onOpen={setTab} />}
+            {tab === 'ringkasan' && (
+                <SummaryTab
+                    collaboration={collaboration}
+                    allocations={allocations}
+                    shipments={shipments}
+                    deliverables={deliverables}
+                    onOpen={setTab}
+                />
+            )}
             {tab === 'produk' && (
                 <ProductsTab collaboration={collaboration} allocations={allocations} productOptions={productOptions} canManage={can.manageProducts} />
             )}
@@ -329,8 +350,13 @@ export default function CollaborationShow({
                     canCreate={can.createShipment}
                 />
             )}
-            {tab === 'konten' && (
-                <UpcomingTab icon={Video} title="Konten" text="Deliverable konten dan proses persetujuannya akan dikelola di sini." />
+            {tab === 'konten' && deliverables && (
+                <DeliverablesTab
+                    collaboration={collaboration}
+                    deliverables={deliverables}
+                    formOptions={deliverableForm}
+                    canCreate={can.createDeliverable}
+                />
             )}
             {tab === 'pembayaran' && (
                 <UpcomingTab icon={Receipt} title="Pembayaran" text="Pengajuan dan bukti pembayaran ke talent akan tampil di sini." />
@@ -389,11 +415,13 @@ function SummaryTab({
     collaboration,
     allocations,
     shipments,
+    deliverables,
     onOpen,
 }: {
     collaboration: Collaboration;
     allocations: ProductAllocation[];
     shipments: ShipmentSummary[] | null;
+    deliverables: DeliverableSummary[] | null;
     onOpen: (tab: Tab) => void;
 }) {
     const units = allocations.reduce((sum, a) => sum + a.quantity, 0);
@@ -425,7 +453,9 @@ function SummaryTab({
                                 onOpen={() => onOpen('pengiriman')}
                             />
                         )}
-                        <ProcessTile icon={Video} label="Konten" value="Belum tersedia" onOpen={() => onOpen('konten')} />
+                        {deliverables && (
+                            <ProcessTile icon={Video} label="Konten" value={deliverableSummary(deliverables)} onOpen={() => onOpen('konten')} />
+                        )}
                         <ProcessTile icon={Receipt} label="Pembayaran" value="Belum tersedia" onOpen={() => onOpen('pembayaran')} />
                     </div>
                 </SectionCard>
@@ -454,6 +484,23 @@ function SummaryTab({
             </SectionCard>
         </div>
     );
+}
+
+/** Ringkasan konten untuk tile Status proses, mis. "2 dari 5 tayang · 1 menunggu review · 1 terlambat". */
+function deliverableSummary(deliverables: DeliverableSummary[]): string {
+    const active = deliverables.filter((d) => d.status.value !== 'cancelled');
+    if (active.length === 0) return 'Belum ada konten';
+
+    const published = active.filter((d) => d.status.value === 'published').length;
+    const review = active.filter((d) => d.status.value === 'in_review').length;
+    const revision = active.filter((d) => d.status.value === 'revision_required').length;
+    const overdue = active.filter((d) => d.deadline_flag === 'overdue').length;
+    const parts = [`${published} dari ${active.length} tayang`];
+    if (review) parts.push(`${review} menunggu review`);
+    if (revision) parts.push(`${revision} perlu revisi`);
+    if (overdue) parts.push(`${overdue} terlambat`);
+
+    return parts.join(' · ');
 }
 
 /** Ringkasan pengiriman untuk tile Status proses, mis. "1 dari 2 diterima · 1 macet". */

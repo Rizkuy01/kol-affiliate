@@ -7,6 +7,8 @@ use App\Domain\Campaign\Models\Campaign;
 use App\Domain\Campaign\Policies\CampaignPolicy;
 use App\Domain\Collaboration\Models\Collaboration;
 use App\Domain\Collaboration\Policies\CollaborationPolicy;
+use App\Domain\Content\Models\Deliverable;
+use App\Domain\Content\Policies\DeliverablePolicy;
 use App\Domain\Product\Models\Product;
 use App\Domain\Product\Policies\ProductPolicy;
 use App\Domain\Shipment\Models\Shipment;
@@ -47,5 +49,6 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Collaboration::class, CollaborationPolicy::class);
         Gate::policy(Product::class, ProductPolicy::class);
         Gate::policy(Shipment::class, ShipmentPolicy::class);
+        Gate::policy(Deliverable::class, DeliverablePolicy::class);
     }
 }

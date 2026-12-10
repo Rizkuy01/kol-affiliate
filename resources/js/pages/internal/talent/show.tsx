@@ -2,8 +2,10 @@ import ConfirmDialog from '@/components/confirm-dialog';
 import InitialsAvatar from '@/components/initials-avatar';
 import ActivityTimeline from '@/components/internal/activity-timeline';
 import CollaborationList from '@/components/internal/collaboration/collaboration-list';
+import TalentContentTab from '@/components/internal/content/talent-content-tab';
 import SensitiveDataDialog from '@/components/internal/talent/sensitive-data-dialog';
 import SectionCard from '@/components/section-card';
+import SegmentedTabs from '@/components/segmented-tabs';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -11,6 +13,7 @@ import InternalLayout from '@/layouts/internal-layout';
 import { formatDate, formatDateTime, formatFileSize, formatNumber, formatPhone } from '@/lib/format';
 import { type ActivityEntry } from '@/types';
 import { type Collaboration } from '@/types/collaboration';
+import { type DeliverableCounts, type DeliverableSummary } from '@/types/content';
 import { type TalentDetail, type TalentDocument, type TalentSensitive } from '@/types/talent';
 import { Head, Link, router } from '@inertiajs/react';
 import {
@@ -48,12 +51,49 @@ interface Props {
     /** Null jika pengguna tidak dapat melihat kerja sama. */
     collaborations: Collaboration[] | null;
     canCreateCollaboration: boolean;
+    /** Null jika pengguna tidak dapat melihat konten. */
+    deliverables: DeliverableSummary[] | null;
+    deliverableCounts: DeliverableCounts | null;
     can: { update: boolean; delete: boolean; updateSensitive: boolean; managePortalAccount: boolean };
 }
 
 type PendingAction = 'delete' | 'invite' | 'toggle-portal' | null;
 
-export default function TalentShow({ talent, sensitive, activities, collaborations, canCreateCollaboration, can }: Props) {
+type Tab = 'profil' | 'kerja-sama' | 'konten' | 'riwayat';
+const TAB_VALUES: Tab[] = ['profil', 'kerja-sama', 'konten', 'riwayat'];
+
+export default function TalentShow({
+    talent,
+    sensitive,
+    activities,
+    collaborations,
+    canCreateCollaboration,
+    deliverables,
+    deliverableCounts,
+    can,
+}: Props) {
+    // ?tab=konten dsb. membuka tab tertentu.
+    const [tab, setTab] = useState<Tab>(() => {
+        const requested = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('tab');
+        return requested && TAB_VALUES.includes(requested as Tab) ? (requested as Tab) : 'profil';
+    });
+    // Konten yang masih menunggu talent (belum mulai, dikerjakan, revisi) ditandai di label tab.
+    const awaitingContent = deliverableCounts
+        ? deliverableCounts.not_started + deliverableCounts.in_progress + deliverableCounts.revision_required
+        : 0;
+    const tabs: { value: Tab; label: string }[] = [
+        { value: 'profil', label: 'Profil' },
+        ...(collaborations ? [{ value: 'kerja-sama' as Tab, label: `Kerja sama${collaborations.length ? ` (${collaborations.length})` : ''}` }] : []),
+        ...(deliverables
+            ? [
+                  {
+                      value: 'konten' as Tab,
+                      label: `Konten${deliverables.length ? ` (${deliverables.length})` : ''}${awaitingContent ? ` · ${awaitingContent} belum selesai` : ''}`,
+                  },
+              ]
+            : []),
+        ...(activities ? [{ value: 'riwayat' as Tab, label: 'Riwayat' }] : []),
+    ];
     const [pending, setPending] = useState<PendingAction>(null);
     const [processing, setProcessing] = useState(false);
     const [sensitiveOpen, setSensitiveOpen] = useState(false);
@@ -170,182 +210,188 @@ export default function TalentShow({ talent, sensitive, activities, collaboratio
                 </div>
             </section>
 
-            <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
-                <div className="flex min-w-0 flex-col gap-6">
-                    <SectionCard title="Akun sosial media" icon={AtSign} tone="violet">
-                        {talent.social_accounts.length === 0 ? (
-                            <Empty>Belum ada akun sosial media.</Empty>
-                        ) : (
-                            <ul className="flex flex-col gap-2">
-                                {talent.social_accounts.map((account) => (
-                                    <li
-                                        key={account.id}
-                                        className="bg-surface-container-low/70 hover:bg-surface-container-low flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 transition-colors"
-                                    >
-                                        <div className="flex min-w-0 items-center gap-3">
-                                            <span
-                                                className="bg-violet-soft text-on-violet-soft text-label-lg inline-flex size-9 shrink-0 items-center justify-center rounded-lg font-semibold"
-                                                aria-hidden="true"
-                                            >
-                                                {(account.platform_name ?? '?').charAt(0).toUpperCase()}
-                                            </span>
-                                            <div className="min-w-0">
-                                                <p className="text-title-sm text-on-surface">{account.platform_name ?? 'Platform'}</p>
-                                                <p className="text-body-md text-on-surface-variant truncate">@{account.username}</p>
-                                            </div>
-                                        </div>
-                                        <div className="flex shrink-0 items-center gap-3">
-                                            {account.followers !== null && (
-                                                <span className="bg-surface-container-lowest text-label-md text-on-surface-variant tabular rounded-full px-2.5 py-1 shadow-xs">
-                                                    {formatNumber(account.followers)} followers
+            <SegmentedTabs label="Bagian talent" options={tabs} value={tab} onChange={(v) => setTab(v as Tab)} className="self-start" />
+
+            {tab === 'profil' && (
+                <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+                    <div className="flex min-w-0 flex-col gap-6">
+                        <SectionCard title="Akun sosial media" icon={AtSign} tone="violet">
+                            {talent.social_accounts.length === 0 ? (
+                                <Empty>Belum ada akun sosial media.</Empty>
+                            ) : (
+                                <ul className="flex flex-col gap-2">
+                                    {talent.social_accounts.map((account) => (
+                                        <li
+                                            key={account.id}
+                                            className="bg-surface-container-low/70 hover:bg-surface-container-low flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 transition-colors"
+                                        >
+                                            <div className="flex min-w-0 items-center gap-3">
+                                                <span
+                                                    className="bg-violet-soft text-on-violet-soft text-label-lg inline-flex size-9 shrink-0 items-center justify-center rounded-lg font-semibold"
+                                                    aria-hidden="true"
+                                                >
+                                                    {(account.platform_name ?? '?').charAt(0).toUpperCase()}
                                                 </span>
-                                            )}
-                                            {account.url && (
-                                                <Button variant="ghost" size="icon-sm" asChild>
-                                                    <a
-                                                        href={account.url}
-                                                        target="_blank"
-                                                        rel="noopener noreferrer"
-                                                        aria-label={`Buka profil ${account.platform_name} @${account.username}`}
-                                                    >
-                                                        <ExternalLink />
-                                                    </a>
-                                                </Button>
-                                            )}
-                                        </div>
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
-                    </SectionCard>
-
-                    <SectionCard title="Alamat pengiriman" icon={MapPin} tone="amber">
-                        {talent.addresses.length === 0 ? (
-                            <Empty>Belum ada alamat.</Empty>
-                        ) : (
-                            <ul className="grid gap-4 sm:grid-cols-2">
-                                {talent.addresses.map((address) => (
-                                    <li
-                                        key={address.id}
-                                        className="border-outline-variant hover:border-outline-input rounded-xl border p-4 transition-colors"
-                                    >
-                                        <p className="text-title-sm text-on-surface flex items-center gap-2">
-                                            {address.label}
-                                            {address.is_primary && (
-                                                <Badge variant="primary">
-                                                    <Star className="size-3" aria-hidden="true" />
-                                                    Utama
-                                                </Badge>
-                                            )}
-                                        </p>
-                                        <p className="text-body-md text-on-surface mt-2">
-                                            {address.recipient_name} · <span className="tabular">{formatPhone(address.phone)}</span>
-                                        </p>
-                                        <p className="text-body-md text-on-surface-variant mt-1">
-                                            {address.address_line}, {address.city}, {address.province}
-                                            {address.postal_code ? ` ${address.postal_code}` : ''}
-                                        </p>
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
-                    </SectionCard>
-
-                    {collaborations && (
-                        <SectionCard
-                            title="Kerja sama"
-                            icon={Handshake}
-                            tone="emerald"
-                            action={
-                                canCreateCollaboration && (
-                                    <Button variant="outline" size="sm" asChild>
-                                        <Link href={route('internal.collaboration.create', { talent: talent.ulid })}>
-                                            <Plus />
-                                            Buat kerja sama
-                                        </Link>
-                                    </Button>
-                                )
-                            }
-                        >
-                            <CollaborationList collaborations={collaborations} show="campaign" emptyText="Belum ada kerja sama dengan talent ini." />
+                                                <div className="min-w-0">
+                                                    <p className="text-title-sm text-on-surface">{account.platform_name ?? 'Platform'}</p>
+                                                    <p className="text-body-md text-on-surface-variant truncate">@{account.username}</p>
+                                                </div>
+                                            </div>
+                                            <div className="flex shrink-0 items-center gap-3">
+                                                {account.followers !== null && (
+                                                    <span className="bg-surface-container-lowest text-label-md text-on-surface-variant tabular rounded-full px-2.5 py-1 shadow-xs">
+                                                        {formatNumber(account.followers)} followers
+                                                    </span>
+                                                )}
+                                                {account.url && (
+                                                    <Button variant="ghost" size="icon-sm" asChild>
+                                                        <a
+                                                            href={account.url}
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                            aria-label={`Buka profil ${account.platform_name} @${account.username}`}
+                                                        >
+                                                            <ExternalLink />
+                                                        </a>
+                                                    </Button>
+                                                )}
+                                            </div>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
                         </SectionCard>
-                    )}
 
-                    {activities && (
-                        <SectionCard title="Riwayat" icon={History} tone="sky">
-                            <ActivityTimeline activities={activities} />
+                        <SectionCard title="Alamat pengiriman" icon={MapPin} tone="amber">
+                            {talent.addresses.length === 0 ? (
+                                <Empty>Belum ada alamat.</Empty>
+                            ) : (
+                                <ul className="grid gap-4 sm:grid-cols-2">
+                                    {talent.addresses.map((address) => (
+                                        <li
+                                            key={address.id}
+                                            className="border-outline-variant hover:border-outline-input rounded-xl border p-4 transition-colors"
+                                        >
+                                            <p className="text-title-sm text-on-surface flex items-center gap-2">
+                                                {address.label}
+                                                {address.is_primary && (
+                                                    <Badge variant="primary">
+                                                        <Star className="size-3" aria-hidden="true" />
+                                                        Utama
+                                                    </Badge>
+                                                )}
+                                            </p>
+                                            <p className="text-body-md text-on-surface mt-2">
+                                                {address.recipient_name} · <span className="tabular">{formatPhone(address.phone)}</span>
+                                            </p>
+                                            <p className="text-body-md text-on-surface-variant mt-1">
+                                                {address.address_line}, {address.city}, {address.province}
+                                                {address.postal_code ? ` ${address.postal_code}` : ''}
+                                            </p>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
                         </SectionCard>
-                    )}
-                </div>
+                    </div>
 
-                <div className="flex flex-col gap-6">
-                    <SectionCard title="Akun portal" icon={UserRoundCheck} tone="primary">
-                        <div className="flex flex-col gap-4">
-                            <div>
-                                <Badge variant={talent.portal.badge} dot>
-                                    {talent.portal.label}
-                                </Badge>
-                            </div>
-
-                            {talent.portal.user && (
-                                <dl className="flex flex-col gap-3">
-                                    <Item label="Email login">{talent.portal.user.email}</Item>
-                                    <Item label="Login terakhir">{formatDateTime(talent.portal.user.last_login_at)}</Item>
-                                    <Item label="Persetujuan privasi">{formatDateTime(talent.portal.user.privacy_accepted_at)}</Item>
-                                </dl>
-                            )}
-
-                            {talent.portal.invitation && (
-                                <dl className="flex flex-col gap-3">
-                                    <Item label="Dikirim ke">{talent.portal.invitation.email}</Item>
-                                    <Item label="Dikirim">
-                                        {formatDateTime(talent.portal.invitation.sent_at)}
-                                        {talent.portal.invitation.sent_by && <> oleh {talent.portal.invitation.sent_by}</>}
-                                    </Item>
-                                    <Item label={talent.portal.status === 'expired' ? 'Kedaluwarsa' : 'Berlaku sampai'}>
-                                        {formatDateTime(talent.portal.invitation.expires_at)}
-                                    </Item>
-                                </dl>
-                            )}
-
-                            {talent.portal.status === 'not_invited' && (
-                                <p className="text-body-md text-on-surface-variant">
-                                    {talent.email
-                                        ? 'Undang talent agar dapat memantau kerja sama, pengiriman, konten, dan pembayaran di portal.'
-                                        : 'Isi email talent terlebih dahulu untuk mengirim undangan.'}
-                                </p>
-                            )}
-
-                            {can.managePortalAccount && (
-                                <div className="flex flex-wrap gap-2">
-                                    {!talent.portal.user && (
-                                        <Button
-                                            variant={resend ? 'outline' : 'default'}
-                                            disabled={!talent.email}
-                                            onClick={() => setPending('invite')}
-                                        >
-                                            <Send />
-                                            {resend ? 'Kirim ulang undangan' : 'Undang ke portal'}
-                                        </Button>
-                                    )}
-                                    {talent.portal.user && (
-                                        <Button
-                                            variant="outline"
-                                            className={portalActive ? 'text-error hover:text-error' : undefined}
-                                            onClick={() => setPending('toggle-portal')}
-                                        >
-                                            <Power />
-                                            {portalActive ? 'Nonaktifkan akun' : 'Aktifkan kembali'}
-                                        </Button>
-                                    )}
+                    <div className="flex flex-col gap-6">
+                        <SectionCard title="Akun portal" icon={UserRoundCheck} tone="primary">
+                            <div className="flex flex-col gap-4">
+                                <div>
+                                    <Badge variant={talent.portal.badge} dot>
+                                        {talent.portal.label}
+                                    </Badge>
                                 </div>
-                            )}
-                        </div>
-                    </SectionCard>
 
-                    {sensitive && <SensitiveCard sensitive={sensitive} canUpdate={can.updateSensitive} onEdit={() => setSensitiveOpen(true)} />}
+                                {talent.portal.user && (
+                                    <dl className="flex flex-col gap-3">
+                                        <Item label="Email login">{talent.portal.user.email}</Item>
+                                        <Item label="Login terakhir">{formatDateTime(talent.portal.user.last_login_at)}</Item>
+                                        <Item label="Persetujuan privasi">{formatDateTime(talent.portal.user.privacy_accepted_at)}</Item>
+                                    </dl>
+                                )}
+
+                                {talent.portal.invitation && (
+                                    <dl className="flex flex-col gap-3">
+                                        <Item label="Dikirim ke">{talent.portal.invitation.email}</Item>
+                                        <Item label="Dikirim">
+                                            {formatDateTime(talent.portal.invitation.sent_at)}
+                                            {talent.portal.invitation.sent_by && <> oleh {talent.portal.invitation.sent_by}</>}
+                                        </Item>
+                                        <Item label={talent.portal.status === 'expired' ? 'Kedaluwarsa' : 'Berlaku sampai'}>
+                                            {formatDateTime(talent.portal.invitation.expires_at)}
+                                        </Item>
+                                    </dl>
+                                )}
+
+                                {talent.portal.status === 'not_invited' && (
+                                    <p className="text-body-md text-on-surface-variant">
+                                        {talent.email
+                                            ? 'Undang talent agar dapat memantau kerja sama, pengiriman, konten, dan pembayaran di portal.'
+                                            : 'Isi email talent terlebih dahulu untuk mengirim undangan.'}
+                                    </p>
+                                )}
+
+                                {can.managePortalAccount && (
+                                    <div className="flex flex-wrap gap-2">
+                                        {!talent.portal.user && (
+                                            <Button
+                                                variant={resend ? 'outline' : 'default'}
+                                                disabled={!talent.email}
+                                                onClick={() => setPending('invite')}
+                                            >
+                                                <Send />
+                                                {resend ? 'Kirim ulang undangan' : 'Undang ke portal'}
+                                            </Button>
+                                        )}
+                                        {talent.portal.user && (
+                                            <Button
+                                                variant="outline"
+                                                className={portalActive ? 'text-error hover:text-error' : undefined}
+                                                onClick={() => setPending('toggle-portal')}
+                                            >
+                                                <Power />
+                                                {portalActive ? 'Nonaktifkan akun' : 'Aktifkan kembali'}
+                                            </Button>
+                                        )}
+                                    </div>
+                                )}
+                            </div>
+                        </SectionCard>
+
+                        {sensitive && <SensitiveCard sensitive={sensitive} canUpdate={can.updateSensitive} onEdit={() => setSensitiveOpen(true)} />}
+                    </div>
                 </div>
-            </div>
+            )}
+
+            {tab === 'kerja-sama' && collaborations && (
+                <SectionCard
+                    title="Kerja sama"
+                    icon={Handshake}
+                    tone="emerald"
+                    action={
+                        canCreateCollaboration && (
+                            <Button variant="outline" size="sm" asChild>
+                                <Link href={route('internal.collaboration.create', { talent: talent.ulid })}>
+                                    <Plus />
+                                    Buat kerja sama
+                                </Link>
+                            </Button>
+                        )
+                    }
+                >
+                    <CollaborationList collaborations={collaborations} show="campaign" emptyText="Belum ada kerja sama dengan talent ini." />
+                </SectionCard>
+            )}
+
+            {tab === 'konten' && deliverables && deliverableCounts && <TalentContentTab deliverables={deliverables} counts={deliverableCounts} />}
+
+            {tab === 'riwayat' && activities && (
+                <SectionCard title="Riwayat" icon={History} tone="sky">
+                    <ActivityTimeline activities={activities} />
+                </SectionCard>
+            )}
 
             {sensitive && can.updateSensitive && (
                 <SensitiveDataDialog talentUlid={talent.ulid} sensitive={sensitive} open={sensitiveOpen} onOpenChange={setSensitiveOpen} />

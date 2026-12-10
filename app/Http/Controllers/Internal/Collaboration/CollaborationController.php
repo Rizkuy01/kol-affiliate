@@ -11,6 +11,8 @@ use App\Domain\Collaboration\Enums\CollaborationStatus;
 use App\Domain\Collaboration\Enums\CollaborationType;
 use App\Domain\Collaboration\Models\Collaboration;
 use App\Domain\Collaboration\Support\CompletionBlockers;
+use App\Domain\Content\Models\Deliverable;
+use App\Domain\Content\Support\DeliverablePresenter;
 use App\Domain\Product\Models\Product;
 use App\Domain\Product\Models\ProductAllocation;
 use App\Domain\Shared\Support\PerPage;
@@ -178,6 +180,13 @@ class CollaborationController extends Controller
             'shipmentForm' => $user->can('create', [Shipment::class, $collaboration])
                 ? ShipmentPresenter::formOptions($collaboration)
                 : null,
+            'deliverables' => $user->can('viewAny', Deliverable::class)
+                ? $collaboration->deliverables()->with(DeliverablePresenter::SUMMARY_RELATIONS)->get()
+                    ->map(fn (Deliverable $deliverable) => DeliverablePresenter::summary($deliverable))->values()
+                : null,
+            'deliverableForm' => $user->can('create', [Deliverable::class, $collaboration])
+                ? DeliverablePresenter::formOptions()
+                : null,
             'completionBlockers' => $collaboration->status === CollaborationStatus::InProgress ? $blockers->for($collaboration) : [],
             'activities' => $user->can('viewActivity', $collaboration)
                 ? ActivityResource::collection($history->for($collaboration))->resolve($request)
@@ -189,6 +198,7 @@ class CollaborationController extends Controller
                 'manageDocuments' => $user->can('manageDocuments', $collaboration),
                 'manageProducts' => $user->can('manageProducts', $collaboration),
                 'createShipment' => $user->can('create', [Shipment::class, $collaboration]),
+                'createDeliverable' => $user->can('create', [Deliverable::class, $collaboration]),
             ],
         ]);
     }
