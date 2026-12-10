@@ -14,6 +14,7 @@ use App\Http\Controllers\Internal\Pengaturan\MasterDataController;
 use App\Http\Controllers\Internal\Pengaturan\UserController;
 use App\Http\Controllers\Internal\Product\AllocationReportController;
 use App\Http\Controllers\Internal\Product\ProductController;
+use App\Http\Controllers\Internal\Product\ProductImageController;
 use App\Http\Controllers\Internal\Talent\PortalAccountController;
 use App\Http\Controllers\Internal\Talent\SensitiveDataController;
 use App\Http\Controllers\Internal\Talent\TalentController;
@@ -93,10 +94,18 @@ Route::prefix('app')
         Route::prefix('produk')->name('produk.')->group(function () {
             Route::get('/', [ProductController::class, 'index'])->name('index');
             Route::get('alokasi', AllocationReportController::class)->name('alokasi');
-            Route::post('/', [ProductController::class, 'store'])->name('store');
+            Route::get('create', [ProductController::class, 'create'])->name('create');
+            Route::post('/', [ProductController::class, 'store'])->middleware('throttle:30,1')->name('store');
+            Route::get('{product}', [ProductController::class, 'show'])->name('show');
+            Route::get('{product}/edit', [ProductController::class, 'edit'])->name('edit');
             Route::put('{product}', [ProductController::class, 'update'])->name('update');
             Route::patch('{product}/status', [ProductController::class, 'toggleActive'])->name('status');
             Route::delete('{product}', [ProductController::class, 'destroy'])->name('destroy');
+
+            // Gambar produk
+            Route::post('{product}/gambar', [ProductImageController::class, 'store'])->middleware('throttle:30,1')->name('gambar.store');
+            Route::put('{product}/gambar/urutan', [ProductImageController::class, 'reorder'])->name('gambar.reorder');
+            Route::delete('{product}/gambar/{image}', [ProductImageController::class, 'destroy'])->name('gambar.destroy');
         });
 
         // Menu yang modulnya belum dibuat (SRS §6.1). Diganti controller sebenarnya saat modul selesai.

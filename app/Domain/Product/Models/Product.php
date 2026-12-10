@@ -18,7 +18,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $sku
  * @property string $name
  * @property string|null $category
- * @property int $reference_value
+ * @property string|null $description
+ * @property string|null $composition
+ * @property int $reference_value Harga per pcs; nilai awal barter saat dialokasikan.
  * @property bool $is_active
  */
 #[UseFactory(ProductFactory::class)]
@@ -30,7 +32,7 @@ class Product extends Model
     /**
      * @var list<string>
      */
-    protected $fillable = ['sku', 'name', 'category', 'reference_value', 'is_active'];
+    protected $fillable = ['sku', 'name', 'category', 'description', 'composition', 'reference_value', 'is_active'];
 
     /**
      * @var array<string, mixed>
@@ -59,6 +61,20 @@ class Product extends Model
         return $this->hasMany(ProductAllocation::class);
     }
 
+    /**
+     * @return HasMany<ProductImage, $this>
+     */
+    public function images(): HasMany
+    {
+        return $this->hasMany(ProductImage::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    /** URL gambar utama dari relasi `images` yang sudah dimuat. */
+    public function coverUrl(): ?string
+    {
+        return $this->images->first()?->url();
+    }
+
     // --- Activity log (FR-LOG) ---
 
     public static function activityEntityLabel(): string
@@ -68,7 +84,7 @@ class Product extends Model
 
     protected function activityAttributes(): array
     {
-        return ['sku', 'name', 'category', 'reference_value', 'is_active'];
+        return ['sku', 'name', 'category', 'description', 'composition', 'reference_value', 'is_active'];
     }
 
     public static function activityAttributeLabels(): array
@@ -77,7 +93,9 @@ class Product extends Model
             'sku' => 'SKU',
             'name' => 'Nama',
             'category' => 'Kategori',
-            'reference_value' => 'Nilai acuan',
+            'description' => 'Deskripsi',
+            'composition' => 'Komposisi',
+            'reference_value' => 'Harga per pcs',
             'is_active' => 'Status',
         ];
     }

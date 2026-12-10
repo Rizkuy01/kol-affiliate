@@ -65,9 +65,13 @@ class AllocationReportController extends Controller
             ->selectRaw('COUNT(DISTINCT pa.product_id) as products')
             ->first();
 
+        $page = $rows->paginate(PerPage::from($request))->withQueryString();
+        $covers = $per === 'produk' ? $this->coverUrls(collect($page->items())->pluck('ulid')->all()) : [];
+
         return Inertia::render('internal/produk/alokasi', [
-            'rows' => $rows->paginate(PerPage::from($request))->withQueryString()->through(fn (object $row) => [
+            'rows' => $page->through(fn (object $row) => [
                 ...(array) $row,
+                ...($per === 'produk' ? ['cover_url' => $covers[$row->ulid] ?? null] : []),
                 'quantity' => (int) $row->quantity,
                 'total_value' => (int) $row->total_value,
                 'collaborations' => (int) $row->collaborations,
@@ -93,6 +97,23 @@ class AllocationReportController extends Controller
                 ->all(),
             'categories' => Product::query()->whereNotNull('category')->distinct()->orderBy('category')->pluck('category')->all(),
         ]);
+    }
+
+    /**
+     * URL gambar utama per ulid produk.
+     *
+     * @param  list<string>  $ulids
+     * @return array<string, string>
+     */
+    private function coverUrls(array $ulids): array
+    {
+        return Product::query()
+            ->whereIn('ulid', $ulids)
+            ->with('images')
+            ->get()
+            ->mapWithKeys(fn (Product $product) => [$product->ulid => $product->coverUrl()])
+            ->filter()
+            ->all();
     }
 
     /**

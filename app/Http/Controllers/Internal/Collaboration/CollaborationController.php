@@ -128,7 +128,7 @@ class CollaborationController extends Controller
     {
         Gate::authorize('view', $collaboration);
 
-        $collaboration->load(['talent.socialAccounts', 'campaign', 'pic', 'attachments.uploader', 'allocations.product']);
+        $collaboration->load(['talent.socialAccounts', 'campaign', 'pic', 'attachments.uploader', 'allocations.product.images']);
         $user = $request->user();
 
         return Inertia::render('internal/collaboration/show', [
@@ -147,6 +147,8 @@ class CollaborationController extends Controller
             'allocations' => $collaboration->allocations->map(fn (ProductAllocation $allocation) => [
                 'ulid' => $allocation->ulid,
                 'product' => [
+                    'ulid' => $allocation->product->ulid,
+                    'cover_url' => $allocation->product->coverUrl(),
                     'sku' => $allocation->product->sku,
                     'name' => $allocation->product->name,
                     'category' => $allocation->product->category,

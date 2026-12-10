@@ -1,5 +1,5 @@
 import ConfirmDialog from '@/components/confirm-dialog';
-import ProductFormDialog from '@/components/internal/product/product-form-dialog';
+import ProductThumb from '@/components/internal/product/product-thumb';
 import PageHeader from '@/components/page-header';
 import Pagination from '@/components/pagination';
 import SegmentedTabs from '@/components/segmented-tabs';
@@ -15,8 +15,8 @@ import InternalLayout from '@/layouts/internal-layout';
 import { formatNumber, formatRupiah } from '@/lib/format';
 import { type Paginated } from '@/types';
 import { type ProductRow } from '@/types/product';
-import { Head, router } from '@inertiajs/react';
-import { Boxes, CircleCheck, Ellipsis, Package, PackageCheck, Pencil, Plus, Power, Search, Trash2 } from 'lucide-react';
+import { Head, Link, router } from '@inertiajs/react';
+import { CircleCheck, Ellipsis, Images, Package, PackageCheck, Pencil, Plus, Power, Search, Trash2 } from 'lucide-react';
 import { type FormEventHandler, useState } from 'react';
 
 interface Filters {
@@ -37,19 +37,12 @@ type PendingAction = { type: 'toggle' | 'delete'; product: ProductRow } | null;
 
 export default function ProductIndex({ products, filters, categories, summary, canManage }: Props) {
     const { form, setFilter, setSearch, apply } = useListFilters<Filters>(route('internal.produk.index'), filters);
-    const [editing, setEditing] = useState<ProductRow | null>(null);
-    const [formOpen, setFormOpen] = useState(false);
     const [pending, setPending] = useState<PendingAction>(null);
     const [processing, setProcessing] = useState(false);
 
     const submitSearch: FormEventHandler = (e) => {
         e.preventDefault();
         apply();
-    };
-
-    const openForm = (product: ProductRow | null) => {
-        setEditing(product);
-        setFormOpen(true);
     };
 
     const runPending = () => {
@@ -82,9 +75,11 @@ export default function ProductIndex({ products, filters, categories, summary, c
                 description="Produk barter yang dapat dialokasikan ke kerja sama. Stok gudang tidak dikelola di sini."
                 actions={
                     canManage && (
-                        <Button onClick={() => openForm(null)}>
-                            <Plus />
-                            Tambah Produk
+                        <Button asChild>
+                            <Link href={route('internal.produk.create')}>
+                                <Plus />
+                                Tambah Produk
+                            </Link>
                         </Button>
                     )
                 }
@@ -167,7 +162,7 @@ export default function ProductIndex({ products, filters, categories, summary, c
                                             Kategori
                                         </th>
                                         <th scope="col" className="px-5 py-3.5 text-right">
-                                            Nilai acuan
+                                            Harga per pcs
                                         </th>
                                         <th scope="col" className="px-5 py-3.5 text-right">
                                             Dialokasikan
@@ -205,7 +200,7 @@ export default function ProductIndex({ products, filters, categories, summary, c
                                             </td>
                                             {canManage && (
                                                 <td className="px-5 py-3.5 text-right">
-                                                    <RowActions product={product} onEdit={openForm} onAction={setPending} />
+                                                    <RowActions product={product} onAction={setPending} />
                                                 </td>
                                             )}
                                         </tr>
@@ -227,7 +222,7 @@ export default function ProductIndex({ products, filters, categories, summary, c
                                         <Badge variant={product.is_active ? 'success' : 'neutral'} dot>
                                             {product.is_active ? 'Aktif' : 'Nonaktif'}
                                         </Badge>
-                                        {canManage && <RowActions product={product} onEdit={openForm} onAction={setPending} />}
+                                        {canManage && <RowActions product={product} onAction={setPending} />}
                                     </div>
                                 </li>
                             ))}
@@ -239,8 +234,6 @@ export default function ProductIndex({ products, filters, categories, summary, c
                     <Pagination meta={products} />
                 </div>
             </section>
-
-            <ProductFormDialog product={editing} open={formOpen} onOpenChange={setFormOpen} categories={categories} />
 
             <ConfirmDialog
                 open={pending !== null}
@@ -272,30 +265,26 @@ export default function ProductIndex({ products, filters, categories, summary, c
 
 function ProductIdentity({ product }: { product: ProductRow }) {
     return (
-        <div className="flex min-w-0 items-center gap-3">
-            <span
-                className="bg-primary-soft text-on-primary-soft inline-flex size-9 shrink-0 items-center justify-center rounded-lg"
-                aria-hidden="true"
-            >
-                <Boxes className="size-4" />
-            </span>
+        <Link href={route('internal.produk.show', product.ulid)} className="group flex min-w-0 items-center gap-3">
+            <ProductThumb url={product.cover_url} />
             <div className="min-w-0">
-                <p className="text-title-sm text-on-surface truncate">{product.name}</p>
-                <p className="text-body-sm text-on-surface-variant font-mono">{product.sku}</p>
+                <p className="text-title-sm text-on-surface group-hover:text-primary truncate">{product.name}</p>
+                <p className="text-body-sm text-on-surface-variant">
+                    <span className="font-mono">{product.sku}</span>
+                    {product.image_count > 1 && (
+                        <span className="ml-1.5 inline-flex items-center gap-0.5 align-middle">
+                            <Images className="size-3.5" aria-hidden="true" />
+                            {product.image_count}
+                            <span className="sr-only"> gambar</span>
+                        </span>
+                    )}
+                </p>
             </div>
-        </div>
+        </Link>
     );
 }
 
-function RowActions({
-    product,
-    onEdit,
-    onAction,
-}: {
-    product: ProductRow;
-    onEdit: (product: ProductRow) => void;
-    onAction: (action: PendingAction) => void;
-}) {
+function RowActions({ product, onAction }: { product: ProductRow; onAction: (action: PendingAction) => void }) {
     return (
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -304,9 +293,11 @@ function RowActions({
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-                <DropdownMenuItem className="cursor-pointer" onSelect={() => onEdit(product)}>
-                    <Pencil className="mr-2 size-4" />
-                    Ubah
+                <DropdownMenuItem className="cursor-pointer" asChild>
+                    <Link href={route('internal.produk.edit', product.ulid)}>
+                        <Pencil className="mr-2 size-4" />
+                        Ubah
+                    </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem className="cursor-pointer" onSelect={() => onAction({ type: 'toggle', product })}>
                     <Power className="mr-2 size-4" />

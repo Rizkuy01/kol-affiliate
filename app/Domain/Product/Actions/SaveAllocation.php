@@ -22,7 +22,7 @@ class SaveAllocation
 
             $allocation = new ProductAllocation(['product_id' => $product->id]);
             $allocation->collaboration()->associate($collaboration);
-            // Nilai per unit diambil dari nilai acuan bila tidak diisi; setelah itu tidak ikut berubah (BR-PRD-03/04).
+            // Nilai per unit diambil dari harga per pcs (reference_value) bila tidak diisi; setelah itu tidak ikut berubah (BR-PRD-03/04).
             $allocation->unit_value = $data['unit_value'] ?? $product->reference_value;
         } elseif (array_key_exists('unit_value', $data) && $data['unit_value'] !== null) {
             $allocation->unit_value = $data['unit_value'];

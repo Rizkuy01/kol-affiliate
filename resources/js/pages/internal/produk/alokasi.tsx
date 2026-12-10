@@ -1,3 +1,4 @@
+import ProductThumb from '@/components/internal/product/product-thumb';
 import PageHeader from '@/components/page-header';
 import Pagination from '@/components/pagination';
 import SegmentedTabs from '@/components/segmented-tabs';
@@ -34,6 +35,7 @@ interface Row {
     collaborations: number;
     talents?: number;
     products?: number;
+    cover_url?: string | null;
 }
 
 interface Props {
@@ -224,13 +226,16 @@ export default function AllocationReport({ rows, totals, filters, campaigns, cat
 
 function ProductCell({ row }: { row: Row }) {
     return (
-        <div className="min-w-0">
-            <p className="text-title-sm text-on-surface">{row.name}</p>
-            <p className="text-body-sm text-on-surface-variant">
-                <span className="font-mono">{row.sku}</span>
-                {row.category && <> · {row.category}</>}
-            </p>
-        </div>
+        <Link href={route('internal.produk.show', row.ulid ?? '')} className="group flex min-w-0 items-center gap-3">
+            <ProductThumb url={row.cover_url ?? null} />
+            <div className="min-w-0">
+                <p className="text-title-sm text-on-surface group-hover:text-primary">{row.name}</p>
+                <p className="text-body-sm text-on-surface-variant">
+                    <span className="font-mono">{row.sku}</span>
+                    {row.category && <> · {row.category}</>}
+                </p>
+            </div>
+        </Link>
     );
 }
 

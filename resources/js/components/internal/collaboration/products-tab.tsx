@@ -1,5 +1,6 @@
 import ConfirmDialog from '@/components/confirm-dialog';
 import InputError from '@/components/input-error';
+import ProductThumb from '@/components/internal/product/product-thumb';
 import SectionCard from '@/components/section-card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -12,7 +13,7 @@ import { formatNumber, formatRupiah } from '@/lib/format';
 import { type Collaboration } from '@/types/collaboration';
 import { type ProductAllocation, type ProductOption } from '@/types/product';
 import { Link, router, useForm } from '@inertiajs/react';
-import { Boxes, LoaderCircle, Package, Pencil, Plus, Trash2 } from 'lucide-react';
+import { LoaderCircle, Package, Pencil, Plus, Trash2 } from 'lucide-react';
 import { type FormEventHandler, useEffect, useState } from 'react';
 
 interface Props {
@@ -48,7 +49,7 @@ export default function ProductsTab({ collaboration, allocations, productOptions
             title="Produk"
             icon={Package}
             tone="primary"
-            description="Produk barter untuk talent. Nilai per unit tersimpan saat dialokasikan dan tidak ikut berubah bila nilai acuan berubah."
+            description="Produk barter untuk talent. Nilai per unit tersimpan saat dialokasikan dan tidak ikut berubah bila harga produk berubah."
             action={
                 canManage && (
                     <Button size="sm" onClick={() => setDialog({ allocation: null })} disabled={productOptions.length === 0}>
@@ -101,14 +102,14 @@ export default function ProductsTab({ collaboration, allocations, productOptions
                                     <tr key={allocation.ulid} className="text-body-md align-top">
                                         <td className="px-4 py-3">
                                             <div className="flex min-w-0 items-start gap-3">
-                                                <span
-                                                    className="bg-primary-soft text-on-primary-soft mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-lg"
-                                                    aria-hidden="true"
-                                                >
-                                                    <Boxes className="size-4" />
-                                                </span>
+                                                <ProductThumb url={allocation.product.cover_url} className="mt-0.5" />
                                                 <div className="min-w-0">
-                                                    <p className="text-title-sm text-on-surface">{allocation.product.name}</p>
+                                                    <Link
+                                                        href={route('internal.produk.show', allocation.product.ulid)}
+                                                        className="text-title-sm text-on-surface hover:text-primary"
+                                                    >
+                                                        {allocation.product.name}
+                                                    </Link>
                                                     <p className="text-body-sm text-on-surface-variant">
                                                         <span className="font-mono">{allocation.product.sku}</span>
                                                         {allocation.product.category && <> · {allocation.product.category}</>}
@@ -336,7 +337,9 @@ function AllocationDialog({
                                 aria-invalid={Boolean(errors.unit_value)}
                             />
                             <p id="al-value-hint" className="text-body-sm text-on-surface-variant">
-                                {isEdit ? 'Nilai yang tersimpan saat produk dialokasikan.' : 'Terisi dari nilai acuan produk dan dapat disesuaikan.'}
+                                {isEdit
+                                    ? 'Nilai yang tersimpan saat produk dialokasikan.'
+                                    : 'Terisi dari harga per pcs produk dan dapat disesuaikan.'}
                             </p>
                             <InputError message={errors.unit_value} />
                         </div>
