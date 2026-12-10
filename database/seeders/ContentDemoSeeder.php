@@ -64,6 +64,11 @@ class ContentDemoSeeder extends Seeder
         }
     }
 
+    /** Link konten tayang yang nyata agar pratinjau galeri bisa dicoba; sisanya link contoh tanpa pratinjau. */
+    private const PUBLISHED_URLS = [
+        'Feed sunscreen' => 'https://www.instagram.com/reel/DfD3Zb-Me30/',
+    ];
+
     private function advance(ChangeDeliverableStatus $change, Deliverable $deliverable, DeliverableStatus $target, CarbonImmutable $deadline, ?User $admin): void
     {
         $draft = ['draft_url' => 'https://drive.google.com/file/d/demo-'.$deliverable->id];
@@ -80,7 +85,7 @@ class ContentDemoSeeder extends Seeder
                 [DeliverableStatus::InReview, $draft],
                 [DeliverableStatus::Approved, []],
                 [DeliverableStatus::Published, [
-                    'content_url' => 'https://www.instagram.com/reel/demo'.$deliverable->id,
+                    'content_url' => self::PUBLISHED_URLS[$deliverable->title] ?? 'https://example.com/konten/demo-'.$deliverable->id,
                     'published_at' => $deadline->subDay()->toDateString(),
                 ]],
             ],

@@ -1,3 +1,4 @@
+import { PublishedGallery } from '@/components/internal/content/content-preview';
 import DeliverableTable from '@/components/internal/content/deliverable-table';
 import SectionCard from '@/components/section-card';
 import { cn } from '@/lib/utils';
@@ -79,6 +80,8 @@ export default function TalentContentTab({ deliverables, counts }: Props) {
                     ) : (
                         <DeliverableTable deliverables={filtered} showCollaboration />
                     )}
+
+                    <PublishedGallery deliverables={deliverables} />
                 </div>
             )}
         </SectionCard>

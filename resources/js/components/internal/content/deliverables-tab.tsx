@@ -1,3 +1,4 @@
+import { PublishedGallery } from '@/components/internal/content/content-preview';
 import DeliverableFormDialog from '@/components/internal/content/deliverable-form-dialog';
 import DeliverableTable from '@/components/internal/content/deliverable-table';
 import SectionCard from '@/components/section-card';
@@ -56,7 +57,10 @@ export default function DeliverablesTab({ collaboration, deliverables, formOptio
                     </div>
                 )
             ) : (
-                <DeliverableTable deliverables={deliverables} />
+                <div className="flex flex-col gap-6">
+                    <DeliverableTable deliverables={deliverables} />
+                    <PublishedGallery deliverables={deliverables} />
+                </div>
             )}
 
             {formOptions && (

@@ -1,6 +1,7 @@
 import ConfirmDialog from '@/components/confirm-dialog';
 import InputError from '@/components/input-error';
 import ActivityTimeline from '@/components/internal/activity-timeline';
+import { ContentPreviewMedia } from '@/components/internal/content/content-preview';
 import { DeliverableBadges, PublishedNote } from '@/components/internal/content/deliverable-badges';
 import DeliverableFormDialog from '@/components/internal/content/deliverable-form-dialog';
 import DeliverableStatusDialog from '@/components/internal/content/status-dialog';
@@ -197,6 +198,12 @@ export default function ContentShow({ deliverable, notes, nextStatuses, isFinal,
                                 }
                                 primary
                             />
+                            {deliverable.content_url && (
+                                <div className="flex flex-col gap-2">
+                                    <p className="text-label-md text-on-surface-variant">Pratinjau · klik untuk membuka konten</p>
+                                    <ContentPreviewMedia url={deliverable.content_url} title={deliverable.title} className="w-full max-w-[300px]" />
+                                </div>
+                            )}
                         </div>
                     </SectionCard>
                 </div>
