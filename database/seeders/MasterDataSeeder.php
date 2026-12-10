@@ -30,6 +30,7 @@ class MasterDataSeeder extends Seeder
         ['idexpress', 'ID Express'],
         ['sap', 'SAP Express'],
         ['paxel', 'Paxel'],
+        ['spx', 'SPX Express'],
         ['gosend', 'GoSend'],
         ['grabexpress', 'GrabExpress'],
         ['kurir-internal', 'Kurir internal'],
@@ -56,6 +57,7 @@ class MasterDataSeeder extends Seeder
         'idexpress' => 'https://idexpress.com/lacak-paket/',
         'sap' => 'https://www.sapx.id/id/cek-awb/{awb}',
         'paxel' => 'https://paxel.co/id/lacak-pengiriman',
+        'spx' => 'https://spx.co.id/track?{awb}',
     ];
 
     /** @var list<array{0: string, 1: string}> */

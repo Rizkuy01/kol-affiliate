@@ -30,7 +30,7 @@ class ShipmentDemoSeeder extends Seeder
         $courier = fn (string $code) => (int) Courier::query()->where('code', $code)->value('id');
         $collaborations = Collaboration::query()->with(['talent.addresses', 'allocations'])->orderBy('id')->get()->filter(fn ($c) => $c->allocations->isNotEmpty())->values();
 
-        // [indeks kerja sama, indeks alokasi, ekspedisi, status akhir, hari sejak perubahan status terakhir]
+        // [indeks kerja sama, indeks alokasi, ekspedisi, status akhir, hari sejak perubahan status terakhir, resi (opsional)]
         $plan = [
             [0, 0, 'jne', ShipmentStatus::Delivered, 6],
             [0, 1, 'ninja', ShipmentStatus::InTransit, 1],
@@ -38,9 +38,13 @@ class ShipmentDemoSeeder extends Seeder
             [2, 0, 'pos', ShipmentStatus::Failed, 2],
             [2, 1, 'anteraja', ShipmentStatus::Packing, 0],
             [3, 0, 'jnt', ShipmentStatus::Delivered, 20],
+            // Resi SPX asli dari user, untuk mencoba tautan lacak resmi SPX.
+            [1, 1, 'spx', ShipmentStatus::InTransit, 0, 'SPXID06318755470C'],
         ];
 
-        foreach ($plan as $i => [$collabIndex, $allocationIndex, $code, $target, $days]) {
+        foreach ($plan as $i => $row) {
+            [$collabIndex, $allocationIndex, $code, $target, $days] = $row;
+            $awb = $row[5] ?? sprintf('%s%010d', strtoupper(substr($code, 0, 2)), 4_810_000_000 + $i * 7919);
             $collaboration = $collaborations->get($collabIndex);
             $allocation = $collaboration?->allocations->get($allocationIndex);
             $address = $collaboration?->talent->addresses->first();
@@ -53,7 +57,7 @@ class ShipmentDemoSeeder extends Seeder
             $shipment = $save->handle($collaboration, null, [
                 'courier_id' => $courier($code),
                 'talent_address_id' => $address->id,
-                'awb_number' => $initial === ShipmentStatus::InTransit ? sprintf('%s%010d', strtoupper(substr($code, 0, 2)), 4_810_000_000 + $i * 7919) : null,
+                'awb_number' => $initial === ShipmentStatus::InTransit ? $awb : null,
                 'shipped_at' => $initial === ShipmentStatus::InTransit ? CarbonImmutable::today()->subDays($days + 2)->toDateString() : null,
                 'estimated_arrival' => $initial === ShipmentStatus::InTransit ? CarbonImmutable::today()->subDays($days - 1)->toDateString() : null,
                 'status' => $initial->value,
