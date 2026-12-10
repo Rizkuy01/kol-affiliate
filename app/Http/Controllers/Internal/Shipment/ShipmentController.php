@@ -12,6 +12,7 @@ use App\Domain\Shared\Enums\DocumentCategory;
 use App\Domain\Shared\Models\Attachment;
 use App\Domain\Shared\Support\PerPage;
 use App\Domain\Shared\Support\SearchTerm;
+use App\Domain\Shipment\Actions\BulkChangeShipmentStatus;
 use App\Domain\Shipment\Actions\ChangeShipmentStatus;
 use App\Domain\Shipment\Actions\SaveShipment;
 use App\Domain\Shipment\Enums\ShipmentStatus;
@@ -39,6 +40,9 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class ShipmentController extends Controller
 {
+    /** Batas jumlah pengiriman per ubah status massal (cukup untuk satu halaman daftar terbesar). */
+    public const BULK_LIMIT = 100;
+
     public function index(Request $request): Response
     {
         Gate::authorize('viewAny', Shipment::class);
@@ -68,7 +72,11 @@ class ShipmentController extends Controller
             ->latest('id')
             ->paginate(PerPage::from($request))
             ->withQueryString()
-            ->through(fn (Shipment $shipment) => ShipmentPresenter::summary($shipment));
+            ->through(fn (Shipment $shipment) => [
+                ...ShipmentPresenter::summary($shipment),
+                // Untuk ubah status massal: status tujuan yang sah bagi pengiriman ini.
+                'next_statuses' => array_map(fn (ShipmentStatus $s) => $s->value, $shipment->status->nextStatuses()),
+            ]);
 
         $counts = $base()->select('status', DB::raw('count(*) as total'))->groupBy('status')->pluck('total', 'status');
         $count = fn (ShipmentStatus ...$statuses) => (int) collect($statuses)->sum(fn (ShipmentStatus $s) => $counts[$s->value] ?? 0);
@@ -95,6 +103,8 @@ class ShipmentController extends Controller
             ],
             'stuckDays' => Shipment::STUCK_DAYS,
             'statuses' => ShipmentStatus::options(),
+            'statusOptions' => array_map(fn (ShipmentStatus $s) => ShipmentPresenter::status($s), ShipmentStatus::cases()),
+            'canBulkChangeStatus' => $request->user()->can('bulkChangeStatus', Shipment::class),
             'couriers' => Courier::query()->orderBy('name')->get(['id', 'name'])
                 ->map(fn (Courier $c) => ['value' => (string) $c->id, 'label' => $c->name])->all(),
             'pics' => User::query()->internal()->orderBy('name')->get(['id', 'name'])
@@ -216,6 +226,55 @@ class ShipmentController extends Controller
         $change->handle($shipment, $to, $data, $request->user());
 
         return back()->with('success', "Status pengiriman diubah menjadi {$to->label()}.");
+    }
+
+    public function bulkChangeStatus(Request $request, BulkChangeShipmentStatus $bulk): RedirectResponse
+    {
+        Gate::authorize('bulkChangeStatus', Shipment::class);
+
+        $data = $request->validate([
+            'shipments' => ['required', 'array', 'min:1', 'max:'.self::BULK_LIMIT],
+            'shipments.*' => ['required', 'string', 'distinct'],
+            'status' => ['required', Rule::enum(ShipmentStatus::class)],
+            'note' => ['nullable', 'string', 'max:2000'],
+            'awb_numbers' => ['nullable', 'array'],
+            'awb_numbers.*' => ['nullable', 'string', 'max:100'],
+            'shipped_at' => ['nullable', 'date', 'before_or_equal:today'],
+            'received_at' => ['nullable', 'date', 'before_or_equal:today'],
+        ], [
+            'shipments.required' => 'Pilih minimal satu pengiriman.',
+            'shipments.max' => 'Maksimal '.self::BULK_LIMIT.' pengiriman sekali ubah.',
+        ], [
+            'note' => 'catatan',
+            'awb_numbers.*' => 'nomor resi',
+            'shipped_at' => 'tanggal kirim',
+            'received_at' => 'tanggal diterima',
+        ]);
+
+        $shipments = Shipment::query()
+            ->whereIn('ulid', $data['shipments'])
+            ->with('collaboration')
+            ->orderBy('id')
+            ->get();
+
+        $to = ShipmentStatus::from($data['status']);
+        $result = $bulk->handle(
+            $shipments,
+            $to,
+            collect($data)->only(['note', 'shipped_at', 'received_at'])->all(),
+            $data['awb_numbers'] ?? [],
+            $request->user(),
+        );
+
+        $changed = count($result['changed']);
+        $skipped = count($result['skipped']);
+        $message = $changed > 0
+            ? "{$changed} pengiriman diubah menjadi {$to->label()}.".($skipped > 0 ? " {$skipped} dilewati." : '')
+            : 'Tidak ada pengiriman yang diubah.';
+
+        return back()
+            ->with($changed > 0 ? 'success' : 'error', $message)
+            ->with('bulkResult', ['status' => $to->label(), ...$result]);
     }
 
     public function storeNote(Request $request, Shipment $shipment, ActivityRecorder $recorder): RedirectResponse

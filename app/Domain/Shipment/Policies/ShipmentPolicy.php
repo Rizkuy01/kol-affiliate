@@ -8,8 +8,8 @@ use App\Domain\Shipment\Models\Shipment;
 use App\Models\User;
 
 /**
- * Akses pengiriman (SRS Lampiran A): Superadmin dan Management melihat,
- * hanya Admin mengelola. Finance tidak memiliki akses pengiriman.
+ * Akses pengiriman (SRS Lampiran A): Superadmin, Admin, dan Management melihat;
+ * Admin dan Superadmin mengelola. Finance tidak memiliki akses pengiriman.
  */
 class ShipmentPolicy
 {
@@ -35,6 +35,12 @@ class ShipmentPolicy
     public function update(User $user, Shipment $shipment): bool
     {
         return $this->manage($user, $shipment) && ! $shipment->status->isFinal();
+    }
+
+    /** Ubah status massal dari daftar pengiriman; tiap pengiriman tetap dicek lewat changeStatus. */
+    public function bulkChangeStatus(User $user): bool
+    {
+        return $user->can('shipments.manage');
     }
 
     public function changeStatus(User $user, Shipment $shipment): bool

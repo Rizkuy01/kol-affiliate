@@ -19,6 +19,14 @@ export interface Auth {
 export interface Flash {
     success?: string | null;
     error?: string | null;
+    /** Hasil ubah status massal pengiriman. */
+    bulkResult?: BulkResult | null;
+}
+
+export interface BulkResult {
+    status: string;
+    changed: string[];
+    skipped: { reference_no: string; reason: string }[];
 }
 
 export interface SharedData {

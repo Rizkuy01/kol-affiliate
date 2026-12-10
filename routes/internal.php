@@ -85,6 +85,7 @@ Route::prefix('app')
         // Pengiriman (FR-SHP). Otorisasi rinci di ShipmentPolicy.
         Route::prefix('pengiriman')->name('pengiriman.')->group(function () {
             Route::get('/', [ShipmentController::class, 'index'])->name('index');
+            Route::post('status-massal', [ShipmentController::class, 'bulkChangeStatus'])->middleware('throttle:30,1')->name('status-massal');
             Route::get('{shipment}', [ShipmentController::class, 'show'])->name('show');
             Route::put('{shipment}', [ShipmentController::class, 'update'])->name('update');
             Route::post('{shipment}/status', [ShipmentController::class, 'changeStatus'])->middleware('throttle:60,1')->name('status');

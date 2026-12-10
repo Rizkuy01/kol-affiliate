@@ -46,6 +46,8 @@ class HandleInertiaRequests extends Middleware
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),
+                // Hasil ubah status massal pengiriman: daftar yang diubah dan yang dilewati.
+                'bulkResult' => fn () => $request->session()->get('bulkResult'),
             ],
         ];
     }

@@ -60,10 +60,6 @@ export default function TrackingCard({ courier, awb, tracking }: Props) {
                             melacak di aplikasi ekspedisi.
                         </p>
                     )}
-
-                    <p className="text-body-sm text-on-surface-variant border-outline-variant border-t pt-3">
-                        Status di aplikasi tetap diperbarui manual lewat tombol Ubah status, dan setiap perubahannya tercatat di Riwayat perubahan.
-                    </p>
                 </div>
             )}
         </SectionCard>

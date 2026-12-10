@@ -345,3 +345,112 @@ describe('kerja sama', function () {
             ->assertInertia(fn (Assert $page) => $page->has('shipments.data', 1));
     });
 });
+
+describe('ubah status massal', function () {
+    test('daftar memuat status tujuan tiap baris dan izin ubah massal', function (Role $role, bool $can) {
+        Shipment::factory()->status(ShipmentStatus::Ready)->create();
+
+        $this->actingAs(userWithRole($role))->get('/app/pengiriman')->assertInertia(fn (Assert $page) => $page
+            ->where('canBulkChangeStatus', $can)
+            ->where('shipments.data.0.next_statuses', ['packing', 'in_transit', 'cancelled'])
+            ->has('statusOptions', count(ShipmentStatus::cases())));
+    })->with([
+        [Role::Admin, true],
+        [Role::Superadmin, true],
+        [Role::Management, false],
+    ]);
+
+    test('mengubah banyak pengiriman ke Dalam pengiriman dengan resi masing-masing', function () {
+        [$a, $b, $c] = Shipment::factory()->count(3)->status(ShipmentStatus::Ready)->create()->all();
+
+        $this->actingAs($this->admin)->post('/app/pengiriman/status-massal', [
+            'shipments' => [$a->ulid, $b->ulid, $c->ulid],
+            'status' => 'in_transit',
+            'shipped_at' => CarbonImmutable::yesterday()->toDateString(),
+            'note' => 'diserahkan ke kurir',
+            'awb_numbers' => [$a->ulid => 'RESI-A', $b->ulid => 'RESI-B', $c->ulid => ''],
+        ])
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('success', '2 pengiriman diubah menjadi Dalam pengiriman. 1 dilewati.')
+            ->assertSessionHas('bulkResult', [
+                'status' => 'Dalam pengiriman',
+                'changed' => [$a->reference_no, $b->reference_no],
+                'skipped' => [['reference_no' => $c->reference_no, 'reason' => 'Nomor resi wajib diisi.']],
+            ]);
+
+        expect($a->fresh())
+            ->status->toBe(ShipmentStatus::InTransit)
+            ->awb_number->toBe('RESI-A')
+            ->and($a->fresh()->shipped_at->toDateString())->toBe(CarbonImmutable::yesterday()->toDateString())
+            ->and($c->fresh()->status)->toBe(ShipmentStatus::Ready)
+            ->and($a->statusHistories()->first())->note->toBe('diserahkan ke kurir')->changed_by->toBe($this->admin->id)
+            ->and(Activity::query()->where('subject_id', $b->id)->where('event', 'status_changed')->exists())->toBeTrue();
+    });
+
+    test('pengiriman yang tidak lolos aturan dilewati dengan alasannya', function () {
+        $ok = Shipment::factory()->status(ShipmentStatus::InTransit)->create();
+        $wrongStep = Shipment::factory()->create();
+        $early = Shipment::factory()->status(ShipmentStatus::InTransit)->create(['shipped_at' => CarbonImmutable::today()]);
+        $done = Shipment::factory()->status(ShipmentStatus::Delivered)->create();
+
+        $this->actingAs($this->admin)->post('/app/pengiriman/status-massal', [
+            'shipments' => [$ok->ulid, $wrongStep->ulid, $early->ulid, $done->ulid],
+            'status' => 'delivered',
+            'received_at' => CarbonImmutable::yesterday()->toDateString(),
+        ])->assertSessionHas('bulkResult', fn (array $result) => $result['changed'] === [$ok->reference_no]
+            && $result['skipped'] === [
+                ['reference_no' => $wrongStep->reference_no, 'reason' => 'Status tidak dapat diubah dari Dikemas ke Diterima.'],
+                ['reference_no' => $early->reference_no, 'reason' => 'Tanggal diterima tidak boleh sebelum tanggal kirim.'],
+                ['reference_no' => $done->reference_no, 'reason' => 'Statusnya sudah Diterima.'],
+            ]);
+
+        expect($ok->fresh()->status)->toBe(ShipmentStatus::Delivered)
+            ->and($early->fresh()->status)->toBe(ShipmentStatus::InTransit);
+    });
+
+    test('koreksi status final secara massal wajib alasan', function () {
+        $delivered = Shipment::factory()->status(ShipmentStatus::Delivered)->create();
+
+        $this->actingAs($this->admin)
+            ->post('/app/pengiriman/status-massal', ['shipments' => [$delivered->ulid], 'status' => 'failed'])
+            ->assertSessionHas('error', 'Tidak ada pengiriman yang diubah.')
+            ->assertSessionHas('bulkResult.skipped.0.reason', 'Alasan koreksi wajib diisi karena status sebelumnya sudah final.');
+
+        $this->actingAs($this->admin)
+            ->post('/app/pengiriman/status-massal', ['shipments' => [$delivered->ulid], 'status' => 'failed', 'note' => 'salah input'])
+            ->assertSessionHas('bulkResult.changed', [$delivered->reference_no]);
+
+        expect($delivered->statusHistories()->first()->is_correction)->toBeTrue();
+    });
+
+    test('pengiriman dari kerja sama yang dihapus dilewati', function () {
+        $shipment = Shipment::factory()->status(ShipmentStatus::Ready)->create();
+        $shipment->collaboration->delete();
+
+        $this->actingAs($this->admin)
+            ->post('/app/pengiriman/status-massal', ['shipments' => [$shipment->ulid], 'status' => 'cancelled'])
+            ->assertSessionHas('bulkResult.skipped.0.reason', 'Tidak dapat diubah (kerja sama sudah dihapus).');
+
+        expect($shipment->fresh()->status)->toBe(ShipmentStatus::Ready);
+    });
+
+    test('pilihan pengiriman wajib dan dibatasi', function () {
+        $this->actingAs($this->admin)
+            ->post('/app/pengiriman/status-massal', ['shipments' => [], 'status' => 'ready'])
+            ->assertSessionHasErrors(['shipments' => 'Pilih minimal satu pengiriman.']);
+
+        $this->actingAs($this->admin)
+            ->post('/app/pengiriman/status-massal', ['shipments' => array_fill(0, 101, 'x'), 'status' => 'ready'])
+            ->assertSessionHasErrors('shipments');
+    });
+
+    test('Management dan Finance tidak dapat mengubah status massal', function (Role $role) {
+        $shipment = Shipment::factory()->create();
+
+        $this->actingAs(userWithRole($role))
+            ->post('/app/pengiriman/status-massal', ['shipments' => [$shipment->ulid], 'status' => 'ready'])
+            ->assertForbidden();
+
+        expect($shipment->fresh()->status)->toBe(ShipmentStatus::Packing);
+    })->with([Role::Management, Role::Finance]);
+});

@@ -1,11 +1,13 @@
 import ClickableRow from '@/components/internal/clickable-row';
 import AwbLink from '@/components/internal/shipment/awb-link';
+import BulkStatusDialog from '@/components/internal/shipment/bulk-status-dialog';
 import { StatusBadges } from '@/components/internal/shipment/shipments-tab';
 import PageHeader from '@/components/page-header';
 import Pagination from '@/components/pagination';
 import SegmentedTabs from '@/components/segmented-tabs';
 import StatCard from '@/components/stat-card';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
@@ -14,10 +16,10 @@ import InternalLayout from '@/layouts/internal-layout';
 import { formatDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { type Option, type Paginated } from '@/types';
-import { type ShipmentSummary } from '@/types/shipment';
+import { type ShipmentListItem, type ShipmentStatus } from '@/types/shipment';
 import { Head, Link } from '@inertiajs/react';
-import { CircleCheckBig, Clock, PackageOpen, Search, TriangleAlert, Truck, X } from 'lucide-react';
-import { type FormEventHandler } from 'react';
+import { CircleCheckBig, Clock, PackageOpen, RefreshCw, Search, TriangleAlert, Truck, X } from 'lucide-react';
+import { type FormEventHandler, useEffect, useMemo, useState } from 'react';
 
 interface Filters {
     cari: string;
@@ -30,17 +32,51 @@ interface Filters {
 }
 
 interface Props {
-    shipments: Paginated<ShipmentSummary>;
+    shipments: Paginated<ShipmentListItem>;
     filters: Filters;
     summary: { preparing: number; in_transit: number; stuck: number; problem: number; delivered_this_month: number };
     stuckDays: number;
     statuses: Option[];
     couriers: Option[];
     pics: Option[];
+    statusOptions: ShipmentStatus[];
+    canBulkChangeStatus: boolean;
 }
 
-export default function ShipmentIndex({ shipments, filters, summary, stuckDays, statuses, couriers, pics }: Props) {
+export default function ShipmentIndex({
+    shipments,
+    filters,
+    summary,
+    stuckDays,
+    statuses,
+    couriers,
+    pics,
+    statusOptions,
+    canBulkChangeStatus,
+}: Props) {
     const { form, setFilter, setFilters, setSearch, apply } = useListFilters<Filters>(route('internal.pengiriman.index'), filters);
+
+    // Pilihan untuk ubah status massal; hanya pengiriman di halaman yang sedang tampil.
+    const [selected, setSelected] = useState<string[]>([]);
+    const [bulkOpen, setBulkOpen] = useState(false);
+    const pageUlids = useMemo(() => shipments.data.map((s) => s.ulid), [shipments.data]);
+    const selectedShipments = useMemo(() => shipments.data.filter((s) => selected.includes(s.ulid)), [shipments.data, selected]);
+    const allSelected = pageUlids.length > 0 && pageUlids.every((ulid) => selected.includes(ulid));
+    const someSelected = selected.length > 0 && !allSelected;
+
+    // Filter, halaman, atau data berubah: buang pilihan yang tidak lagi tampil.
+    useEffect(() => {
+        if (bulkOpen) return;
+        setSelected((current) => current.filter((ulid) => pageUlids.includes(ulid)));
+    }, [pageUlids, bulkOpen]);
+
+    const toggle = (ulid: string, checked: boolean) =>
+        setSelected((current) => (checked ? [...new Set([...current, ulid])] : current.filter((value) => value !== ulid)));
+    const toggleAll = (checked: boolean) => setSelected(checked ? pageUlids : []);
+    const finishBulk = () => {
+        setBulkOpen(false);
+        setSelected([]);
+    };
 
     const submitSearch: FormEventHandler = (e) => {
         e.preventDefault();
@@ -172,6 +208,15 @@ export default function ShipmentIndex({ shipments, filters, summary, stuckDays, 
                             <table className="w-full text-left">
                                 <thead className="bg-surface-container-low/60 border-outline-variant border-y">
                                     <tr className="text-label-sm text-outline tracking-wider uppercase">
+                                        {canBulkChangeStatus && (
+                                            <th scope="col" className="w-10 py-3.5 pr-0 pl-5">
+                                                <Checkbox
+                                                    aria-label="Pilih semua pengiriman di halaman ini"
+                                                    checked={allSelected ? true : someSelected ? 'indeterminate' : false}
+                                                    onCheckedChange={(value) => toggleAll(value === true)}
+                                                />
+                                            </th>
+                                        )}
                                         <th scope="col" className="px-5 py-3.5">
                                             Pengiriman
                                         </th>
@@ -197,8 +242,21 @@ export default function ShipmentIndex({ shipments, filters, summary, stuckDays, 
                                         <ClickableRow
                                             key={shipment.ulid}
                                             href={route('internal.pengiriman.show', shipment.ulid)}
-                                            className={cn('text-body-md align-top', shipment.is_stuck && 'bg-warning-container/25')}
+                                            className={cn(
+                                                'text-body-md align-top',
+                                                shipment.is_stuck && 'bg-warning-container/25',
+                                                selected.includes(shipment.ulid) && 'bg-primary-soft/40',
+                                            )}
                                         >
+                                            {canBulkChangeStatus && (
+                                                <td className="py-3.5 pr-0 pl-5" data-row-ignore>
+                                                    <Checkbox
+                                                        aria-label={`Pilih ${shipment.reference_no}`}
+                                                        checked={selected.includes(shipment.ulid)}
+                                                        onCheckedChange={(value) => toggle(shipment.ulid, value === true)}
+                                                    />
+                                                </td>
+                                            )}
                                             <td className="px-5 py-3.5">
                                                 <Link
                                                     href={route('internal.pengiriman.show', shipment.ulid)}
@@ -259,13 +317,26 @@ export default function ShipmentIndex({ shipments, filters, summary, stuckDays, 
 
                         <ul className="divide-outline-variant/60 border-outline-variant divide-y border-t md:hidden">
                             {shipments.data.map((shipment) => (
-                                <li key={shipment.ulid}>
+                                <li
+                                    key={shipment.ulid}
+                                    className={cn(
+                                        'flex items-start',
+                                        shipment.is_stuck && 'bg-warning-container/25',
+                                        selected.includes(shipment.ulid) && 'bg-primary-soft/40',
+                                    )}
+                                >
+                                    {canBulkChangeStatus && (
+                                        <span className="py-3.5 pl-4">
+                                            <Checkbox
+                                                aria-label={`Pilih ${shipment.reference_no}`}
+                                                checked={selected.includes(shipment.ulid)}
+                                                onCheckedChange={(value) => toggle(shipment.ulid, value === true)}
+                                            />
+                                        </span>
+                                    )}
                                     <Link
                                         href={route('internal.pengiriman.show', shipment.ulid)}
-                                        className={cn(
-                                            'hover:bg-surface-container-low/60 flex flex-col gap-1.5 px-4 py-3.5',
-                                            shipment.is_stuck && 'bg-warning-container/25',
-                                        )}
+                                        className="hover:bg-surface-container-low/60 flex min-w-0 flex-1 flex-col gap-1.5 px-4 py-3.5"
                                     >
                                         <span className="flex items-center justify-between gap-2">
                                             <span className="text-title-sm text-on-surface">{shipment.collaboration.talent}</span>
@@ -290,6 +361,41 @@ export default function ShipmentIndex({ shipments, filters, summary, stuckDays, 
                     <Pagination meta={shipments} />
                 </div>
             </section>
+
+            {canBulkChangeStatus && selected.length > 0 && (
+                <div
+                    role="region"
+                    aria-label="Aksi pengiriman terpilih"
+                    className="bg-inverse-surface text-inverse-on-surface sticky bottom-4 z-20 mx-auto flex w-full max-w-xl items-center gap-3 rounded-2xl px-4 py-3 shadow-lg"
+                >
+                    <p className="text-title-sm flex-1" aria-live="polite">
+                        {selected.length} <span className="max-sm:sr-only">pengiriman</span> dipilih
+                    </p>
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="text-inverse-on-surface hover:text-inverse-on-surface hover:bg-white/10"
+                        onClick={() => setSelected([])}
+                    >
+                        Batal pilih
+                    </Button>
+                    <Button type="button" size="sm" onClick={() => setBulkOpen(true)}>
+                        <RefreshCw />
+                        Ubah status
+                    </Button>
+                </div>
+            )}
+
+            {canBulkChangeStatus && (
+                <BulkStatusDialog
+                    open={bulkOpen}
+                    onClose={() => setBulkOpen(false)}
+                    onDone={finishBulk}
+                    shipments={selectedShipments}
+                    statusOptions={statusOptions}
+                />
+            )}
         </InternalLayout>
     );
 }

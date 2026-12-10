@@ -34,6 +34,11 @@ export interface ShipmentSummary {
     collaboration: { ulid: string; reference_no: string; talent: string; pic: string | null };
 }
 
+/** Baris di daftar pengiriman: ditambah status tujuan yang sah untuk ubah status massal. */
+export interface ShipmentListItem extends ShipmentSummary {
+    next_statuses: ShipmentStatusValue[];
+}
+
 export interface ShipmentDetail extends Omit<ShipmentSummary, 'items' | 'collaboration'> {
     courier_id: number;
     talent_address_id: number | null;
