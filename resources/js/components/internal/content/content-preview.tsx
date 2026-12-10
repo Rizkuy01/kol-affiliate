@@ -19,10 +19,15 @@ export function ContentPreviewMedia({ url, title, className }: { url: string; ti
     return (
         <div className={cn('group bg-surface-container-low @container relative overflow-clip rounded-xl', className)}>
             {embed?.provider === 'instagram' && (
-                // Hanya media 4:5 yang ditampilkan: header akun Instagram (54px, tombol "View profile"-nya
-                // menumpuk nama akun yang panjang) digeser keluar ke atas, bagian suka/komentar dipotong.
-                <div className="relative h-[125cqw] bg-black">
-                    <EmbedFrame src={embed.src} title={`Pratinjau Instagram: ${title}`} className="-mt-[54px] h-[calc(125cqw+260px)]" />
+                // Tinggi = header akun (54px) + media 4:5; bagian suka/komentar di bawahnya dipotong.
+                <div className="relative h-[calc(125cqw+54px)] bg-white">
+                    <EmbedFrame src={embed.src} title={`Pratinjau Instagram: ${title}`} className="h-[calc(125cqw+260px)]" />
+                    {/* Isi embed tidak bisa diubah (lintas situs), jadi tombol "View profile" di kanan header
+                        ditutup lapisan putih yang memudar ke arah nama akun. */}
+                    <span
+                        aria-hidden="true"
+                        className="absolute top-0 right-0 h-[54px] w-[132px] bg-gradient-to-l from-white from-85% to-transparent"
+                    />
                 </div>
             )}
             {embed?.provider === 'tiktok' && (
