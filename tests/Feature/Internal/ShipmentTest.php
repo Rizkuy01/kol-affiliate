@@ -303,7 +303,7 @@ describe('mengubah pengiriman', function () {
             ->component('internal/pengiriman/show')
             ->where('notes.0.body', 'Talent minta kirim sore')
             ->where('shipment.tracking', null)
-            ->has('timeline', 1));
+            ->missing('timeline'));
     });
 });
 

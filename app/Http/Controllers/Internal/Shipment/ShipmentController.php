@@ -18,7 +18,6 @@ use App\Domain\Shipment\Enums\ShipmentStatus;
 use App\Domain\Shipment\Models\Shipment;
 use App\Domain\Shipment\Models\ShipmentItem;
 use App\Domain\Shipment\Models\ShipmentNote;
-use App\Domain\Shipment\Models\ShipmentStatusHistory;
 use App\Domain\Shipment\Support\ShipmentPresenter;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Internal\ActivityResource;
@@ -110,7 +109,6 @@ class ShipmentController extends Controller
         $shipment->load([
             ...ShipmentPresenter::SUMMARY_RELATIONS,
             'items.allocation.product.images',
-            'statusHistories.changer',
             'notes.author',
             'attachments.uploader',
             'creator',
@@ -142,16 +140,6 @@ class ShipmentController extends Controller
                     'talent_ulid' => $collaboration->talent->ulid,
                 ],
             ],
-            'timeline' => $shipment->statusHistories->map(fn (ShipmentStatusHistory $h) => [
-                'id' => $h->id,
-                'from' => $h->from_status ? ShipmentPresenter::status($h->from_status) : null,
-                'to' => ShipmentPresenter::status($h->to_status),
-                'note' => $h->note,
-                'is_correction' => $h->is_correction,
-                'source' => $h->source,
-                'by' => $h->changer?->name,
-                'at' => $h->changed_at->toIso8601String(),
-            ])->values(),
             'notes' => $shipment->notes->map(fn (ShipmentNote $note) => [
                 'id' => $note->id,
                 'body' => $note->body,

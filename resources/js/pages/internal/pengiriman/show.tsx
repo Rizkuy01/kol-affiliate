@@ -6,8 +6,8 @@ import AwbLink from '@/components/internal/shipment/awb-link';
 import ShipmentFormDialog from '@/components/internal/shipment/shipment-form-dialog';
 import { StatusBadges } from '@/components/internal/shipment/shipments-tab';
 import StatusDialog from '@/components/internal/shipment/status-dialog';
+import TrackingCard from '@/components/internal/shipment/tracking-card';
 import SectionCard from '@/components/section-card';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -19,13 +19,11 @@ import { type ActivityEntry } from '@/types';
 import { type ShipmentDetail, type ShipmentFormOptions, type ShipmentStatus } from '@/types/shipment';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import {
-    ArrowRight,
     Clock,
     Download,
     FileCheck2,
     History,
     Info,
-    ListChecks,
     LoaderCircle,
     MapPin,
     MessageSquareWarning,
@@ -36,17 +34,6 @@ import {
     Upload,
 } from 'lucide-react';
 import { useState, type FormEventHandler, type ReactNode } from 'react';
-
-interface TimelineEntry {
-    id: number;
-    from: ShipmentStatus | null;
-    to: ShipmentStatus;
-    note: string | null;
-    is_correction: boolean;
-    source: 'manual' | 'api';
-    by: string | null;
-    at: string;
-}
 
 interface Proof {
     ulid: string;
@@ -60,7 +47,6 @@ interface Proof {
 
 interface Props {
     shipment: ShipmentDetail;
-    timeline: TimelineEntry[];
     notes: { id: number; body: string; by: string | null; at: string | null }[];
     proofs: Proof[];
     nextStatuses: ShipmentStatus[];
@@ -74,7 +60,6 @@ interface Props {
 
 export default function ShipmentShow({
     shipment,
-    timeline,
     notes,
     proofs,
     nextStatuses,
@@ -235,43 +220,7 @@ export default function ShipmentShow({
                 </div>
 
                 <div className="flex min-w-0 flex-col gap-6">
-                    <SectionCard title="Riwayat status" icon={ListChecks} tone="primary">
-                        <ol className="flex flex-col">
-                            {timeline.map((entry, index) => (
-                                <li key={entry.id} className="relative flex gap-3 pb-4 last:pb-0">
-                                    {index < timeline.length - 1 && (
-                                        <span className="bg-outline-variant absolute top-6 bottom-0 left-[7px] w-px" aria-hidden="true" />
-                                    )}
-                                    <span
-                                        className={cn(
-                                            'mt-1.5 size-[15px] shrink-0 rounded-full border-[3px]',
-                                            index === 0 ? 'border-primary bg-primary-soft' : 'border-outline-variant bg-surface-container-lowest',
-                                        )}
-                                        aria-hidden="true"
-                                    />
-                                    <div className="min-w-0 flex-1">
-                                        <p className="flex flex-wrap items-center gap-1.5">
-                                            {entry.from && (
-                                                <>
-                                                    <span className="text-body-md text-on-surface-variant">{entry.from.label}</span>
-                                                    <ArrowRight className="text-on-surface-variant size-3.5" aria-label="menjadi" />
-                                                </>
-                                            )}
-                                            <Badge variant={entry.to.badge} dot>
-                                                {entry.to.label}
-                                            </Badge>
-                                            {entry.is_correction && <Badge variant="warning">Koreksi</Badge>}
-                                            {entry.source === 'api' && <Badge variant="neutral">Otomatis</Badge>}
-                                        </p>
-                                        <p className="text-body-sm text-on-surface-variant mt-0.5">
-                                            {entry.by ?? 'Sistem'} · {formatDateTime(entry.at)}
-                                        </p>
-                                        {entry.note && <p className="text-body-md text-on-surface mt-1 whitespace-pre-line">{entry.note}</p>}
-                                    </div>
-                                </li>
-                            ))}
-                        </ol>
-                    </SectionCard>
+                    <TrackingCard courier={shipment.courier} awb={shipment.awb_number} tracking={shipment.tracking} />
 
                     <NotesCard shipmentUlid={shipment.ulid} notes={notes} canAdd={can.addNote} />
                 </div>

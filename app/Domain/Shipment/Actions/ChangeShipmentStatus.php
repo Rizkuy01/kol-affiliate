@@ -90,7 +90,8 @@ class ChangeShipmentStatus
             ]);
 
             $verb = $correction ? 'dikoreksi' : 'diubah';
-            $this->recorder->action($shipment, 'status_changed', "Status {$verb}: {$from->label()} → {$to->label()}");
+            // Catatan ikut di deskripsi: riwayat perubahan adalah tempat riwayat status tampil di detail pengiriman.
+            $this->recorder->action($shipment, 'status_changed', "Status {$verb}: {$from->label()} → {$to->label()}".($note ? ". Catatan: {$note}" : ''));
 
             $proof = $data['proof'] ?? null;
             if ($to === ShipmentStatus::Delivered && $proof instanceof UploadedFile) {

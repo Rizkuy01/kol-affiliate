@@ -10,12 +10,8 @@ type Props = {
     className?: string;
 };
 
-/**
- * Nomor resi yang membuka halaman lacak resmi ekspedisi (FR-SHP-04).
- * Bila halaman itu tidak dapat menerima resi lewat URL, resi disalin ke clipboard
- * saat tautan diklik agar tinggal ditempel di kolom lacak ekspedisi.
- */
-export default function AwbLink({ awb, tracking, courier, className }: Props) {
+/** Menyalin teks ke clipboard; `copied` bernilai true selama 2,5 detik setelahnya. */
+export function useCopy(text: string | null) {
     const [copied, setCopied] = useState(false);
 
     useEffect(() => {
@@ -24,13 +20,24 @@ export default function AwbLink({ awb, tracking, courier, className }: Props) {
         return () => window.clearTimeout(timer);
     }, [copied]);
 
+    const copy = () => {
+        if (text) void navigator.clipboard?.writeText(text).then(() => setCopied(true));
+    };
+
+    return { copied, copy };
+}
+
+/**
+ * Nomor resi yang membuka halaman lacak resmi ekspedisi (FR-SHP-04).
+ * Bila halaman itu tidak dapat menerima resi lewat URL, resi disalin ke clipboard
+ * saat tautan diklik agar tinggal ditempel di kolom lacak ekspedisi.
+ */
+export default function AwbLink({ awb, tracking, courier, className }: Props) {
+    const { copied, copy } = useCopy(awb);
+
     if (!awb) {
         return <span className={cn('text-on-surface-variant', className)}>Belum ada resi</span>;
     }
-
-    const copy = () => {
-        void navigator.clipboard?.writeText(awb).then(() => setCopied(true));
-    };
 
     const site = courier ? `situs ${courier}` : 'situs ekspedisi';
 
