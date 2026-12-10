@@ -2,6 +2,7 @@ import ConfirmDialog from '@/components/confirm-dialog';
 import InitialsAvatar from '@/components/initials-avatar';
 import ActivityTimeline from '@/components/internal/activity-timeline';
 import CollaborationList from '@/components/internal/collaboration/collaboration-list';
+import { PublishedGallery } from '@/components/internal/content/content-preview';
 import SectionCard from '@/components/section-card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -11,6 +12,7 @@ import { formatDate, formatNumber, formatRupiah } from '@/lib/format';
 import { type ActivityEntry } from '@/types';
 import { type Campaign, type CampaignStatusValue, type CampaignSummary } from '@/types/campaign';
 import { type Collaboration } from '@/types/collaboration';
+import { type DeliverableSummary } from '@/types/content';
 import { Head, Link, router } from '@inertiajs/react';
 import {
     Ban,
@@ -20,6 +22,7 @@ import {
     Ellipsis,
     Handshake,
     History,
+    Images,
     Megaphone,
     Pencil,
     Play,
@@ -35,6 +38,7 @@ interface Props {
     campaign: Campaign;
     summary: CampaignSummary;
     collaborations: Collaboration[];
+    publishedDeliverables: DeliverableSummary[] | null;
     activities: ActivityEntry[] | null;
     can: { update: boolean; changeStatus: boolean; delete: boolean; createCollaboration: boolean };
 }
@@ -68,7 +72,7 @@ const STATUS_ACTIONS: Record<
     },
 };
 
-export default function CampaignShow({ campaign, summary, collaborations, activities, can }: Props) {
+export default function CampaignShow({ campaign, summary, collaborations, publishedDeliverables, activities, can }: Props) {
     const [pending, setPending] = useState<PendingAction>(null);
     const [processing, setProcessing] = useState(false);
 
@@ -233,6 +237,25 @@ export default function CampaignShow({ campaign, summary, collaborations, activi
                     >
                         <CollaborationList collaborations={collaborations} show="talent" emptyText="Belum ada kerja sama di campaign ini." />
                     </SectionCard>
+
+                    {publishedDeliverables && (
+                        <SectionCard
+                            title="Galeri konten tayang"
+                            icon={Images}
+                            tone="sky"
+                            description={
+                                publishedDeliverables.length > 0
+                                    ? `${formatNumber(publishedDeliverables.length)} konten tayang dari talent di campaign ini. Klik pratinjau untuk membuka kontennya.`
+                                    : 'Konten yang sudah tayang dari talent di campaign ini akan tampil di sini.'
+                            }
+                        >
+                            {publishedDeliverables.length > 0 ? (
+                                <PublishedGallery deliverables={publishedDeliverables} showTalent heading={false} />
+                            ) : (
+                                <p className="text-body-md text-on-surface-variant">Belum ada konten yang tayang.</p>
+                            )}
+                        </SectionCard>
+                    )}
 
                     {activities && (
                         <SectionCard title="Riwayat" icon={History} tone="sky">

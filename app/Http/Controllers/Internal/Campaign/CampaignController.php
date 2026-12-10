@@ -11,6 +11,7 @@ use App\Domain\Collaboration\Enums\CollaborationStatus;
 use App\Domain\Collaboration\Models\Collaboration;
 use App\Domain\Content\Enums\DeliverableStatus;
 use App\Domain\Content\Models\Deliverable;
+use App\Domain\Content\Support\DeliverablePresenter;
 use App\Domain\Product\Models\ProductAllocation;
 use App\Domain\Shared\Support\PerPage;
 use App\Domain\Shared\Support\SearchTerm;
@@ -34,6 +35,9 @@ use Inertia\Response;
  */
 class CampaignController extends Controller
 {
+    /** Batas konten tayang yang dikirim ke galeri di detail campaign. */
+    private const GALLERY_LIMIT = 200;
+
     public function index(Request $request): Response
     {
         Gate::authorize('viewAny', Campaign::class);
@@ -127,6 +131,20 @@ class CampaignController extends Controller
                 'deliverables_published' => (clone $deliverables)->where('status', DeliverableStatus::Published->value)->count(),
                 'deliverables_total' => (clone $deliverables)->count(),
             ],
+            // Galeri konten tayang dari kerja sama yang terlihat oleh pengguna, terbaru lebih dulu.
+            'publishedDeliverables' => $user->can('viewAny', Deliverable::class)
+                ? Deliverable::query()
+                    ->whereIn('collaboration_id', $collaborations->reject(fn (Collaboration $c) => $c->status === CollaborationStatus::Cancelled)->modelKeys())
+                    ->where('status', DeliverableStatus::Published->value)
+                    ->whereNotNull('content_url')
+                    ->with(DeliverablePresenter::SUMMARY_RELATIONS)
+                    ->latest('published_at')
+                    ->latest('id')
+                    ->limit(self::GALLERY_LIMIT)
+                    ->get()
+                    ->map(fn (Deliverable $deliverable) => DeliverablePresenter::summary($deliverable))
+                    ->all()
+                : null,
             'activities' => $user->can('viewActivity', $campaign)
                 ? ActivityResource::collection($history->for($campaign))->resolve($request)
                 : null,

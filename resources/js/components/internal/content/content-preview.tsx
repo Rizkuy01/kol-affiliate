@@ -112,8 +112,16 @@ export function ContentPreviewCard({ deliverable, showTalent = false }: { delive
 
 const INITIAL = 8;
 
-/** Galeri konten tayang, terbaru lebih dulu. */
-export function PublishedGallery({ deliverables, showTalent = false }: { deliverables: DeliverableSummary[]; showTalent?: boolean }) {
+/** Galeri konten tayang, terbaru lebih dulu. `heading` false bila judul sudah diberikan wadahnya. */
+export function PublishedGallery({
+    deliverables,
+    showTalent = false,
+    heading = true,
+}: {
+    deliverables: DeliverableSummary[];
+    showTalent?: boolean;
+    heading?: boolean;
+}) {
     const [expanded, setExpanded] = useState(false);
     const published = useMemo(
         () =>
@@ -127,11 +135,13 @@ export function PublishedGallery({ deliverables, showTalent = false }: { deliver
     const visible = expanded ? published : published.slice(0, INITIAL);
 
     return (
-        <section aria-labelledby="galeri-konten-tayang" className="flex flex-col gap-3">
-            <h3 id="galeri-konten-tayang" className="text-title-sm text-on-surface flex items-center gap-2">
-                <Images className="text-on-surface-variant size-4" aria-hidden="true" />
-                Galeri konten tayang · {published.length}
-            </h3>
+        <section aria-label={heading ? undefined : 'Galeri konten tayang'} className="flex flex-col gap-3">
+            {heading && (
+                <h3 className="text-title-sm text-on-surface flex items-center gap-2">
+                    <Images className="text-on-surface-variant size-4" aria-hidden="true" />
+                    Galeri konten tayang · {published.length}
+                </h3>
+            )}
             <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] items-start gap-4">
                 {visible.map((deliverable) => (
                     <ContentPreviewCard key={deliverable.ulid} deliverable={deliverable} showTalent={showTalent} />

@@ -392,4 +392,18 @@ describe('integrasi', function () {
             ->where('summary.deliverables_published', 1)
             ->where('summary.deliverables_total', 2));
     });
+
+    test('detail campaign menampilkan galeri konten tayang dari kerja sama yang tidak dibatalkan', function () {
+        $campaign = Campaign::factory()->create();
+        $this->collaboration->forceFill(['campaign_id' => $campaign->id])->save();
+        $cancelled = Collaboration::factory()->status(CollaborationStatus::Cancelled)->create(['campaign_id' => $campaign->id]);
+        deliverableFor($this->collaboration, DeliverableStatus::Published, ['title' => 'Tayang', 'content_url' => 'https://www.instagram.com/reel/abc/']);
+        deliverableFor($this->collaboration, DeliverableStatus::Approved, ['title' => 'Belum tayang']);
+        deliverableFor($cancelled, DeliverableStatus::Published, ['title' => 'Kerja sama batal', 'content_url' => 'https://www.instagram.com/reel/def/']);
+
+        $this->actingAs($this->admin)->get("/app/campaign/{$campaign->ulid}")->assertInertia(fn (Assert $page) => $page
+            ->has('publishedDeliverables', 1)
+            ->where('publishedDeliverables.0.title', 'Tayang')
+            ->where('publishedDeliverables.0.content_url', 'https://www.instagram.com/reel/abc/'));
+    });
 });
