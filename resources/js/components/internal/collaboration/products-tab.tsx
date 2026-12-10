@@ -1,5 +1,6 @@
 import ConfirmDialog from '@/components/confirm-dialog';
 import InputError from '@/components/input-error';
+import ClickableRow from '@/components/internal/clickable-row';
 import ProductThumb from '@/components/internal/product/product-thumb';
 import SectionCard from '@/components/section-card';
 import { Badge } from '@/components/ui/badge';
@@ -99,7 +100,11 @@ export default function ProductsTab({ collaboration, allocations, productOptions
                             </thead>
                             <tbody className="divide-outline-variant/60 divide-y">
                                 {allocations.map((allocation) => (
-                                    <tr key={allocation.ulid} className="text-body-md align-top">
+                                    <ClickableRow
+                                        key={allocation.ulid}
+                                        href={route('internal.produk.show', allocation.product.ulid)}
+                                        className="text-body-md align-top"
+                                    >
                                         <td className="px-4 py-3">
                                             <div className="flex min-w-0 items-start gap-3">
                                                 <ProductThumb url={allocation.product.cover_url} className="mt-0.5" />
@@ -162,7 +167,7 @@ export default function ProductsTab({ collaboration, allocations, productOptions
                                                 </Button>
                                             </td>
                                         )}
-                                    </tr>
+                                    </ClickableRow>
                                 ))}
                             </tbody>
                             <tfoot className="bg-surface-container-low/60 border-outline-variant border-t">

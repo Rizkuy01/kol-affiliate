@@ -1,3 +1,4 @@
+import ClickableRow from '@/components/internal/clickable-row';
 import ProductThumb from '@/components/internal/product/product-thumb';
 import PageHeader from '@/components/page-header';
 import Pagination from '@/components/pagination';
@@ -13,7 +14,7 @@ import { formatNumber, formatRupiah } from '@/lib/format';
 import { type Option, type Paginated } from '@/types';
 import { Head, Link } from '@inertiajs/react';
 import { Boxes, Handshake, Megaphone, Package, Search, Wallet, X } from 'lucide-react';
-import { type FormEventHandler } from 'react';
+import { type FormEventHandler, type ReactNode } from 'react';
 
 interface Filters {
     per: string;
@@ -196,10 +197,7 @@ export default function AllocationReport({ rows, totals, filters, campaigns, cat
                             </thead>
                             <tbody className="divide-outline-variant/60 divide-y">
                                 {rows.data.map((row, index) => (
-                                    <tr
-                                        key={row.ulid ?? `tanpa-${index}`}
-                                        className="text-body-md hover:bg-surface-container-low/60 transition-colors duration-150"
-                                    >
+                                    <RowShell key={row.ulid ?? `tanpa-${index}`} href={detailHref(row, perProduct)}>
                                         <td className="px-5 py-3.5">{perProduct ? <ProductCell row={row} /> : <CampaignCell row={row} />}</td>
                                         <td className="text-on-surface tabular px-5 py-3.5 text-right">{formatNumber(row.quantity)}</td>
                                         <td className="text-on-surface tabular px-5 py-3.5 text-right font-semibold whitespace-nowrap">
@@ -209,7 +207,7 @@ export default function AllocationReport({ rows, totals, filters, campaigns, cat
                                         <td className="text-on-surface tabular px-5 py-3.5 text-right">
                                             {formatNumber(perProduct ? (row.talents ?? 0) : (row.products ?? 0))}
                                         </td>
-                                    </tr>
+                                    </RowShell>
                                 ))}
                             </tbody>
                         </table>
@@ -221,6 +219,25 @@ export default function AllocationReport({ rows, totals, filters, campaigns, cat
                 </div>
             </section>
         </InternalLayout>
+    );
+}
+
+function detailHref(row: Row, perProduct: boolean): string | null {
+    if (!row.ulid) {
+        return null;
+    }
+
+    return perProduct ? route('internal.produk.show', row.ulid) : route('internal.campaign.show', row.ulid);
+}
+
+/** Baris dengan halaman detail dapat diklik; baris "Tanpa campaign" tidak punya detail. */
+function RowShell({ href, children }: { href: string | null; children: ReactNode }) {
+    return href ? (
+        <ClickableRow href={href} className="text-body-md">
+            {children}
+        </ClickableRow>
+    ) : (
+        <tr className="text-body-md">{children}</tr>
     );
 }
 

@@ -1,4 +1,5 @@
 import ConfirmDialog from '@/components/confirm-dialog';
+import ClickableRow from '@/components/internal/clickable-row';
 import ProductThumb from '@/components/internal/product/product-thumb';
 import PageHeader from '@/components/page-header';
 import Pagination from '@/components/pagination';
@@ -179,10 +180,7 @@ export default function ProductIndex({ products, filters, categories, summary, c
                                 </thead>
                                 <tbody className="divide-outline-variant/60 divide-y">
                                     {products.data.map((product) => (
-                                        <tr
-                                            key={product.ulid}
-                                            className="text-body-md hover:bg-surface-container-low/60 transition-colors duration-150"
-                                        >
+                                        <ClickableRow key={product.ulid} href={route('internal.produk.show', product.ulid)} className="text-body-md">
                                             <td className="px-5 py-3.5">
                                                 <ProductIdentity product={product} />
                                             </td>
@@ -203,7 +201,7 @@ export default function ProductIndex({ products, filters, categories, summary, c
                                                     <RowActions product={product} onAction={setPending} />
                                                 </td>
                                             )}
-                                        </tr>
+                                        </ClickableRow>
                                     ))}
                                 </tbody>
                             </table>

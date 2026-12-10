@@ -1,4 +1,5 @@
 import InitialsAvatar from '@/components/initials-avatar';
+import ClickableRow from '@/components/internal/clickable-row';
 import PageHeader from '@/components/page-header';
 import Pagination from '@/components/pagination';
 import SegmentedTabs from '@/components/segmented-tabs';
@@ -176,7 +177,7 @@ export default function TalentIndex({ talents, filters, summary, statuses, niche
                                 </thead>
                                 <tbody className="divide-outline-variant/60 divide-y">
                                     {talents.data.map((talent) => (
-                                        <tr key={talent.ulid} className="text-body-md hover:bg-surface-container-low/60">
+                                        <ClickableRow key={talent.ulid} href={route('internal.talent.show', talent.ulid)} className="text-body-md">
                                             <td className="px-5 py-3.5">
                                                 <TalentIdentity talent={talent} />
                                             </td>
@@ -204,7 +205,7 @@ export default function TalentIndex({ talents, filters, summary, statuses, niche
                                                     </Link>
                                                 </Button>
                                             </td>
-                                        </tr>
+                                        </ClickableRow>
                                     ))}
                                 </tbody>
                             </table>

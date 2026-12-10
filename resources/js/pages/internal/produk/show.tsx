@@ -1,5 +1,6 @@
 import ConfirmDialog from '@/components/confirm-dialog';
 import ActivityTimeline from '@/components/internal/activity-timeline';
+import ClickableRow from '@/components/internal/clickable-row';
 import SectionCard from '@/components/section-card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -173,7 +174,11 @@ export default function ProductShow({ product, allocations, summary, activities,
                                 </thead>
                                 <tbody className="divide-outline-variant/60 divide-y">
                                     {allocations.map((allocation) => (
-                                        <tr key={allocation.ulid} className="text-body-md hover:bg-surface-container-low/60">
+                                        <ClickableRow
+                                            key={allocation.ulid}
+                                            href={route('internal.collaboration.show', allocation.collaboration.ulid)}
+                                            className="text-body-md"
+                                        >
                                             <td className="px-4 py-3">
                                                 <Link
                                                     href={route('internal.collaboration.show', allocation.collaboration.ulid)}
@@ -200,7 +205,7 @@ export default function ProductShow({ product, allocations, summary, activities,
                                             <td className="text-on-surface tabular px-4 py-3 text-right font-semibold whitespace-nowrap">
                                                 {formatRupiah(allocation.total_value)}
                                             </td>
-                                        </tr>
+                                        </ClickableRow>
                                     ))}
                                 </tbody>
                             </table>
