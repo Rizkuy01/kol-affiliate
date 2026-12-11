@@ -74,7 +74,11 @@ function parseDate(value: string): Date {
     return new Date(y, m - 1, d);
 }
 
-function bucketLabel(bucket: { start: string; end: string }, grouping: 'week' | 'month'): string {
+export type PeriodGrouping = 'day' | 'week' | 'month';
+
+const GROUPING_LABEL: Record<PeriodGrouping, string> = { day: 'hari', week: 'minggu', month: 'bulan' };
+
+function bucketLabel(bucket: { start: string; end: string }, grouping: PeriodGrouping): string {
     const start = parseDate(bucket.start);
     if (grouping === 'month') {
         return `${MONTHS[start.getMonth()]} ${String(start.getFullYear()).slice(2)}`;
@@ -104,7 +108,7 @@ export function PeriodColumns({
     total: number;
     unit: string;
     buckets: PeriodBucket[];
-    grouping: 'week' | 'month';
+    grouping: PeriodGrouping;
 }) {
     const [active, setActive] = useState<number | null>(null);
     const max = Math.max(1, ...buckets.map((b) => b.value));
@@ -127,7 +131,7 @@ export function PeriodColumns({
                             <span className="text-on-surface font-medium">{formatNumber(current.value)}</span> {unit} · {bucketRange(current)}
                         </>
                     ) : (
-                        <span>Arahkan ke kolom untuk detail · per {grouping === 'week' ? 'minggu' : 'bulan'}</span>
+                        <span>Arahkan ke kolom untuk detail · per {GROUPING_LABEL[grouping]}</span>
                     )}
                 </p>
 
@@ -165,7 +169,10 @@ export function PeriodColumns({
                 </div>
                 <div className="mt-1.5 flex gap-1" aria-hidden="true">
                     {buckets.map((bucket, index) => (
-                        <span key={bucket.start} className="text-on-surface-variant min-w-0 flex-1 truncate text-center text-[11px] leading-4">
+                        <span
+                            key={bucket.start}
+                            className="text-on-surface-variant flex min-w-0 flex-1 justify-center overflow-visible text-[11px] leading-4 whitespace-nowrap"
+                        >
                             {index % showEvery === 0 ? bucketLabel(bucket, grouping) : ''}
                         </span>
                     ))}

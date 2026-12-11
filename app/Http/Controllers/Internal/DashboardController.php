@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Internal;
 use App\Domain\Campaign\Models\Campaign;
 use App\Domain\Dashboard\AdminDashboard;
 use App\Domain\Dashboard\DashboardFilters;
+use App\Domain\Dashboard\SuperadminDashboard;
 use App\Domain\Talent\Enums\TalentStatus;
 use App\Domain\Talent\Models\Talent;
 use App\Domain\User\Enums\Role;
@@ -15,8 +16,8 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Dashboard sesuai role (FR-DSH-01..05). Bagian Admin sudah tersedia; bagian
- * Finance, Management, dan Superadmin menyusul.
+ * Dashboard sesuai role (FR-DSH-01..05). Bagian Admin dan Superadmin sudah
+ * tersedia; bagian Finance dan Management menyusul.
  */
 class DashboardController extends Controller
 {
@@ -24,6 +25,8 @@ class DashboardController extends Controller
     {
         $user = $request->user();
         $isAdmin = $user->hasRole(Role::Admin->value);
+        // Superadmin hanya melihat kondisi sistem (FR-DSH-04), bukan data operasional.
+        $isSuperadmin = $user->hasRole(Role::Superadmin->value);
 
         $filters = null;
         if ($isAdmin) {
@@ -37,7 +40,8 @@ class DashboardController extends Controller
         }
 
         return Inertia::render('internal/dashboard', [
-            'talentStats' => ! $isAdmin && $user->can('viewAny', Talent::class) ? $this->talentStats() : null,
+            'talentStats' => ! $isAdmin && ! $isSuperadmin && $user->can('viewAny', Talent::class) ? $this->talentStats() : null,
+            'system' => $isSuperadmin ? (new SuperadminDashboard)->toArray() : null,
             'admin' => $filters ? (new AdminDashboard($filters))->toArray() : null,
             'filters' => $filters?->toArray(),
             'filterOptions' => $filters ? $this->filterOptions() : null,

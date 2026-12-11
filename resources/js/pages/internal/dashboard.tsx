@@ -1,5 +1,6 @@
 import { PeriodColumns, StatusBars, type StatusBarItem } from '@/components/internal/dashboard/charts';
 import DashboardFilterBar, { type DashboardFilterValues } from '@/components/internal/dashboard/dashboard-filter-bar';
+import SystemSection, { type SystemData } from '@/components/internal/dashboard/system-section';
 import SectionCard, { SECTION_TONES } from '@/components/section-card';
 import StatCard from '@/components/stat-card';
 import { Button } from '@/components/ui/button';
@@ -66,6 +67,8 @@ interface Props {
     /** Null untuk Admin (diganti ringkasan operasional) atau jika tidak memiliki `talents.view`. */
     talentStats: { total: number; active: number; prospect: number; portal: number } | null;
     admin: AdminData | null;
+    /** Hanya untuk Superadmin. */
+    system: SystemData | null;
     filters: DashboardFilterValues | null;
     filterOptions: { campaigns: Option[]; pics: Option[] } | null;
 }
@@ -74,7 +77,7 @@ interface Props {
  * Dashboard sesuai role (FR-DSH-01..05). Bagian Admin: kondisi saat ini,
  * daftar perlu tindakan, hasil periode, dan sebaran status.
  */
-export default function Dashboard({ talentStats, admin, filters, filterOptions }: Props) {
+export default function Dashboard({ talentStats, admin, system, filters, filterOptions }: Props) {
     const { auth } = usePage<AuthenticatedSharedData>().props;
     const can = useCan();
     const today = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
@@ -114,6 +117,8 @@ export default function Dashboard({ talentStats, admin, filters, filterOptions }
                     <StatCard icon={UserRoundCheck} label="Terhubung ke portal" value={talentStats.portal} tone="violet" />
                 </div>
             )}
+
+            {system && <SystemSection data={system} />}
 
             {admin && filters && filterOptions && <AdminSection data={admin} filters={filters} options={filterOptions} />}
 

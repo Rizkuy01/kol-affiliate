@@ -10,6 +10,8 @@ use App\Domain\Shipment\Models\Shipment;
 use App\Domain\Talent\Enums\TalentStatus;
 use App\Domain\Talent\Models\Talent;
 use App\Domain\User\Enums\Role;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 
 it('menampilkan ringkasan talent per status untuk role non-admin', function () {
@@ -118,4 +120,41 @@ it('menolak rentang tanggal terbalik', function () {
     $this->actingAs(userWithRole(Role::Admin))
         ->get('/app?dari=2026-03-10&sampai=2026-03-01')
         ->assertSessionHasErrors('sampai');
+});
+
+it('menampilkan kondisi sistem untuk Superadmin tanpa data operasional', function () {
+    userWithRole(Role::Admin);
+    userWithRole(Role::Finance, ['is_active' => false]);
+    DB::table('failed_jobs')->insert([
+        'uuid' => (string) Str::uuid(),
+        'connection' => 'database',
+        'queue' => 'default',
+        'payload' => json_encode(['displayName' => 'App\\Notifications\\Contoh']),
+        'exception' => "RuntimeException: SMTP tidak dapat dihubungi\n#0 trace",
+        'failed_at' => now(),
+    ]);
+    $this->post('/login', ['email' => 'tidak.ada@kol.test', 'password' => 'salah']);
+
+    $this->actingAs(userWithRole(Role::Superadmin))
+        ->get('/app')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('admin', null)
+            ->where('talentStats', null)
+            ->where('system.users.internal_active', 2)
+            ->where('system.users.internal_inactive', 1)
+            ->where('system.users.roles', fn ($roles) => collect($roles)->firstWhere('value', 'finance')['inactive'] === 1)
+            ->where('system.queue.failed_total', 1)
+            ->where('system.queue.failed_recent.0.job', 'Contoh')
+            ->where('system.queue.failed_recent.0.error', 'RuntimeException: SMTP tidak dapat dihubungi')
+            ->where('system.backup.configured', false)
+            ->where('system.logins.failed', 1)
+            ->where('system.logins.recent_failed.0.email', 'tidak.ada@kol.test')
+            ->has('system.logins.series', 14)
+        );
+});
+
+it('dashboard sistem tidak diberikan ke role lain', function () {
+    $this->actingAs(userWithRole(Role::Admin))->get('/app')->assertInertia(fn (Assert $page) => $page->where('system', null));
+    $this->actingAs(userWithRole(Role::Management))->get('/app')->assertInertia(fn (Assert $page) => $page->where('system', null));
 });
