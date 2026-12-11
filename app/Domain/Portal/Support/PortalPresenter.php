@@ -13,6 +13,7 @@ use App\Domain\Payment\Models\PaymentRequest;
 use App\Domain\Payment\Models\PaymentTerm;
 use App\Domain\Product\Models\ProductAllocation;
 use App\Domain\Shipment\Enums\ShipmentStatus;
+use App\Domain\Shipment\Models\ReceiptConfirmation;
 use App\Domain\Shipment\Models\Shipment;
 use App\Domain\Shipment\Models\ShipmentItem;
 use App\Domain\Shipment\Support\ShipmentPresenter;
@@ -101,6 +102,30 @@ final class PortalPresenter
                 'quantity' => $item->quantity,
             ])->values()->all(),
             'collaboration' => self::collaborationRef($shipment->collaboration),
+            'confirmation' => self::receiptConfirmation($shipment),
+            'can_confirm' => $shipment->status === ShipmentStatus::InTransit
+                && $shipment->latestReceiptConfirmation?->status !== ReceiptConfirmation::STATUS_PENDING,
+        ];
+    }
+
+    /**
+     * Konfirmasi terima terakhir. Konfirmasi terverifikasi tidak perlu ditampilkan lagi:
+     * statusnya sudah tercermin sebagai Diterima.
+     *
+     * @return array<string, mixed>|null
+     */
+    private static function receiptConfirmation(Shipment $shipment): ?array
+    {
+        $confirmation = $shipment->latestReceiptConfirmation;
+        if (! $confirmation || $confirmation->status === ReceiptConfirmation::STATUS_VERIFIED) {
+            return null;
+        }
+
+        return [
+            'status' => $confirmation->status,
+            'received_at' => $confirmation->received_at->toDateString(),
+            'confirmed_at' => $confirmation->confirmed_at->toIso8601String(),
+            'review_note' => $confirmation->status === ReceiptConfirmation::STATUS_REJECTED ? $confirmation->review_note : null,
         ];
     }
 

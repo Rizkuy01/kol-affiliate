@@ -57,6 +57,15 @@ export interface PortalShipment {
     address_text: string;
     items: { name: string; quantity: number }[];
     collaboration: PortalCollaborationRef;
+    confirmation: PortalReceiptConfirmation | null;
+    can_confirm: boolean;
+}
+
+export interface PortalReceiptConfirmation {
+    status: 'pending' | 'rejected';
+    received_at: string;
+    confirmed_at: string;
+    review_note: string | null;
 }
 
 export type PortalDeliverableGroup = 'todo' | 'waiting' | 'done';

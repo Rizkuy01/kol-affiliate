@@ -101,6 +101,8 @@ Route::prefix('app')
             Route::post('{shipment}/bukti', [ShipmentController::class, 'storeProof'])->middleware('throttle:30,1')->name('bukti.store');
             Route::get('{shipment}/bukti/{attachment}', [ShipmentController::class, 'downloadProof'])->name('bukti.download');
             Route::delete('{shipment}/bukti/{attachment}', [ShipmentController::class, 'destroyProof'])->name('bukti.destroy');
+            Route::post('{shipment}/konfirmasi/{confirmation}/verifikasi', [ShipmentController::class, 'verifyConfirmation'])->name('konfirmasi.verifikasi');
+            Route::post('{shipment}/konfirmasi/{confirmation}/tolak', [ShipmentController::class, 'rejectConfirmation'])->name('konfirmasi.tolak');
         });
 
         // Konten (FR-CNT). Otorisasi rinci di DeliverablePolicy.

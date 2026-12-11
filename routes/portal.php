@@ -7,6 +7,7 @@ use App\Http\Controllers\Portal\CollaborationController;
 use App\Http\Controllers\Portal\DeliverableController;
 use App\Http\Controllers\Portal\HomeController;
 use App\Http\Controllers\Portal\PaymentController;
+use App\Http\Controllers\Portal\ShipmentController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -33,6 +34,8 @@ Route::prefix('portal')
         Route::get('konten', [DeliverableController::class, 'index'])->name('konten');
         Route::get('konten/{deliverable}', [DeliverableController::class, 'show'])->name('konten.show');
         Route::get('pembayaran', [PaymentController::class, 'index'])->name('pembayaran');
+        Route::post('pengiriman/{shipment}/konfirmasi', [ShipmentController::class, 'confirm'])
+            ->middleware('throttle:20,1')->name('pengiriman.konfirmasi');
 
         // Menu yang modulnya belum dibuat (SRS §6.2).
         foreach (['profil'] as $page) {

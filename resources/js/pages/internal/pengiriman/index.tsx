@@ -18,7 +18,7 @@ import { cn } from '@/lib/utils';
 import { type Option, type Paginated } from '@/types';
 import { type ShipmentListItem, type ShipmentStatus } from '@/types/shipment';
 import { Head, Link } from '@inertiajs/react';
-import { CircleCheckBig, Clock, PackageOpen, RefreshCw, Search, TriangleAlert, Truck, X } from 'lucide-react';
+import { CircleCheckBig, Clock, PackageCheck, PackageOpen, RefreshCw, Search, TriangleAlert, Truck, X } from 'lucide-react';
 import { type FormEventHandler, useEffect, useMemo, useState } from 'react';
 
 interface Filters {
@@ -27,6 +27,7 @@ interface Filters {
     ekspedisi: string;
     pic: string;
     macet: string;
+    konfirmasi: string;
     dari: string;
     sampai: string;
 }
@@ -34,7 +35,7 @@ interface Filters {
 interface Props {
     shipments: Paginated<ShipmentListItem>;
     filters: Filters;
-    summary: { preparing: number; in_transit: number; stuck: number; problem: number; delivered_this_month: number };
+    summary: { preparing: number; in_transit: number; stuck: number; awaiting_confirmation: number; problem: number; delivered_this_month: number };
     stuckDays: number;
     statuses: Option[];
     couriers: Option[];
@@ -115,19 +116,35 @@ export default function ShipmentIndex({
                         options={[{ value: '', label: 'Semua' }, ...statuses]}
                         value={form.status}
                         onChange={(v) => setFilter('status', v)}
-                        className="self-start"
+                        className="min-w-0 self-start md:self-auto"
                     />
-                    <Button
-                        type="button"
-                        variant={form.macet === '1' ? 'default' : 'outline'}
-                        size="sm"
-                        aria-pressed={form.macet === '1'}
-                        onClick={() => setFilter('macet', form.macet === '1' ? '' : '1')}
-                        className="self-start"
-                    >
-                        <Clock />
-                        Hanya yang macet
-                    </Button>
+                    <div className="flex flex-wrap gap-2 self-start md:shrink-0 md:flex-nowrap">
+                        <Button
+                            type="button"
+                            variant={form.konfirmasi === '1' ? 'default' : 'outline'}
+                            size="sm"
+                            aria-pressed={form.konfirmasi === '1'}
+                            onClick={() => setFilter('konfirmasi', form.konfirmasi === '1' ? '' : '1')}
+                        >
+                            <PackageCheck />
+                            Menunggu verifikasi
+                            {summary.awaiting_confirmation > 0 && (
+                                <span className="bg-error tabular rounded-full px-1.5 text-[11px] leading-4 font-semibold text-white">
+                                    {summary.awaiting_confirmation}
+                                </span>
+                            )}
+                        </Button>
+                        <Button
+                            type="button"
+                            variant={form.macet === '1' ? 'default' : 'outline'}
+                            size="sm"
+                            aria-pressed={form.macet === '1'}
+                            onClick={() => setFilter('macet', form.macet === '1' ? '' : '1')}
+                        >
+                            <Clock />
+                            Hanya yang macet
+                        </Button>
+                    </div>
                 </div>
 
                 <form onSubmit={submitSearch} className="grid gap-3 px-4 pb-4 md:grid-cols-2 md:px-5 xl:grid-cols-[1fr_auto_180px_180px]">

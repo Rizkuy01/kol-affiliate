@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 /**
@@ -138,6 +139,26 @@ class Shipment extends Model
     public function receiptConfirmations(): HasMany
     {
         return $this->hasMany(ReceiptConfirmation::class)->latest('id');
+    }
+
+    /**
+     * Konfirmasi terakhir dari talent, apa pun statusnya.
+     *
+     * @return HasOne<ReceiptConfirmation, $this>
+     */
+    public function latestReceiptConfirmation(): HasOne
+    {
+        return $this->hasOne(ReceiptConfirmation::class)->latestOfMany();
+    }
+
+    /**
+     * Konfirmasi dari talent yang belum diverifikasi (paling banyak satu).
+     *
+     * @return HasOne<ReceiptConfirmation, $this>
+     */
+    public function pendingReceiptConfirmation(): HasOne
+    {
+        return $this->hasOne(ReceiptConfirmation::class)->where('status', ReceiptConfirmation::STATUS_PENDING);
     }
 
     /**

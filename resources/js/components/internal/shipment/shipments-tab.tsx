@@ -182,7 +182,7 @@ export default function ShipmentsTab({ collaboration, shipments, allocations, fo
     );
 }
 
-export function StatusBadges({ shipment }: { shipment: Pick<ShipmentSummary, 'status' | 'is_stuck' | 'stuck_days'> }) {
+export function StatusBadges({ shipment }: { shipment: Pick<ShipmentSummary, 'status' | 'is_stuck' | 'stuck_days' | 'awaiting_confirmation'> }) {
     return (
         <>
             <Badge variant={shipment.status.badge} dot>
@@ -191,6 +191,11 @@ export function StatusBadges({ shipment }: { shipment: Pick<ShipmentSummary, 'st
             {shipment.is_stuck && (
                 <Badge variant="warning" title={`Status tidak berubah selama ${shipment.stuck_days} hari`}>
                     Macet {shipment.stuck_days} hari
+                </Badge>
+            )}
+            {shipment.awaiting_confirmation && (
+                <Badge variant="secondary" title="Talent sudah mengonfirmasi diterima di portal">
+                    Menunggu verifikasi
                 </Badge>
             )}
         </>

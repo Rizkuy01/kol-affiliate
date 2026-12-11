@@ -9,6 +9,7 @@ use App\Domain\Notification\Support\Notifier;
 use App\Domain\Shared\Actions\StoreAttachment;
 use App\Domain\Shared\Enums\DocumentCategory;
 use App\Domain\Shipment\Enums\ShipmentStatus;
+use App\Domain\Shipment\Models\ReceiptConfirmation;
 use App\Domain\Shipment\Models\Shipment;
 use App\Domain\Shipment\Models\ShipmentStatusHistory;
 use App\Models\User;
@@ -34,7 +35,7 @@ class ChangeShipmentStatus
     ) {}
 
     /**
-     * @param  array{note?: string|null, awb_number?: string|null, shipped_at?: string|null, received_at?: string|null, proof?: UploadedFile|null}  $data
+     * @param  array{note?: string|null, awb_number?: string|null, shipped_at?: string|null, received_at?: string|null, proof?: UploadedFile|null, source?: string}  $data
      */
     public function handle(Shipment $shipment, ShipmentStatus $to, array $data, ?User $user): Shipment
     {
@@ -90,7 +91,7 @@ class ChangeShipmentStatus
                 'to_status' => $to,
                 'note' => $note,
                 'is_correction' => $correction,
-                'source' => ShipmentStatusHistory::SOURCE_MANUAL,
+                'source' => $data['source'] ?? ShipmentStatusHistory::SOURCE_MANUAL,
                 'changed_by' => $user?->id,
                 'changed_at' => $now,
             ]);
@@ -103,6 +104,15 @@ class ChangeShipmentStatus
             if ($to === ShipmentStatus::Delivered && $proof instanceof UploadedFile) {
                 $attachment = $this->attachments->handle($shipment, 'shipment', $proof, DocumentCategory::ReceiptProof, $user);
                 $this->recorder->action($shipment, 'proof_uploaded', 'Bukti terima diunggah', ['file' => $attachment->original_name]);
+            }
+
+            // Diterima dicatat manual: konfirmasi talent yang masih menunggu ikut dianggap terverifikasi.
+            if ($to === ShipmentStatus::Delivered) {
+                $shipment->receiptConfirmations()->where('status', ReceiptConfirmation::STATUS_PENDING)->update([
+                    'status' => ReceiptConfirmation::STATUS_VERIFIED,
+                    'reviewed_by' => $user?->id,
+                    'reviewed_at' => $now,
+                ]);
             }
 
             $this->notify($shipment, $from, $to, $correction, $user);

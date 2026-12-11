@@ -3,6 +3,7 @@ import InputError from '@/components/input-error';
 import ActivityTimeline from '@/components/internal/activity-timeline';
 import ProductThumb from '@/components/internal/product/product-thumb';
 import AwbLink from '@/components/internal/shipment/awb-link';
+import ReceiptConfirmationCard, { type PendingReceiptConfirmation } from '@/components/internal/shipment/receipt-confirmation-card';
 import ShipmentFormDialog from '@/components/internal/shipment/shipment-form-dialog';
 import { StatusBadges } from '@/components/internal/shipment/shipments-tab';
 import StatusDialog from '@/components/internal/shipment/status-dialog';
@@ -49,6 +50,7 @@ interface Props {
     shipment: ShipmentDetail;
     notes: { id: number; body: string; by: string | null; at: string | null }[];
     proofs: Proof[];
+    receiptConfirmation: PendingReceiptConfirmation | null;
     nextStatuses: ShipmentStatus[];
     isFinal: boolean;
     allowsItemChanges: boolean;
@@ -62,6 +64,7 @@ export default function ShipmentShow({
     shipment,
     notes,
     proofs,
+    receiptConfirmation,
     nextStatuses,
     isFinal,
     allowsItemChanges,
@@ -173,6 +176,15 @@ export default function ShipmentShow({
                     <Field label="Tanggal diterima">{formatDate(shipment.received_at)}</Field>
                 </dl>
             </section>
+
+            {receiptConfirmation && (
+                <ReceiptConfirmationCard
+                    shipmentUlid={shipment.ulid}
+                    referenceNo={shipment.reference_no}
+                    confirmation={receiptConfirmation}
+                    canReview={can.changeStatus}
+                />
+            )}
 
             <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
                 <div className="flex min-w-0 flex-col gap-6">

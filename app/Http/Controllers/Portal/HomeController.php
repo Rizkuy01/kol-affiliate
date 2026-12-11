@@ -57,7 +57,7 @@ class HomeController extends PortalController
             'activeCollaborations' => PortalScope::collaborations($talent)->whereIn('status', $active)->count(),
             'shipments' => PortalScope::shipments($talent)
                 ->where('status', ShipmentStatus::InTransit->value)
-                ->with(['courier', 'items.allocation.product', 'collaboration.campaign'])
+                ->with(['courier', 'items.allocation.product', 'collaboration.campaign', 'latestReceiptConfirmation'])
                 ->latest('shipped_at')
                 ->get()
                 ->map(fn (Shipment $shipment) => PortalPresenter::shipment($shipment))

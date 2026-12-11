@@ -14,8 +14,10 @@ use App\Domain\Shared\Support\PerPage;
 use App\Domain\Shared\Support\SearchTerm;
 use App\Domain\Shipment\Actions\BulkChangeShipmentStatus;
 use App\Domain\Shipment\Actions\ChangeShipmentStatus;
+use App\Domain\Shipment\Actions\ReviewReceiptConfirmation;
 use App\Domain\Shipment\Actions\SaveShipment;
 use App\Domain\Shipment\Enums\ShipmentStatus;
+use App\Domain\Shipment\Models\ReceiptConfirmation;
 use App\Domain\Shipment\Models\Shipment;
 use App\Domain\Shipment\Models\ShipmentItem;
 use App\Domain\Shipment\Models\ShipmentNote;
@@ -53,6 +55,7 @@ class ShipmentController extends Controller
             'ekspedisi' => ['nullable', 'integer'],
             'pic' => ['nullable', 'integer'],
             'macet' => ['nullable', 'boolean'],
+            'konfirmasi' => ['nullable', 'boolean'],
             'dari' => ['nullable', 'date'],
             'sampai' => ['nullable', 'date', 'after_or_equal:dari'],
         ]);
@@ -66,6 +69,7 @@ class ShipmentController extends Controller
             ->when($filters['ekspedisi'] ?? null, fn (Builder $q, int $id) => $q->where('courier_id', $id))
             ->when($filters['pic'] ?? null, fn (Builder $q, int $id) => $q->whereHas('collaboration', fn (Builder $c) => $c->where('pic_user_id', $id)))
             ->when($filters['macet'] ?? false, fn (Builder $q) => $q->stuck())
+            ->when($filters['konfirmasi'] ?? false, fn (Builder $q) => $q->has('pendingReceiptConfirmation'))
             // Periode memakai tanggal kirim; pengiriman yang belum dikirim memakai tanggal dibuat.
             ->when($filters['dari'] ?? null, fn (Builder $q, string $date) => $q->whereRaw('COALESCE(shipped_at, DATE(created_at)) >= ?', [$date]))
             ->when($filters['sampai'] ?? null, fn (Builder $q, string $date) => $q->whereRaw('COALESCE(shipped_at, DATE(created_at)) <= ?', [$date]))
@@ -89,6 +93,7 @@ class ShipmentController extends Controller
                 'ekspedisi' => (string) ($filters['ekspedisi'] ?? ''),
                 'pic' => (string) ($filters['pic'] ?? ''),
                 'macet' => ($filters['macet'] ?? false) ? '1' : '',
+                'konfirmasi' => ($filters['konfirmasi'] ?? false) ? '1' : '',
                 'dari' => $filters['dari'] ?? '',
                 'sampai' => $filters['sampai'] ?? '',
             ],
@@ -96,6 +101,7 @@ class ShipmentController extends Controller
                 'preparing' => $count(ShipmentStatus::Packing, ShipmentStatus::Ready),
                 'in_transit' => $count(ShipmentStatus::InTransit),
                 'stuck' => $base()->stuck()->count(),
+                'awaiting_confirmation' => $base()->has('pendingReceiptConfirmation')->count(),
                 'problem' => $count(ShipmentStatus::Failed, ShipmentStatus::Returned),
                 'delivered_this_month' => $base()->where('status', ShipmentStatus::Delivered->value)
                     ->whereBetween('received_at', [CarbonImmutable::now()->startOfMonth()->toDateString(), CarbonImmutable::now()->endOfMonth()->toDateString()])
@@ -122,6 +128,7 @@ class ShipmentController extends Controller
             'notes.author',
             'attachments.uploader',
             'creator',
+            'pendingReceiptConfirmation.user',
         ]);
         $user = $request->user();
         $collaboration = $shipment->collaboration;
@@ -165,6 +172,7 @@ class ShipmentController extends Controller
                 'created_at' => $file->created_at?->toIso8601String(),
                 'url' => route('internal.pengiriman.bukti.download', [$shipment, $file->ulid]),
             ])->values(),
+            'receiptConfirmation' => $this->confirmationProps($shipment),
             'nextStatuses' => array_map(fn (ShipmentStatus $s) => ShipmentPresenter::status($s), $shipment->status->nextStatuses()),
             'isFinal' => $shipment->status->isFinal(),
             'allowsItemChanges' => $shipment->status->allowsItemChanges(),
@@ -287,6 +295,57 @@ class ShipmentController extends Controller
         $recorder->action($shipment, 'note_added', 'Catatan kendala/follow-up ditambahkan');
 
         return back()->with('success', 'Catatan ditambahkan.');
+    }
+
+    public function verifyConfirmation(Request $request, Shipment $shipment, ReceiptConfirmation $confirmation, ReviewReceiptConfirmation $review): RedirectResponse
+    {
+        Gate::authorize('changeStatus', $shipment);
+
+        $review->verify($shipment, $confirmation, $request->user());
+
+        return back()->with('success', 'Penerimaan diverifikasi. Status pengiriman menjadi Diterima.');
+    }
+
+    public function rejectConfirmation(Request $request, Shipment $shipment, ReceiptConfirmation $confirmation, ReviewReceiptConfirmation $review): RedirectResponse
+    {
+        Gate::authorize('changeStatus', $shipment);
+
+        $data = $request->validate(['reason' => ['required', 'string', 'max:1000']], ['reason.required' => 'Alasan penolakan wajib diisi.']);
+        $review->reject($shipment, $confirmation, trim($data['reason']), $request->user());
+
+        return back()->with('success', 'Konfirmasi ditolak. Talent sudah diberi tahu.');
+    }
+
+    /**
+     * Konfirmasi terima dari talent yang menunggu verifikasi.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function confirmationProps(Shipment $shipment): ?array
+    {
+        $confirmation = $shipment->pendingReceiptConfirmation;
+        if (! $confirmation) {
+            return null;
+        }
+
+        $photo = $confirmation->attachment_id
+            ? $shipment->attachments->firstWhere('id', $confirmation->attachment_id)
+            : null;
+
+        return [
+            'id' => $confirmation->id,
+            'received_at' => $confirmation->received_at->toDateString(),
+            'confirmed_at' => $confirmation->confirmed_at->toIso8601String(),
+            'note' => $confirmation->note,
+            'by' => $confirmation->user?->name,
+            'photo' => $photo ? [
+                'original_name' => $photo->original_name,
+                'mime_type' => $photo->mime_type,
+                'url' => route('internal.pengiriman.bukti.download', [$shipment, $photo->ulid]),
+            ] : null,
+            // Verifikasi hanya mengubah status dari Dalam pengiriman; selain itu tim memutuskan manual.
+            'can_verify' => $shipment->status === ShipmentStatus::InTransit,
+        ];
     }
 
     public function storeProof(Request $request, Shipment $shipment, StoreAttachment $store, ActivityRecorder $recorder): RedirectResponse

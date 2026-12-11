@@ -21,7 +21,7 @@ class ShipmentPresenter
      *
      * @var list<string>
      */
-    public const SUMMARY_RELATIONS = ['courier', 'items.allocation.product', 'collaboration.talent', 'collaboration.pic'];
+    public const SUMMARY_RELATIONS = ['courier', 'items.allocation.product', 'collaboration.talent', 'collaboration.pic', 'pendingReceiptConfirmation'];
 
     /**
      * @return array<string, mixed>
@@ -33,6 +33,8 @@ class ShipmentPresenter
             'reference_no' => $shipment->reference_no,
             'status' => self::status($shipment->status),
             'is_stuck' => $shipment->isStuck(),
+            // Talent sudah mengonfirmasi diterima di portal; menunggu verifikasi tim.
+            'awaiting_confirmation' => $shipment->pendingReceiptConfirmation !== null,
             'stuck_days' => $shipment->stuckDays(),
             'courier' => $shipment->courier?->name,
             'awb_number' => $shipment->awb_number,

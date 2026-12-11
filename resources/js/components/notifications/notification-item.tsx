@@ -11,6 +11,7 @@ import {
     Handshake,
     MessageSquareText,
     PackageCheck,
+    PackageSearch,
     PackageX,
     Receipt,
     Timer,
@@ -37,6 +38,7 @@ const META: Record<string, { icon: LucideIcon; tone: Tone }> = {
     'N-11': { icon: Truck, tone: 'sky' },
     'N-12': { icon: FilePenLine, tone: 'rose' },
     'N-13': { icon: UserRoundPen, tone: 'violet' },
+    'N-14': { icon: PackageSearch, tone: 'amber' },
 };
 
 const TONES: Record<Tone, string> = {

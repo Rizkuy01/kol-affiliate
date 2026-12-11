@@ -20,6 +20,7 @@ export interface ShipmentSummary {
     reference_no: string;
     status: ShipmentStatus;
     is_stuck: boolean;
+    awaiting_confirmation: boolean;
     stuck_days: number | null;
     courier: string | null;
     awb_number: string | null;

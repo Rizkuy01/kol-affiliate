@@ -1,11 +1,12 @@
 import { useCopy } from '@/components/internal/shipment/awb-link';
 import { PortalField } from '@/components/portal/portal-ui';
+import ReceiptConfirmSheet from '@/components/portal/receipt-confirm-sheet';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { formatDate } from '@/lib/format';
 import { type PortalShipment } from '@/types/portal';
-import { Check, Copy, ExternalLink, Package } from 'lucide-react';
-import { type ReactNode } from 'react';
+import { Check, CircleAlert, Copy, ExternalLink, Hourglass, Package, PackageCheck } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
 
 /** Kartu pengiriman di portal (FR-PTL-04): ekspedisi, resi + lacak, status, tanggal. */
 export default function ShipmentCard({
@@ -19,6 +20,8 @@ export default function ShipmentCard({
 }) {
     const { copied, copy } = useCopy(shipment.awb_number);
     const totalItems = shipment.items.reduce((sum, item) => sum + item.quantity, 0);
+    const [confirming, setConfirming] = useState(false);
+    const confirmation = shipment.confirmation;
 
     return (
         <article className="panel flex flex-col gap-3.5 p-4">
@@ -91,6 +94,31 @@ export default function ShipmentCard({
                 <p className="text-body-sm text-on-surface-variant -mt-1">
                     Saat melacak, resi disalin otomatis. Tempel di kolom lacak situs {shipment.courier ?? 'ekspedisi'}.
                 </p>
+            )}
+
+            {confirmation?.status === 'pending' && (
+                <div className="bg-primary-soft text-on-primary-soft flex gap-2.5 rounded-xl px-3.5 py-3" role="status">
+                    <Hourglass className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                    <p className="text-body-md">Konfirmasi terkirim (diterima {formatDate(confirmation.received_at)}). Menunggu dicek tim.</p>
+                </div>
+            )}
+            {confirmation?.status === 'rejected' && shipment.can_confirm && (
+                <div className="bg-warning-container text-on-warning-container flex gap-2.5 rounded-xl px-3.5 py-3">
+                    <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                    <div className="text-body-md min-w-0">
+                        <p className="font-medium">Konfirmasi sebelumnya belum bisa diterima tim</p>
+                        {confirmation.review_note && <p className="whitespace-pre-line">{confirmation.review_note}</p>}
+                    </div>
+                </div>
+            )}
+            {shipment.can_confirm && (
+                <>
+                    <Button className="h-12 text-base" onClick={() => setConfirming(true)}>
+                        <PackageCheck />
+                        {confirmation?.status === 'rejected' ? 'Konfirmasi ulang' : 'Paket sudah diterima'}
+                    </Button>
+                    <ReceiptConfirmSheet shipment={shipment} open={confirming} onClose={() => setConfirming(false)} />
+                </>
             )}
 
             {footer}

@@ -27,6 +27,9 @@ class ShipmentStatusHistory extends Model
 
     public const SOURCE_API = 'api';
 
+    /** Diterima berdasarkan konfirmasi talent di portal yang diverifikasi tim. */
+    public const SOURCE_TALENT = 'talent';
+
     public $timestamps = false;
 
     /**
