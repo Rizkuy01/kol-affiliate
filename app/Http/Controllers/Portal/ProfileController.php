@@ -3,19 +3,22 @@
 namespace App\Http\Controllers\Portal;
 
 use App\Domain\ActivityLog\ActivityRecorder;
+use App\Domain\MasterData\Models\Platform;
 use App\Domain\Portal\Actions\UpdateTalentProfile;
 use App\Domain\Talent\Models\TalentAddress;
 use App\Domain\Talent\Models\TalentSocialAccount;
 use App\Http\Requests\Internal\TalentRequest;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
 use Inertia\Response;
 
 /**
  * Profil di portal (FR-PTL-09/10): talent dapat mengubah nomor telepon, alamat pengiriman,
- * dan password. Data lain (nama, email, rekening, akun sosial) diubah lewat tim.
+ * akun sosial media, dan password. Nama, email, dan rekening diubah lewat tim.
  */
 class ProfileController extends PortalController
 {
@@ -31,9 +34,11 @@ class ProfileController extends PortalController
                 'types' => array_values(array_filter([$talent->is_kol ? 'KOL' : null, $talent->is_affiliate ? 'Affiliate' : null])),
                 'social_accounts' => $talent->socialAccounts->map(fn (TalentSocialAccount $account) => [
                     'id' => $account->id,
+                    'platform_id' => $account->platform_id,
                     'platform' => $account->platform?->name,
                     'username' => $account->username,
                     'url' => $account->url,
+                    'followers' => $account->followers,
                 ])->values(),
             ],
             'addresses' => $talent->addresses
@@ -50,6 +55,13 @@ class ProfileController extends PortalController
                     'is_primary' => $address->is_primary,
                 ])->values(),
             'maxAddresses' => UpdateTalentProfile::MAX_ADDRESSES,
+            'maxSocialAccounts' => UpdateTalentProfile::MAX_SOCIAL_ACCOUNTS,
+            'platforms' => Platform::query()
+                ->where(fn (Builder $q) => $q->where('is_active', true)->orWhereIn('id', $talent->socialAccounts->pluck('platform_id')))
+                ->orderBy('name')
+                ->get(['id', 'name'])
+                ->map(fn (Platform $platform) => ['value' => (string) $platform->id, 'label' => $platform->name])
+                ->values(),
         ]);
     }
 
@@ -99,6 +111,29 @@ class ProfileController extends PortalController
         return back()->with('success', 'Alamat dihapus.');
     }
 
+    public function storeSocialAccount(Request $request, UpdateTalentProfile $update): RedirectResponse
+    {
+        $update->saveSocialAccount($this->talent($request), null, $this->validatedSocialAccount($request), $request->user());
+
+        return back()->with('success', 'Akun sosial media ditambahkan.');
+    }
+
+    public function updateSocialAccount(Request $request, int $account, UpdateTalentProfile $update): RedirectResponse
+    {
+        $talent = $this->talent($request);
+        $update->saveSocialAccount($talent, $talent->socialAccounts()->findOrFail($account), $this->validatedSocialAccount($request), $request->user());
+
+        return back()->with('success', 'Akun sosial media disimpan.');
+    }
+
+    public function destroySocialAccount(Request $request, int $account, UpdateTalentProfile $update): RedirectResponse
+    {
+        $talent = $this->talent($request);
+        $update->deleteSocialAccount($talent, $talent->socialAccounts()->findOrFail($account), $request->user());
+
+        return back()->with('success', 'Akun sosial media dihapus.');
+    }
+
     public function updatePassword(Request $request, ActivityRecorder $recorder): RedirectResponse
     {
         $validated = $request->validate([
@@ -110,6 +145,27 @@ class ProfileController extends PortalController
         $recorder->auth('password_changed', 'Password diubah', $request->user(), ['ip' => $request->ip()]);
 
         return back()->with('success', 'Password berhasil diubah.');
+    }
+
+    /**
+     * @return array{platform_id: int, username: string, url?: string|null, followers?: int|null}
+     */
+    private function validatedSocialAccount(Request $request): array
+    {
+        return $request->validate([
+            'platform_id' => ['required', 'integer', Rule::exists('platforms', 'id')],
+            'username' => ['required', 'string', 'max:100', 'regex:/^@?[A-Za-z0-9._-]+$/'],
+            'url' => ['nullable', 'url:http,https', 'max:255'],
+            'followers' => ['nullable', 'integer', 'min:0', 'max:9999999999'],
+        ], [
+            'username.regex' => 'Username hanya boleh berisi huruf, angka, titik, garis bawah, atau tanda hubung.',
+            'url.url' => 'Link profil harus diawali https://',
+        ], [
+            'platform_id' => 'Platform',
+            'username' => 'Username',
+            'url' => 'Link profil',
+            'followers' => 'Jumlah followers',
+        ]);
     }
 
     /**

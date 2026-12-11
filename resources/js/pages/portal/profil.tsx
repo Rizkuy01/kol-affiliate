@@ -7,9 +7,10 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
+import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
 import PortalLayout from '@/layouts/portal-layout';
-import { formatPhone } from '@/lib/format';
+import { formatNumber, formatPhone } from '@/lib/format';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import { AtSign, ChevronRight, KeyRound, LogOut, MapPin, Pencil, Phone, Plus, ShieldCheck, Star, Trash2 } from 'lucide-react';
 import { useEffect, useState, type FormEventHandler } from 'react';
@@ -32,19 +33,44 @@ interface Props {
         email: string;
         phone: string | null;
         types: string[];
-        social_accounts: { id: number; platform: string | null; username: string; url: string | null }[];
+        social_accounts: SocialAccount[];
     };
     addresses: Address[];
     maxAddresses: number;
+    maxSocialAccounts: number;
+    platforms: { value: string; label: string }[];
+}
+
+interface SocialAccount {
+    id: number;
+    platform_id: number;
+    platform: string | null;
+    username: string;
+    url: string | null;
+    followers: number | null;
 }
 
 /** Profil talent di portal (FR-PTL-09/10): kontak, alamat pengiriman, password, privasi. */
-export default function PortalProfile({ profile, addresses, maxAddresses }: Props) {
+export default function PortalProfile({ profile, addresses, maxAddresses, maxSocialAccounts, platforms }: Props) {
     const [phoneOpen, setPhoneOpen] = useState(false);
     const [passwordOpen, setPasswordOpen] = useState(false);
     const [editing, setEditing] = useState<Address | 'new' | null>(null);
     const [deleting, setDeleting] = useState<Address | null>(null);
     const [busy, setBusy] = useState(false);
+    const [editingSocial, setEditingSocial] = useState<SocialAccount | 'new' | null>(null);
+    const [deletingSocial, setDeletingSocial] = useState<SocialAccount | null>(null);
+
+    const destroySocial = () => {
+        if (!deletingSocial) return;
+        router.delete(route('portal.profil.sosmed.destroy', deletingSocial.id), {
+            preserveScroll: true,
+            onStart: () => setBusy(true),
+            onFinish: () => {
+                setBusy(false);
+                setDeletingSocial(null);
+            },
+        });
+    };
     const addressError = usePage().props.errors?.address as string | undefined;
 
     const setPrimary = (address: Address) => router.post(route('portal.profil.alamat.utama', address.id), {}, { preserveScroll: true });
@@ -161,23 +187,50 @@ export default function PortalProfile({ profile, addresses, maxAddresses }: Prop
                 )}
             </PortalSection>
 
-            {profile.social_accounts.length > 0 && (
-                <PortalSection title="Akun sosial media">
+            <PortalSection title="Akun sosial media">
+                {profile.social_accounts.length > 0 && (
                     <ul className="panel divide-outline-variant/60 divide-y">
                         {profile.social_accounts.map((account) => (
-                            <li key={account.id} className="flex items-center gap-3 px-4 py-3">
+                            <li key={account.id} className="flex items-center gap-3 py-2 pr-2 pl-4">
                                 <AtSign className="text-on-surface-variant size-4 shrink-0" aria-hidden="true" />
-                                <span className="text-body-md text-on-surface min-w-0 flex-1 truncate">
-                                    {account.platform} · @{account.username}
-                                </span>
+                                <div className="min-w-0 flex-1">
+                                    <p className="text-body-md text-on-surface truncate">
+                                        {account.platform} · @{account.username}
+                                    </p>
+                                    {account.followers !== null && (
+                                        <p className="text-body-sm text-on-surface-variant tabular">{formatNumber(account.followers)} followers</p>
+                                    )}
+                                </div>
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    className="size-11"
+                                    onClick={() => setEditingSocial(account)}
+                                    aria-label={`Ubah ${account.platform} @${account.username}`}
+                                >
+                                    <Pencil />
+                                </Button>
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    className="text-error hover:text-error size-11"
+                                    onClick={() => setDeletingSocial(account)}
+                                    aria-label={`Hapus ${account.platform} @${account.username}`}
+                                >
+                                    <Trash2 />
+                                </Button>
                             </li>
                         ))}
                     </ul>
-                    <p className="text-body-sm text-on-surface-variant px-1">
-                        Untuk mengubah nama, email, rekening, atau akun sosial media, hubungi tim.
-                    </p>
-                </PortalSection>
-            )}
+                )}
+                {profile.social_accounts.length < maxSocialAccounts && (
+                    <Button variant="outline" className="h-12 border-dashed text-base" onClick={() => setEditingSocial('new')}>
+                        <Plus />
+                        Tambah akun sosial media
+                    </Button>
+                )}
+                <p className="text-body-sm text-on-surface-variant px-1">Untuk mengubah nama, email, atau rekening, hubungi tim.</p>
+            </PortalSection>
 
             <PortalSection title="Keamanan & privasi">
                 <div className="panel divide-outline-variant/60 flex flex-col divide-y">
@@ -206,6 +259,17 @@ export default function PortalProfile({ profile, addresses, maxAddresses }: Prop
             <PhoneSheet open={phoneOpen} onClose={() => setPhoneOpen(false)} phone={profile.phone} />
             <PasswordSheet open={passwordOpen} onClose={() => setPasswordOpen(false)} />
             <AddressSheet address={editing} onClose={() => setEditing(null)} defaultName={profile.name} defaultPhone={profile.phone} />
+            <SocialAccountSheet account={editingSocial} onClose={() => setEditingSocial(null)} platforms={platforms} />
+            <ConfirmDialog
+                open={deletingSocial !== null}
+                onOpenChange={(open) => !open && setDeletingSocial(null)}
+                title="Hapus akun sosial media?"
+                description={deletingSocial ? `${deletingSocial.platform} · @${deletingSocial.username}` : ''}
+                confirmLabel="Hapus"
+                onConfirm={destroySocial}
+                processing={busy}
+                destructive
+            />
             <ConfirmDialog
                 open={deleting !== null}
                 onOpenChange={(open) => !open && setDeleting(null)}
@@ -430,6 +494,111 @@ function AddressSheet({
                         <span className="text-body-md text-on-surface">Jadikan alamat utama</span>
                     </label>
                 )}
+            </form>
+        </PortalSheet>
+    );
+}
+
+const EMPTY_SOCIAL = { platform_id: '', username: '', url: '', followers: '' };
+
+function SocialAccountSheet({
+    account,
+    onClose,
+    platforms,
+}: {
+    account: SocialAccount | 'new' | null;
+    onClose: () => void;
+    platforms: { value: string; label: string }[];
+}) {
+    const open = account !== null;
+    const editing = account !== null && account !== 'new' ? account : null;
+    const { data, setData, post, put, processing, errors, clearErrors } = useForm({ ...EMPTY_SOCIAL });
+
+    useEffect(() => {
+        if (!open) return;
+        clearErrors();
+        setData(
+            editing
+                ? {
+                      platform_id: String(editing.platform_id),
+                      username: editing.username,
+                      url: editing.url ?? '',
+                      followers: editing.followers === null ? '' : String(editing.followers),
+                  }
+                : { ...EMPTY_SOCIAL },
+        );
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [account]);
+
+    const submit: FormEventHandler = (e) => {
+        e.preventDefault();
+        const options = { preserveScroll: true, onSuccess: () => onClose() };
+        if (editing) put(route('portal.profil.sosmed.update', editing.id), options);
+        else post(route('portal.profil.sosmed.store'), options);
+    };
+
+    return (
+        <PortalSheet
+            open={open}
+            onClose={onClose}
+            title={editing ? 'Ubah akun sosial media' : 'Tambah akun sosial media'}
+            description="Perubahan langsung dikabarkan ke tim."
+            formId="social-form"
+            submitLabel={editing ? 'Simpan' : 'Tambah akun'}
+            processing={processing}
+        >
+            <form id="social-form" onSubmit={submit} className="flex flex-col gap-4" noValidate>
+                <PortalFormField id="social-platform" label="Platform" error={errors.platform_id}>
+                    <NativeSelect
+                        id="social-platform"
+                        className="h-12 text-base"
+                        value={data.platform_id}
+                        onChange={(e) => setData('platform_id', e.target.value)}
+                        aria-invalid={Boolean(errors.platform_id)}
+                    >
+                        <option value="">Pilih platform</option>
+                        {platforms.map((platform) => (
+                            <option key={platform.value} value={platform.value}>
+                                {platform.label}
+                            </option>
+                        ))}
+                    </NativeSelect>
+                </PortalFormField>
+                <PortalFormField id="social-username" label="Username" error={errors.username}>
+                    <Input
+                        id="social-username"
+                        autoCapitalize="none"
+                        autoCorrect="off"
+                        className="h-12 text-base"
+                        placeholder="@username"
+                        value={data.username}
+                        onChange={(e) => setData('username', e.target.value)}
+                        aria-invalid={Boolean(errors.username)}
+                    />
+                </PortalFormField>
+                <PortalFormField id="social-url" label="Link profil" optional error={errors.url}>
+                    <Input
+                        id="social-url"
+                        type="url"
+                        inputMode="url"
+                        className="h-12 text-base"
+                        placeholder="https://www.instagram.com/username"
+                        value={data.url}
+                        onChange={(e) => setData('url', e.target.value)}
+                        aria-invalid={Boolean(errors.url)}
+                    />
+                </PortalFormField>
+                <PortalFormField id="social-followers" label="Jumlah followers" optional error={errors.followers}>
+                    <Input
+                        id="social-followers"
+                        inputMode="numeric"
+                        className="h-12 text-base"
+                        placeholder="mis. 12000"
+                        value={data.followers}
+                        onChange={(e) => setData('followers', e.target.value.replace(/\D/g, ''))}
+                        aria-invalid={Boolean(errors.followers)}
+                    />
+                </PortalFormField>
             </form>
         </PortalSheet>
     );

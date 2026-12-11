@@ -6,17 +6,21 @@ use App\Domain\Notification\Notifications\TalentProfileChanged;
 use App\Domain\Notification\Support\Notifier;
 use App\Domain\Talent\Models\Talent;
 use App\Domain\Talent\Models\TalentAddress;
+use App\Domain\Talent\Models\TalentSocialAccount;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Perubahan profil oleh talent dari portal (FR-PTL-09): nomor telepon dan alamat pengiriman.
+ * Perubahan profil oleh talent dari portal (FR-PTL-09): nomor telepon, alamat pengiriman,
+ * dan akun sosial media.
  * Riwayat tercatat otomatis lewat log aktivitas talent/alamat; tim diberi tahu lewat N-13.
  */
 class UpdateTalentProfile
 {
     public const MAX_ADDRESSES = 10;
+
+    public const MAX_SOCIAL_ACCOUNTS = 20;
 
     public function __construct(private readonly Notifier $notifier) {}
 
@@ -82,6 +86,43 @@ class UpdateTalentProfile
         // Pengiriman lama menyimpan salinan alamat, jadi tidak ikut berubah.
         $address->delete();
         $this->notify($talent, 'alamat pengiriman', $user);
+    }
+
+    /**
+     * @param  array{platform_id: int, username: string, url?: string|null, followers?: int|null}  $data
+     */
+    public function saveSocialAccount(Talent $talent, ?TalentSocialAccount $account, array $data, User $user): TalentSocialAccount
+    {
+        return DB::transaction(function () use ($talent, $account, $data, $user) {
+            $candidate = new TalentSocialAccount(['username' => $data['username']]);
+            $duplicate = $talent->socialAccounts()
+                ->where('platform_id', $data['platform_id'])
+                ->where('username', $candidate->username)
+                ->when($account, fn ($q) => $q->whereKeyNot($account->id))
+                ->exists();
+            if ($duplicate) {
+                throw ValidationException::withMessages(['username' => 'Akun ini sudah terdaftar.']);
+            }
+
+            if ($account) {
+                $account->update($data);
+            } else {
+                if ($talent->socialAccounts()->count() >= self::MAX_SOCIAL_ACCOUNTS) {
+                    throw ValidationException::withMessages(['username' => 'Maksimal '.self::MAX_SOCIAL_ACCOUNTS.' akun sosial media.']);
+                }
+                $account = $talent->socialAccounts()->create($data);
+            }
+
+            $this->notify($talent, 'akun sosial media', $user);
+
+            return $account;
+        });
+    }
+
+    public function deleteSocialAccount(Talent $talent, TalentSocialAccount $account, User $user): void
+    {
+        $account->delete();
+        $this->notify($talent, 'akun sosial media', $user);
     }
 
     private function markPrimary(Talent $talent, TalentAddress $address): void

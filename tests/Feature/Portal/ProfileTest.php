@@ -2,6 +2,7 @@
 
 use App\Domain\Collaboration\Enums\CollaborationStatus;
 use App\Domain\Collaboration\Models\Collaboration;
+use App\Domain\MasterData\Models\Platform;
 use App\Domain\User\Enums\Role;
 use Illuminate\Support\Facades\Hash;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -111,4 +112,39 @@ test('ganti password wajib password lama yang benar', function () {
     ])->assertSessionHasNoErrors();
 
     expect(Hash::check('PasswordBaru123!', $this->user->fresh()->password))->toBeTrue();
+});
+
+test('talent dapat menambah, mengubah, dan menghapus akun sosial media', function () {
+    $platform = Platform::create(['name' => 'Instagram', 'code' => 'instagram', 'is_active' => true]);
+
+    $this->actingAs($this->user)->post('/portal/profil/sosmed', ['platform_id' => $platform->id, 'username' => 'nama spasi'])->assertSessionHasErrors('username');
+    $this->actingAs($this->user)->post('/portal/profil/sosmed', ['platform_id' => $platform->id, 'username' => '@Nadia.Glow', 'followers' => 12000])->assertSessionHasNoErrors();
+
+    $account = $this->talent->socialAccounts()->sole();
+    expect($account->username)->toBe('nadia.glow')
+        ->and($this->pic->notifications()->where('type', 'N-13')->count())->toBe(1);
+
+    // Akun yang sama tidak boleh didaftarkan dua kali.
+    $this->actingAs($this->user)->post('/portal/profil/sosmed', ['platform_id' => $platform->id, 'username' => 'nadia.glow'])->assertSessionHasErrors('username');
+
+    $this->actingAs($this->user)->put("/portal/profil/sosmed/{$account->id}", [
+        'platform_id' => $platform->id, 'username' => 'nadia.glow', 'url' => 'https://www.instagram.com/nadia.glow', 'followers' => 15000,
+    ])->assertSessionHasNoErrors();
+    expect($account->fresh()->followers)->toBe(15000);
+
+    $this->actingAs($this->user)->get('/portal/profil')->assertInertia(fn (Assert $page) => $page
+        ->where('profile.social_accounts.0.followers', 15000)
+        ->has('platforms'));
+
+    $this->actingAs($this->user)->delete("/portal/profil/sosmed/{$account->id}")->assertSessionHasNoErrors();
+    expect($this->talent->socialAccounts()->count())->toBe(0);
+});
+
+test('akun sosial media talent lain tidak dapat diubah', function () {
+    $platform = Platform::create(['name' => 'Instagram', 'code' => 'instagram', 'is_active' => true]);
+    $other = userWithRole(Role::Talent);
+    $account = $other->talent->socialAccounts()->create(['platform_id' => $platform->id, 'username' => 'orang.lain']);
+
+    $this->actingAs($this->user)->put("/portal/profil/sosmed/{$account->id}", ['platform_id' => $platform->id, 'username' => 'x'])->assertNotFound();
+    $this->actingAs($this->user)->delete("/portal/profil/sosmed/{$account->id}")->assertNotFound();
 });

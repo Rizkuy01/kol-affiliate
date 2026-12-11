@@ -47,5 +47,8 @@ Route::prefix('portal')
             Route::put('alamat/{address}', 'updateAddress')->whereNumber('address')->name('.alamat.update');
             Route::post('alamat/{address}/utama', 'setPrimaryAddress')->whereNumber('address')->name('.alamat.utama');
             Route::delete('alamat/{address}', 'destroyAddress')->whereNumber('address')->name('.alamat.destroy');
+            Route::post('sosmed', 'storeSocialAccount')->name('.sosmed.store');
+            Route::put('sosmed/{account}', 'updateSocialAccount')->whereNumber('account')->name('.sosmed.update');
+            Route::delete('sosmed/{account}', 'destroySocialAccount')->whereNumber('account')->name('.sosmed.destroy');
         });
     });
