@@ -2,6 +2,8 @@
 
 namespace App\Domain\Dashboard;
 
+use App\Domain\Campaign\Models\Campaign;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -134,5 +136,37 @@ final readonly class DashboardFilters
         $day = CarbonImmutable::parse($date)->toDateString();
 
         return $day >= $bucket['start'] && $day <= $bucket['end'];
+    }
+
+    /**
+     * Pilihan campaign & PIC untuk bilah filter.
+     *
+     * @return array{campaigns: list<array{value: string, label: string}>, pics: list<array{value: string, label: string}>}
+     */
+    public static function options(): array
+    {
+        return [
+            'campaigns' => Campaign::query()->orderByDesc('start_date')->get(['id', 'code', 'name'])
+                ->map(fn (Campaign $c) => ['value' => (string) $c->id, 'label' => "{$c->code} · {$c->name}"])->all(),
+            'pics' => User::query()->internal()->where('is_active', true)->orderBy('name')->get(['id', 'name'])
+                ->map(fn (User $u) => ['value' => (string) $u->id, 'label' => $u->name])->all(),
+        ];
+    }
+
+    /**
+     * Filter aktif dalam bahasa manusia, mis. untuk log export.
+     *
+     * @param  list<'periode'|'campaign'|'pic'>  $supported
+     * @return array<string, string>
+     */
+    public function describe(array $supported = ['periode', 'campaign', 'pic']): array
+    {
+        return array_filter([
+            'Periode' => in_array('periode', $supported, true) ? $this->from->format('d/m/Y').' – '.$this->to->format('d/m/Y') : null,
+            'Campaign' => in_array('campaign', $supported, true) && $this->campaignId
+                ? (Campaign::query()->whereKey($this->campaignId)->value('name') ?? "#{$this->campaignId}") : null,
+            'PIC' => in_array('pic', $supported, true) && $this->picId
+                ? (User::query()->whereKey($this->picId)->value('name') ?? "#{$this->picId}") : null,
+        ]);
     }
 }

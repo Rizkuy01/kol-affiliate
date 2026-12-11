@@ -18,48 +18,6 @@ class ComingSoonController extends Controller
      */
     public const PAGES = [
         // Area Internal
-        'laporan.kerja-sama' => [
-            'area' => 'internal',
-            'section' => 'Laporan',
-            'title' => 'Rekap kerja sama',
-            'description' => 'Jumlah kerja sama per status, campaign, PIC, dan periode.',
-        ],
-        'laporan.produk-barter' => [
-            'area' => 'internal',
-            'section' => 'Laporan',
-            'title' => 'Rekap produk barter',
-            'description' => 'Kuantitas dan nilai produk barter per produk, campaign, talent, dan periode.',
-        ],
-        'laporan.pengiriman' => [
-            'area' => 'internal',
-            'section' => 'Laporan',
-            'title' => 'Status pengiriman',
-            'description' => 'Distribusi status pengiriman, daftar yang macet, dan rata-rata lama pengiriman.',
-        ],
-        'laporan.konten' => [
-            'area' => 'internal',
-            'section' => 'Laporan',
-            'title' => 'Penyelesaian konten',
-            'description' => 'Jumlah deliverable per status, persentase tepat waktu, dan daftar yang terlambat.',
-        ],
-        'laporan.pembayaran' => [
-            'area' => 'internal',
-            'section' => 'Laporan',
-            'title' => 'Pengajuan & pembayaran',
-            'description' => 'Total diajukan, dibayar, dan outstanding, termasuk termin yang lewat jatuh tempo.',
-        ],
-        'laporan.campaign' => [
-            'area' => 'internal',
-            'section' => 'Laporan',
-            'title' => 'Ringkasan campaign',
-            'description' => 'Per campaign: talent, kerja sama, nilai barter, pembayaran, dan progres konten.',
-        ],
-        'laporan.portal-talent' => [
-            'area' => 'internal',
-            'section' => 'Laporan',
-            'title' => 'Aktivasi portal talent',
-            'description' => 'Jumlah talent yang diundang, aktif, kedaluwarsa, dan belum diundang ke portal.',
-        ],
         'pengaturan.sistem' => [
             'area' => 'internal',
             'section' => 'Pengaturan',

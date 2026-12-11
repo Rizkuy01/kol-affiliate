@@ -1,0 +1,47 @@
+import { Button } from '@/components/ui/button';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { ChevronDown, Download, FileSpreadsheet, FileText } from 'lucide-react';
+
+/**
+ * Tombol export XLSX/CSV (FR-DAT-03). Unduhan memakai tautan biasa, bukan Inertia;
+ * bila data melebihi batas, server kembali ke halaman ini dengan pesan error.
+ */
+export default function ExportMenu({ routeName, params }: { routeName: string; params: Record<string, string> }) {
+    const query = Object.fromEntries(Object.entries(params).filter(([, v]) => v !== ''));
+    const href = (format: 'xlsx' | 'csv') => route(routeName, { ...query, format });
+
+    return (
+        <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button variant="outline">
+                    <Download />
+                    Export
+                    <ChevronDown className="text-on-surface-variant" />
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-60">
+                <DropdownMenuItem asChild className="cursor-pointer">
+                    <a href={href('xlsx')} download>
+                        <FileSpreadsheet />
+                        <span className="flex flex-col">
+                            <span>Excel (.xlsx)</span>
+                            <span className="text-body-sm text-on-surface-variant">Siap diolah di spreadsheet</span>
+                        </span>
+                    </a>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild className="cursor-pointer">
+                    <a href={href('csv')} download>
+                        <FileText />
+                        <span className="flex flex-col">
+                            <span>CSV (.csv)</span>
+                            <span className="text-body-sm text-on-surface-variant">Untuk impor ke sistem lain</span>
+                        </span>
+                    </a>
+                </DropdownMenuItem>
+                <p className="text-body-sm text-on-surface-variant border-outline-variant mt-1 border-t px-2 pt-2 pb-1">
+                    Mengikuti filter aktif · maks. 10.000 baris
+                </p>
+            </DropdownMenuContent>
+        </DropdownMenu>
+    );
+}

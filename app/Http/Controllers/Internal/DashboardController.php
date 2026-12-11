@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Internal;
 
-use App\Domain\Campaign\Models\Campaign;
 use App\Domain\Dashboard\AdminDashboard;
 use App\Domain\Dashboard\DashboardFilters;
 use App\Domain\Dashboard\FinanceDashboard;
@@ -11,7 +10,6 @@ use App\Domain\Talent\Enums\TalentStatus;
 use App\Domain\Talent\Models\Talent;
 use App\Domain\User\Enums\Role;
 use App\Http\Controllers\Controller;
-use App\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -47,21 +45,8 @@ class DashboardController extends Controller
             'admin' => $filters && $isAdmin ? (new AdminDashboard($filters))->toArray() : null,
             'finance' => $filters && $isFinance ? (new FinanceDashboard($filters))->toArray() : null,
             'filters' => $filters?->toArray(),
-            'filterOptions' => $filters ? $this->filterOptions() : null,
+            'filterOptions' => $filters ? DashboardFilters::options() : null,
         ]);
-    }
-
-    /**
-     * @return array{campaigns: list<array{value: string, label: string}>, pics: list<array{value: string, label: string}>}
-     */
-    private function filterOptions(): array
-    {
-        return [
-            'campaigns' => Campaign::query()->orderByDesc('start_date')->get(['id', 'code', 'name'])
-                ->map(fn (Campaign $c) => ['value' => (string) $c->id, 'label' => "{$c->code} · {$c->name}"])->all(),
-            'pics' => User::query()->internal()->where('is_active', true)->orderBy('name')->get(['id', 'name'])
-                ->map(fn (User $u) => ['value' => (string) $u->id, 'label' => $u->name])->all(),
-        ];
     }
 
     /**

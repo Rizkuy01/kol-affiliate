@@ -31,10 +31,23 @@ function presets(now = new Date()): { key: string; label: string; dari: string; 
 }
 
 /**
- * Filter dashboard (FR-DSH-05). Nilai disimpan di URL agar bisa dibagikan
- * dan bertahan saat halaman dimuat ulang.
+ * Filter periode, campaign, dan PIC untuk dashboard (FR-DSH-05) dan laporan.
+ * Nilai disimpan di URL agar bisa dibagikan dan bertahan saat halaman dimuat ulang.
  */
-export default function DashboardFilterBar({ filters, campaigns, pics }: { filters: DashboardFilterValues; campaigns: Option[]; pics: Option[] }) {
+export default function DashboardFilterBar({
+    filters,
+    campaigns,
+    pics,
+    routeName = 'internal.dashboard',
+    idPrefix = 'dashboard',
+}: {
+    filters: DashboardFilterValues;
+    campaigns: Option[];
+    pics: Option[];
+    /** Halaman tujuan saat filter berubah. */
+    routeName?: string;
+    idPrefix?: string;
+}) {
     const options = presets();
     const matched = options.find((p) => p.dari === filters.dari && p.sampai === filters.sampai);
     const [custom, setCustom] = useState(!matched);
@@ -43,7 +56,7 @@ export default function DashboardFilterBar({ filters, campaigns, pics }: { filte
     const apply = (next: Partial<DashboardFilterValues>) => {
         const merged = { ...filters, ...next };
         const params = Object.fromEntries(Object.entries(merged).filter(([, v]) => v !== ''));
-        router.get(route('internal.dashboard'), params, { preserveState: true, preserveScroll: true, replace: true });
+        router.get(route(routeName), params, { preserveState: true, preserveScroll: true, replace: true });
     };
 
     const onPreset = (key: string) => {
@@ -61,11 +74,11 @@ export default function DashboardFilterBar({ filters, campaigns, pics }: { filte
     return (
         <div className="panel flex flex-col gap-3 p-4 md:flex-row md:flex-wrap md:items-center">
             <div className="md:w-48">
-                <Label htmlFor="dashboard-periode" className="sr-only">
+                <Label htmlFor={`${idPrefix}-periode`} className="sr-only">
                     Periode
                 </Label>
                 <NativeSelect
-                    id="dashboard-periode"
+                    id={`${idPrefix}-periode`}
                     value={custom ? 'kustom' : (matched?.key ?? 'kustom')}
                     onChange={(e) => onPreset(e.target.value)}
                 >
@@ -81,11 +94,11 @@ export default function DashboardFilterBar({ filters, campaigns, pics }: { filte
             {custom && (
                 <div className="grid grid-cols-2 gap-2 md:flex md:items-center">
                     <div>
-                        <Label htmlFor="dashboard-dari" className="sr-only">
+                        <Label htmlFor={`${idPrefix}-dari`} className="sr-only">
                             Dari tanggal
                         </Label>
                         <Input
-                            id="dashboard-dari"
+                            id={`${idPrefix}-dari`}
                             type="date"
                             value={filters.dari}
                             max={filters.sampai}
@@ -93,11 +106,11 @@ export default function DashboardFilterBar({ filters, campaigns, pics }: { filte
                         />
                     </div>
                     <div>
-                        <Label htmlFor="dashboard-sampai" className="sr-only">
+                        <Label htmlFor={`${idPrefix}-sampai`} className="sr-only">
                             Sampai tanggal
                         </Label>
                         <Input
-                            id="dashboard-sampai"
+                            id={`${idPrefix}-sampai`}
                             type="date"
                             value={filters.sampai}
                             min={filters.dari}
@@ -109,7 +122,7 @@ export default function DashboardFilterBar({ filters, campaigns, pics }: { filte
 
             <div className="grid grid-cols-2 gap-2 md:flex md:flex-1 md:justify-end [&>div]:min-w-0 md:[&>div]:w-56">
                 <FilterSelect
-                    id="dashboard-campaign"
+                    id={`${idPrefix}-campaign`}
                     label="Campaign"
                     placeholder="Semua campaign"
                     value={filters.campaign}
@@ -117,7 +130,7 @@ export default function DashboardFilterBar({ filters, campaigns, pics }: { filte
                     onChange={(campaign) => apply({ campaign })}
                 />
                 <FilterSelect
-                    id="dashboard-pic"
+                    id={`${idPrefix}-pic`}
                     label="PIC"
                     placeholder="Semua PIC"
                     value={filters.pic}
@@ -131,7 +144,7 @@ export default function DashboardFilterBar({ filters, campaigns, pics }: { filte
                     type="button"
                     onClick={() => {
                         setCustom(false);
-                        router.get(route('internal.dashboard'), {}, { preserveScroll: true, replace: true });
+                        router.get(route(routeName), {}, { preserveScroll: true, replace: true });
                     }}
                     className="text-label-md text-primary hover:text-primary-strong inline-flex items-center gap-1.5 self-start md:self-center"
                 >

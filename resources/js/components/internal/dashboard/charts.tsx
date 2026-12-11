@@ -1,7 +1,7 @@
 import { formatNumber } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { Link } from '@inertiajs/react';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 
 /** Warna mark chart: teal merek, lolos uji lightness/chroma/kontras pada permukaan putih. */
 const MARK = '#0a8fb0';
@@ -10,7 +10,8 @@ export interface StatusBarItem {
     value: string;
     label: string;
     count: number;
-    href: string;
+    /** Tautan ke daftar terfilter; tanpa tautan baris hanya ditampilkan. */
+    href?: string | null;
 }
 
 /**
@@ -31,7 +32,7 @@ export function StatusBars({ items, caption }: { items: StatusBarItem[]; caption
                     const pct = (item.count / max) * 100;
                     return (
                         <li key={item.value}>
-                            <Link
+                            <RowShell
                                 href={item.href}
                                 className="group hover:bg-surface-container-low focus-visible:ring-ring -mx-2 grid grid-cols-[minmax(0,7.5rem)_minmax(0,1fr)_2.5rem] items-center gap-3 rounded-lg px-2 py-1.5 focus-visible:ring-2 focus-visible:outline-none"
                                 title={`${item.label}: ${formatNumber(item.count)}`}
@@ -52,12 +53,24 @@ export function StatusBars({ items, caption }: { items: StatusBarItem[]; caption
                                 >
                                     {formatNumber(item.count)}
                                 </span>
-                            </Link>
+                            </RowShell>
                         </li>
                     );
                 })}
             </ul>
         </figure>
+    );
+}
+
+function RowShell({ href, className, title, children }: { href?: string | null; className: string; title: string; children: ReactNode }) {
+    return href ? (
+        <Link href={href} className={className} title={title}>
+            {children}
+        </Link>
+    ) : (
+        <div className={className} title={title}>
+            {children}
+        </div>
     );
 }
 

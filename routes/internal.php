@@ -18,6 +18,7 @@ use App\Http\Controllers\Internal\Pengaturan\UserController;
 use App\Http\Controllers\Internal\Product\AllocationReportController;
 use App\Http\Controllers\Internal\Product\ProductController;
 use App\Http\Controllers\Internal\Product\ProductImageController;
+use App\Http\Controllers\Internal\Report\ReportController;
 use App\Http\Controllers\Internal\Shipment\ShipmentController;
 use App\Http\Controllers\Internal\Talent\PortalAccountController;
 use App\Http\Controllers\Internal\Talent\SensitiveDataController;
@@ -183,17 +184,12 @@ Route::prefix('app')
             ->middleware($permission ? ["permission:{$permission}"] : [])
             ->name($name);
 
-        // Laporan RPT-01 s.d. RPT-07 (FR-RPT): akses per laporan mengikuti SRS §5.14.
-        foreach ([
-            'kerja-sama' => 'reports.operational',
-            'produk-barter' => 'reports.finance',
-            'pengiriman' => 'reports.operational',
-            'konten' => 'reports.operational',
-            'pembayaran' => 'reports.finance',
-            'campaign' => 'reports.operational',
-            'portal-talent' => 'talents.invite',
-        ] as $jenis => $permission) {
-            $comingSoon("laporan/{$jenis}", "laporan.{$jenis}", "laporan.{$jenis}", $permission);
+        // Laporan RPT-01 s.d. RPT-07 (FR-RPT) dan export-nya: akses per laporan mengikuti SRS §5.14.
+        foreach (ReportController::REPORTS as $jenis => $report) {
+            Route::middleware("permission:{$report['permission']}")->group(function () use ($jenis) {
+                Route::get("laporan/{$jenis}", [ReportController::class, 'show'])->defaults('jenis', $jenis)->name("laporan.{$jenis}");
+                Route::get("laporan/{$jenis}/export", [ReportController::class, 'export'])->defaults('jenis', $jenis)->name("laporan.{$jenis}.export");
+            });
         }
 
         Route::prefix('pengaturan')->name('pengaturan.')->group(function () use ($comingSoon) {

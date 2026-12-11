@@ -46,11 +46,11 @@ export const mainNavigation: NavItem[] = [
     },
     {
         title: 'Laporan',
-        routeName: 'internal.dashboard',
+        routeName: 'internal.laporan.kerja-sama',
         active: 'internal.laporan.*',
         icon: ChartColumn,
         permission: ['reports.operational', 'reports.finance', 'talents.invite'],
-        // Akses per laporan mengikuti SRS §5.14; harus sama dengan routes/internal.php.
+        // Akses per laporan mengikuti SRS §5.14; harus sama dengan ReportController::REPORTS.
         children: [
             { title: 'Rekap kerja sama', routeName: 'internal.laporan.kerja-sama', permission: 'reports.operational' },
             { title: 'Rekap produk barter', routeName: 'internal.laporan.produk-barter', permission: 'reports.finance' },

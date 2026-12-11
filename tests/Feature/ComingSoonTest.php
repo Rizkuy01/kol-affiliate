@@ -9,13 +9,12 @@ use Inertia\Testing\AssertableInertia as Assert;
 */
 
 test('menu internal yang belum dibuat menampilkan halaman sedang dikembangkan', function () {
-    $this->actingAs(userWithRole(Role::Admin))
-        ->get('/app/laporan/kerja-sama')
+    $this->actingAs(userWithRole(Role::Superadmin))
+        ->get('/app/pengaturan/sistem')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('coming-soon')
-            ->where('page.area', 'internal')
-            ->where('page.title', 'Rekap kerja sama'));
+            ->where('page.area', 'internal'));
 });
 
 test('halaman sementara tetap mengikuti permission', function (Role $role, string $url, int $status) {

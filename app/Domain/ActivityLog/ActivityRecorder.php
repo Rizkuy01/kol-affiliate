@@ -17,6 +17,8 @@ class ActivityRecorder
 
     public const LOG_AUTH = 'auth';
 
+    public const LOG_EXPORT = 'export';
+
     /**
      * Mencatat perubahan nilai pada sebuah entitas.
      *
@@ -63,6 +65,19 @@ class ActivityRecorder
         }
 
         return $logger->log($description);
+    }
+
+    /**
+     * Mencatat export data (FR-DAT-06): siapa, jenis data, filter, dan jumlah baris.
+     *
+     * @param  array<string, string>  $filters
+     */
+    public function export(string $type, string $format, array $filters, int $rows): ?Activity
+    {
+        return activity(self::LOG_EXPORT)
+            ->event('exported')
+            ->withProperties(['type' => $type, 'format' => $format, 'filters' => $filters, 'rows' => $rows])
+            ->log("Export {$type}");
     }
 
     /**
