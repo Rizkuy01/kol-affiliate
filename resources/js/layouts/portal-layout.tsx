@@ -13,7 +13,7 @@ import {
 import { cn } from '@/lib/utils';
 import { type AuthenticatedSharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-import { Handshake, House, LogOut, UserRound, Video, Wallet, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, Handshake, House, LogOut, UserRound, Video, Wallet, type LucideIcon } from 'lucide-react';
 import { type ReactNode } from 'react';
 
 interface PortalNavItem {
@@ -33,14 +33,25 @@ const portalNavigation: PortalNavItem[] = [
 ];
 
 /** Layout Portal Talent (`/portal`), mobile-first (SRS §3.3, BR-TPL-10). */
-export default function PortalLayout({ children, title }: { children: ReactNode; title?: string }) {
+/** `back`: tautan kembali untuk halaman detail; menggantikan logo di header. */
+export default function PortalLayout({ children, title, back }: { children: ReactNode; title?: string; back?: string }) {
     return (
         <div className="bg-surface flex min-h-svh flex-col">
             <header className="bg-surface/80 border-outline-variant/70 sticky top-0 z-20 border-b backdrop-blur-md">
                 <div className="mx-auto flex h-14 max-w-2xl items-center gap-3 px-4">
-                    <Link href={route('portal.home')} className="flex items-center gap-2.5" aria-label="Beranda">
-                        <AppLogoIcon size="sm" />
-                    </Link>
+                    {back ? (
+                        <Link
+                            href={back}
+                            className="text-on-surface hover:bg-surface-container -ml-2 flex size-11 items-center justify-center rounded-full"
+                            aria-label="Kembali"
+                        >
+                            <ArrowLeft className="size-5" aria-hidden="true" />
+                        </Link>
+                    ) : (
+                        <Link href={route('portal.home')} className="flex items-center gap-2.5" aria-label="Beranda">
+                            <AppLogoIcon size="sm" />
+                        </Link>
+                    )}
                     <p className="text-title-md text-on-surface min-w-0 flex-1 truncate">{title ?? 'KOL & Affiliate'}</p>
                     <NotificationBell area="portal" className="size-11 rounded-full" />
                     <PortalUserMenu />

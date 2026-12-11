@@ -3,7 +3,10 @@
 use App\Domain\User\Enums\Role;
 use App\Http\Controllers\ComingSoonController;
 use App\Http\Controllers\Notification\NotificationController;
+use App\Http\Controllers\Portal\CollaborationController;
+use App\Http\Controllers\Portal\DeliverableController;
 use App\Http\Controllers\Portal\HomeController;
+use App\Http\Controllers\Portal\PaymentController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -17,7 +20,6 @@ Route::prefix('portal')
     ->group(function () {
         Route::get('/', HomeController::class)->name('home');
 
-        // Menu yang modulnya belum dibuat (SRS §6.2).
         Route::prefix('notifikasi')->name('notifikasi.')->controller(NotificationController::class)->group(function () {
             Route::get('/', 'index')->name('index');
             Route::get('ringkas', 'summary')->name('ringkas');
@@ -26,7 +28,14 @@ Route::prefix('portal')
             Route::post('{notification}/dibaca', 'markRead')->name('dibaca');
         });
 
-        foreach (['kerja-sama', 'konten', 'pembayaran', 'profil'] as $page) {
+        Route::get('kerja-sama', [CollaborationController::class, 'index'])->name('kerja-sama');
+        Route::get('kerja-sama/{collaboration}', [CollaborationController::class, 'show'])->name('kerja-sama.show');
+        Route::get('konten', [DeliverableController::class, 'index'])->name('konten');
+        Route::get('konten/{deliverable}', [DeliverableController::class, 'show'])->name('konten.show');
+        Route::get('pembayaran', [PaymentController::class, 'index'])->name('pembayaran');
+
+        // Menu yang modulnya belum dibuat (SRS §6.2).
+        foreach (['profil'] as $page) {
             Route::get($page, ComingSoonController::class)->defaults('page', "portal.{$page}")->name($page);
         }
     });

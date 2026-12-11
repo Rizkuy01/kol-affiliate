@@ -37,7 +37,7 @@ test('halaman sementara tetap mengikuti permission', function (Role $role, strin
 test('menu portal yang belum dibuat memakai tampilan portal', function () {
     $talent = userWithRole(Role::Talent);
 
-    foreach (['kerja-sama', 'konten', 'pembayaran', 'profil'] as $page) {
+    foreach (['profil'] as $page) {
         $this->actingAs($talent)
             ->get("/portal/{$page}")
             ->assertOk()

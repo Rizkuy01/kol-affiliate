@@ -1,0 +1,106 @@
+import { DeadlineText } from '@/components/portal/deliverable-card';
+import { PortalField } from '@/components/portal/portal-ui';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import PortalLayout from '@/layouts/portal-layout';
+import { formatDate, formatDateTime } from '@/lib/format';
+import { type PortalDeliverable } from '@/types/portal';
+import { Head, Link } from '@inertiajs/react';
+import { ExternalLink, Lightbulb, MessageSquareWarning, NotebookText } from 'lucide-react';
+
+/** Detail konten di portal: brief, deadline, langkah berikutnya, dan catatan revisi. */
+export default function PortalDeliverableShow({ deliverable }: { deliverable: PortalDeliverable }) {
+    const revision = deliverable.status.value === 'revision_required';
+
+    return (
+        <PortalLayout title="Detail konten" back={route('portal.konten')}>
+            <Head title={deliverable.title} />
+
+            <section className="panel flex flex-col gap-3 p-4">
+                <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                        <h1 className="text-headline-sm text-on-surface">{deliverable.title}</h1>
+                        <p className="text-body-sm text-on-surface-variant">
+                            {[deliverable.platform, deliverable.format].filter(Boolean).join(' · ')}
+                        </p>
+                    </div>
+                    <Badge variant={deliverable.status.badge} className="mt-1 shrink-0">
+                        {deliverable.status.label}
+                    </Badge>
+                </div>
+                <dl className="flex flex-col gap-1.5">
+                    <PortalField label="Deadline">
+                        <DeadlineText deliverable={deliverable} />
+                    </PortalField>
+                    <PortalField label="Kerja sama">
+                        <Link href={route('portal.kerja-sama.show', deliverable.collaboration.ulid)} className="text-primary">
+                            {deliverable.collaboration.campaign ?? deliverable.collaboration.reference_no}
+                        </Link>
+                    </PortalField>
+                    {deliverable.published_at && <PortalField label="Tayang">{formatDate(deliverable.published_at)}</PortalField>}
+                </dl>
+            </section>
+
+            <section className="bg-primary-soft/60 text-on-surface flex gap-3 rounded-2xl p-4" aria-label="Langkah berikutnya">
+                <Lightbulb className="text-primary mt-0.5 size-5 shrink-0" aria-hidden="true" />
+                <p className="text-body-md">{deliverable.next_step}</p>
+            </section>
+
+            {deliverable.notes.length > 0 && (
+                <section className="panel flex flex-col gap-3 p-4">
+                    <h2 className="text-title-md text-on-surface flex items-center gap-2">
+                        <MessageSquareWarning className={revision ? 'text-warning size-5' : 'text-on-surface-variant size-5'} aria-hidden="true" />
+                        Catatan dari tim
+                    </h2>
+                    <ul className="flex flex-col gap-2.5">
+                        {deliverable.notes.map((note, index) => (
+                            <li
+                                key={note.id}
+                                className={
+                                    index === 0 && revision
+                                        ? 'bg-warning-container rounded-xl px-3.5 py-3'
+                                        : 'bg-surface-container-low rounded-xl px-3.5 py-3'
+                                }
+                            >
+                                <p className="text-body-md text-on-surface whitespace-pre-line">{note.body}</p>
+                                <p className="text-body-sm text-on-surface-variant mt-1">{formatDateTime(note.at)}</p>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+            )}
+
+            <section className="panel flex flex-col gap-2 p-4">
+                <h2 className="text-title-md text-on-surface flex items-center gap-2">
+                    <NotebookText className="text-on-surface-variant size-5" aria-hidden="true" />
+                    Brief
+                </h2>
+                <p className="text-body-md text-on-surface whitespace-pre-line">
+                    {deliverable.brief || 'Belum ada brief. Hubungi tim bila perlu arahan.'}
+                </p>
+            </section>
+
+            {(deliverable.draft_url || deliverable.content_url) && (
+                <section className="panel flex flex-col gap-2.5 p-4">
+                    <h2 className="text-title-md text-on-surface">Tautan</h2>
+                    {deliverable.draft_url && (
+                        <Button variant="outline" className="h-11 justify-start" asChild>
+                            <a href={deliverable.draft_url} target="_blank" rel="noopener noreferrer">
+                                <ExternalLink />
+                                Buka draft
+                            </a>
+                        </Button>
+                    )}
+                    {deliverable.content_url && (
+                        <Button variant="outline" className="h-11 justify-start" asChild>
+                            <a href={deliverable.content_url} target="_blank" rel="noopener noreferrer">
+                                <ExternalLink />
+                                Buka konten tayang
+                            </a>
+                        </Button>
+                    )}
+                </section>
+            )}
+        </PortalLayout>
+    );
+}
