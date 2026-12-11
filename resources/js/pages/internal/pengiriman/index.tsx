@@ -1,5 +1,6 @@
 import ClickableRow from '@/components/internal/clickable-row';
 import PresetFilterChip, { type PresetFilter } from '@/components/internal/preset-filter-chip';
+import ExportMenu from '@/components/internal/report/export-menu';
 import AwbLink from '@/components/internal/shipment/awb-link';
 import BulkStatusDialog from '@/components/internal/shipment/bulk-status-dialog';
 import { StatusBadges } from '@/components/internal/shipment/shipments-tab';
@@ -97,6 +98,7 @@ export default function ShipmentIndex({
             <PageHeader
                 title="Pengiriman"
                 description="Semua pengiriman produk ke talent. Pengiriman baru dibuat dari tab Pengiriman di detail kerja sama."
+                actions={<ExportMenu routeName="internal.pengiriman.export" />}
             />
 
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

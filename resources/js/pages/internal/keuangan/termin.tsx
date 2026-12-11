@@ -1,6 +1,7 @@
 import { FilterCard, FilterSelect } from '@/components/internal/list-filter-controls';
 import { MarkPaidDialog } from '@/components/internal/payment/payment-dialogs';
 import TermTable from '@/components/internal/payment/term-table';
+import ExportMenu from '@/components/internal/report/export-menu';
 import PageHeader from '@/components/page-header';
 import Pagination from '@/components/pagination';
 import StatCard from '@/components/stat-card';
@@ -55,7 +56,11 @@ export default function UnpaidTerms({ terms, filters, summary, types, campaigns,
         <InternalLayout breadcrumbs={[{ title: 'Keuangan' }, { title: 'Termin belum dibayar' }]}>
             <Head title="Termin belum dibayar" />
 
-            <PageHeader title="Termin belum dibayar" description="Termin dari pengajuan yang belum lunas, diurutkan dari jatuh tempo terdekat." />
+            <PageHeader
+                title="Termin belum dibayar"
+                description="Termin dari pengajuan yang belum lunas, diurutkan dari jatuh tempo terdekat."
+                actions={<ExportMenu routeName="internal.keuangan.termin.export" />}
+            />
 
             <div className="grid gap-4 sm:grid-cols-2">
                 <StatCard

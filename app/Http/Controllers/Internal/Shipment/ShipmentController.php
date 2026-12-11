@@ -6,6 +6,9 @@ use App\Domain\ActivityLog\ActivityHistory;
 use App\Domain\ActivityLog\ActivityRecorder;
 use App\Domain\Collaboration\Enums\CollaborationStatus;
 use App\Domain\Collaboration\Models\Collaboration;
+use App\Domain\Export\Exporter;
+use App\Domain\Export\ExportSheet;
+use App\Domain\Export\Sheets\ShipmentSheet;
 use App\Domain\MasterData\Models\Courier;
 use App\Domain\Shared\Actions\StoreAttachment;
 use App\Domain\Shared\Enums\DocumentCategory;
@@ -49,33 +52,12 @@ class ShipmentController extends Controller
     {
         Gate::authorize('viewAny', Shipment::class);
 
-        $filters = $request->validate([
-            'cari' => ['nullable', 'string', 'max:100'],
-            'status' => ['nullable', Rule::enum(ShipmentStatus::class)],
-            'ekspedisi' => ['nullable', 'integer'],
-            'pic' => ['nullable', 'integer'],
-            'macet' => ['nullable', 'boolean'],
-            'konfirmasi' => ['nullable', 'boolean'],
-            'masalah' => ['nullable', 'boolean'],
-            'dari' => ['nullable', 'date'],
-            'sampai' => ['nullable', 'date', 'after_or_equal:dari'],
-        ]);
+        $filters = $this->listFilters($request);
 
         $base = fn () => Shipment::query()->whereHas('collaboration');
 
-        $shipments = $base()
+        $shipments = $this->listQuery($filters)
             ->with(ShipmentPresenter::SUMMARY_RELATIONS)
-            ->when($filters['cari'] ?? null, fn (Builder $q, string $term) => $this->search($q, $term))
-            ->when($filters['status'] ?? null, fn (Builder $q, string $status) => $q->where('status', $status))
-            ->when($filters['ekspedisi'] ?? null, fn (Builder $q, int $id) => $q->where('courier_id', $id))
-            ->when($filters['pic'] ?? null, fn (Builder $q, int $id) => $q->whereHas('collaboration', fn (Builder $c) => $c->where('pic_user_id', $id)))
-            ->when($filters['macet'] ?? false, fn (Builder $q) => $q->stuck())
-            ->when($filters['konfirmasi'] ?? false, fn (Builder $q) => $q->has('pendingReceiptConfirmation'))
-            ->when($filters['masalah'] ?? false, fn (Builder $q) => $q->problem())
-            // Periode memakai tanggal kirim; pengiriman yang belum dikirim memakai tanggal dibuat.
-            ->when($filters['dari'] ?? null, fn (Builder $q, string $date) => $q->whereRaw('COALESCE(shipped_at, DATE(created_at)) >= ?', [$date]))
-            ->when($filters['sampai'] ?? null, fn (Builder $q, string $date) => $q->whereRaw('COALESCE(shipped_at, DATE(created_at)) <= ?', [$date]))
-            ->latest('id')
             ->paginate(PerPage::from($request))
             ->withQueryString()
             ->through(fn (Shipment $shipment) => [
@@ -119,6 +101,57 @@ class ShipmentController extends Controller
             'pics' => User::query()->internal()->orderBy('name')->get(['id', 'name'])
                 ->map(fn (User $u) => ['value' => (string) $u->id, 'label' => $u->name])->all(),
         ]);
+    }
+
+    /** Export daftar pengiriman sesuai filter aktif (FR-DAT-03). */
+    public function export(Request $request, Exporter $exporter): StreamedResponse
+    {
+        Gate::authorize('viewAny', Shipment::class);
+
+        $filters = $this->listFilters($request);
+
+        return $exporter->download(
+            ShipmentSheet::make('Daftar pengiriman', $this->listQuery($filters), ExportSheet::describeFilters($filters)),
+            (string) $request->query('format', 'xlsx'),
+        );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function listFilters(Request $request): array
+    {
+        return $request->validate([
+            'cari' => ['nullable', 'string', 'max:100'],
+            'status' => ['nullable', Rule::enum(ShipmentStatus::class)],
+            'ekspedisi' => ['nullable', 'integer'],
+            'pic' => ['nullable', 'integer'],
+            'macet' => ['nullable', 'boolean'],
+            'konfirmasi' => ['nullable', 'boolean'],
+            'masalah' => ['nullable', 'boolean'],
+            'dari' => ['nullable', 'date'],
+            'sampai' => ['nullable', 'date', 'after_or_equal:dari'],
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return Builder<Shipment>
+     */
+    private function listQuery(array $filters): Builder
+    {
+        return Shipment::query()->whereHas('collaboration')
+            ->when($filters['cari'] ?? null, fn (Builder $q, string $term) => $this->search($q, $term))
+            ->when($filters['status'] ?? null, fn (Builder $q, string $status) => $q->where('status', $status))
+            ->when($filters['ekspedisi'] ?? null, fn (Builder $q, int $id) => $q->where('courier_id', $id))
+            ->when($filters['pic'] ?? null, fn (Builder $q, int $id) => $q->whereHas('collaboration', fn (Builder $c) => $c->where('pic_user_id', $id)))
+            ->when($filters['macet'] ?? false, fn (Builder $q) => $q->stuck())
+            ->when($filters['konfirmasi'] ?? false, fn (Builder $q) => $q->has('pendingReceiptConfirmation'))
+            ->when($filters['masalah'] ?? false, fn (Builder $q) => $q->problem())
+            // Periode memakai tanggal kirim; pengiriman yang belum dikirim memakai tanggal dibuat.
+            ->when($filters['dari'] ?? null, fn (Builder $q, string $date) => $q->whereRaw('COALESCE(shipped_at, DATE(created_at)) >= ?', [$date]))
+            ->when($filters['sampai'] ?? null, fn (Builder $q, string $date) => $q->whereRaw('COALESCE(shipped_at, DATE(created_at)) <= ?', [$date]))
+            ->latest('id');
     }
 
     public function show(Request $request, Shipment $shipment, ActivityHistory $history): Response

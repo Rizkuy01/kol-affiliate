@@ -1,6 +1,7 @@
 import ClickableRow from '@/components/internal/clickable-row';
 import BulkDeliverableStatusDialog from '@/components/internal/content/bulk-status-dialog';
 import { DeliverableBadges, PublishedNote } from '@/components/internal/content/deliverable-badges';
+import ExportMenu from '@/components/internal/report/export-menu';
 import PageHeader from '@/components/page-header';
 import Pagination from '@/components/pagination';
 import SegmentedTabs from '@/components/segmented-tabs';
@@ -102,6 +103,7 @@ export default function ContentIndex({
             <PageHeader
                 title="Konten"
                 description="Semua konten yang wajib dibuat talent. Konten baru ditambahkan dari tab Konten di detail kerja sama."
+                actions={<ExportMenu routeName="internal.konten.export" />}
             />
 
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

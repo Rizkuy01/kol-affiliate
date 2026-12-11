@@ -13,6 +13,9 @@ use App\Domain\Collaboration\Models\Collaboration;
 use App\Domain\Collaboration\Support\CompletionBlockers;
 use App\Domain\Content\Models\Deliverable;
 use App\Domain\Content\Support\DeliverablePresenter;
+use App\Domain\Export\Exporter;
+use App\Domain\Export\ExportSheet;
+use App\Domain\Export\Sheets\CollaborationSheet;
 use App\Domain\Payment\Models\PaymentRequest;
 use App\Domain\Payment\Support\PaymentPresenter;
 use App\Domain\Product\Models\Product;
@@ -35,6 +38,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Collaboration (FR-COL-01..07).
@@ -47,27 +51,10 @@ class CollaborationController extends Controller
 
         $user = $request->user();
 
-        $filters = $request->validate([
-            'cari' => ['nullable', 'string', 'max:100'],
-            'status' => ['nullable', Rule::enum(CollaborationStatus::class)],
-            'jenis' => ['nullable', Rule::enum(CollaborationType::class)],
-            'campaign' => ['nullable', 'string', 'max:30'],
-            'pic' => ['nullable', 'integer'],
-            'belum_kirim' => ['nullable', 'boolean'],
-        ]);
+        $filters = $this->listFilters($request);
 
-        $collaborations = Collaboration::query()
-            ->visibleTo($user)
+        $collaborations = $this->listQuery($filters, $user)
             ->with(['talent', 'campaign', 'pic'])
-            ->when($filters['cari'] ?? null, fn (Builder $q, string $term) => $this->search($q, $term))
-            ->when($filters['status'] ?? null, fn (Builder $q, string $status) => $q->where('status', $status))
-            ->when($filters['jenis'] ?? null, fn (Builder $q, string $type) => $q->where('type', $type))
-            ->when($filters['campaign'] ?? null, fn (Builder $q, string $campaign) => $campaign === 'tanpa'
-                ? $q->whereNull('campaign_id')
-                : $q->where('campaign_id', (int) $campaign))
-            ->when($filters['pic'] ?? null, fn (Builder $q, int $id) => $q->where('pic_user_id', $id))
-            ->when($filters['belum_kirim'] ?? false, fn (Builder $q) => $q->withUnshippedAllocations())
-            ->latest('id')
             ->paginate(PerPage::from($request))
             ->withQueryString()
             ->through(fn (Collaboration $collaboration) => CollaborationResource::make($collaboration)->resolve($request));
@@ -104,6 +91,53 @@ class CollaborationController extends Controller
             'limitedToPayments' => Collaboration::isLimitedToPayments($user),
             'canCreate' => $user->can('create', Collaboration::class),
         ]);
+    }
+
+    /** Export daftar kerja sama sesuai filter aktif dan batas akses pengguna (FR-DAT-03). */
+    public function export(Request $request, Exporter $exporter): StreamedResponse
+    {
+        Gate::authorize('viewAny', Collaboration::class);
+
+        $filters = $this->listFilters($request);
+
+        return $exporter->download(
+            CollaborationSheet::make('Daftar kerja sama', $this->listQuery($filters, $request->user()), ExportSheet::describeFilters($filters)),
+            (string) $request->query('format', 'xlsx'),
+        );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function listFilters(Request $request): array
+    {
+        return $request->validate([
+            'cari' => ['nullable', 'string', 'max:100'],
+            'status' => ['nullable', Rule::enum(CollaborationStatus::class)],
+            'jenis' => ['nullable', Rule::enum(CollaborationType::class)],
+            'campaign' => ['nullable', 'string', 'max:30'],
+            'pic' => ['nullable', 'integer'],
+            'belum_kirim' => ['nullable', 'boolean'],
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return Builder<Collaboration>
+     */
+    private function listQuery(array $filters, User $user): Builder
+    {
+        return Collaboration::query()
+            ->visibleTo($user)
+            ->when($filters['cari'] ?? null, fn (Builder $q, string $term) => $this->search($q, $term))
+            ->when($filters['status'] ?? null, fn (Builder $q, string $status) => $q->where('status', $status))
+            ->when($filters['jenis'] ?? null, fn (Builder $q, string $type) => $q->where('type', $type))
+            ->when($filters['campaign'] ?? null, fn (Builder $q, string $campaign) => $campaign === 'tanpa'
+                ? $q->whereNull('campaign_id')
+                : $q->where('campaign_id', (int) $campaign))
+            ->when($filters['pic'] ?? null, fn (Builder $q, int $id) => $q->where('pic_user_id', $id))
+            ->when($filters['belum_kirim'] ?? false, fn (Builder $q) => $q->withUnshippedAllocations())
+            ->latest('id');
     }
 
     public function create(Request $request): Response

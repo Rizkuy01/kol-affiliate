@@ -1,6 +1,7 @@
 import InitialsAvatar from '@/components/initials-avatar';
 import ClickableRow from '@/components/internal/clickable-row';
 import PresetFilterChip, { type PresetFilter } from '@/components/internal/preset-filter-chip';
+import ExportMenu from '@/components/internal/report/export-menu';
 import PageHeader from '@/components/page-header';
 import Pagination from '@/components/pagination';
 import SegmentedTabs from '@/components/segmented-tabs';
@@ -64,14 +65,17 @@ export default function TalentIndex({ talents, filters, presetFilter, summary, s
                 title="Talent"
                 description="Database KOL dan Affiliate beserta akun sosial, niche, dan alamat pengiriman."
                 actions={
-                    canCreate && (
-                        <Button asChild>
-                            <Link href={route('internal.talent.create')}>
-                                <Plus />
-                                Tambah Talent
-                            </Link>
-                        </Button>
-                    )
+                    <>
+                        <ExportMenu routeName="internal.talent.export" />
+                        {canCreate && (
+                            <Button asChild>
+                                <Link href={route('internal.talent.create')}>
+                                    <Plus />
+                                    Tambah Talent
+                                </Link>
+                            </Button>
+                        )}
+                    </>
                 }
             />
 

@@ -3,6 +3,9 @@
 namespace App\Http\Controllers\Internal\Payment;
 
 use App\Domain\Campaign\Models\Campaign;
+use App\Domain\Export\Exporter;
+use App\Domain\Export\ExportSheet;
+use App\Domain\Export\Sheets\PaymentTermSheet;
 use App\Domain\MasterData\Models\PaymentType;
 use App\Domain\Payment\Actions\MarkTermPaid;
 use App\Domain\Payment\Actions\RevertTermPaid;
@@ -42,30 +45,13 @@ class PaymentTermController extends Controller
     {
         Gate::authorize('viewAny', PaymentRequest::class);
 
-        $filters = $request->validate([
-            'cari' => ['nullable', 'string', 'max:100'],
-            'jenis' => ['nullable', 'integer'],
-            'jatuh_tempo' => ['nullable', Rule::in(['lewat', '7hari', 'tanpa'])],
-            ...self::SCOPE_RULES,
-        ]);
+        $filters = $this->unpaidFilters($request);
         $today = PaymentRequest::today()->toDateString();
 
-        $base = fn () => PaymentTerm::query()
-            ->where('status', PaymentTermStatus::Unpaid->value)
-            ->whereHas('paymentRequest', fn (Builder $r) => $r->open()->visible())
-            ->tap(fn (Builder $q) => $this->scope($q, $filters));
+        $base = fn () => $this->unpaidBase($filters);
 
-        $terms = $base()
+        $terms = $this->unpaidQuery($filters)
             ->with(PaymentPresenter::TERM_ROW_RELATIONS)
-            ->when($filters['cari'] ?? null, fn (Builder $q, string $term) => $this->search($q, $term))
-            ->when($filters['jenis'] ?? null, fn (Builder $q, int $id) => $q->whereHas('paymentRequest', fn (Builder $r) => $r->where('payment_type_id', $id)))
-            ->when(($filters['jatuh_tempo'] ?? null) === 'lewat', fn (Builder $q) => $q->where('due_date', '<', $today))
-            ->when(($filters['jatuh_tempo'] ?? null) === '7hari', fn (Builder $q) => $q->whereBetween('due_date', [$today, PaymentRequest::today()->addDays(7)->toDateString()]))
-            ->when(($filters['jatuh_tempo'] ?? null) === 'tanpa', fn (Builder $q) => $q->whereNull('due_date'))
-            // Jatuh tempo terdekat dulu; termin tanpa jatuh tempo paling akhir.
-            ->orderByRaw('CASE WHEN due_date IS NULL THEN 1 ELSE 0 END')
-            ->orderBy('due_date')
-            ->orderBy('id')
             ->paginate(PerPage::from($request))
             ->withQueryString()
             ->through(fn (PaymentTerm $term) => PaymentPresenter::termRow($term));
@@ -94,27 +80,12 @@ class PaymentTermController extends Controller
     {
         Gate::authorize('viewAny', PaymentRequest::class);
 
-        $filters = $request->validate([
-            'cari' => ['nullable', 'string', 'max:100'],
-            'jenis' => ['nullable', 'integer'],
-            'dari' => ['nullable', 'date'],
-            'sampai' => ['nullable', 'date', 'after_or_equal:dari'],
-            ...self::SCOPE_RULES,
-        ]);
+        $filters = $this->historyFilters($request);
 
-        $base = fn () => PaymentTerm::query()
-            ->where('status', PaymentTermStatus::Paid->value)
-            ->whereHas('paymentRequest', fn (Builder $r) => $r->visible()->where('status', '!=', PaymentRequestStatus::Cancelled->value))
-            ->tap(fn (Builder $q) => $this->scope($q, $filters))
-            ->when($filters['cari'] ?? null, fn (Builder $q, string $term) => $this->search($q, $term))
-            ->when($filters['jenis'] ?? null, fn (Builder $q, int $id) => $q->whereHas('paymentRequest', fn (Builder $r) => $r->where('payment_type_id', $id)))
-            ->when($filters['dari'] ?? null, fn (Builder $q, string $date) => $q->where('paid_at', '>=', $date))
-            ->when($filters['sampai'] ?? null, fn (Builder $q, string $date) => $q->where('paid_at', '<', CarbonImmutable::parse($date)->addDay()->toDateString()));
+        $base = fn () => $this->historyBase($filters);
 
-        $terms = $base()
+        $terms = $this->historyQuery($filters)
             ->with(PaymentPresenter::TERM_ROW_RELATIONS)
-            ->orderByDesc('paid_at')
-            ->orderByDesc('id')
             ->paginate(PerPage::from($request))
             ->withQueryString()
             ->through(fn (PaymentTerm $term) => PaymentPresenter::termRow($term));
@@ -191,6 +162,120 @@ class PaymentTermController extends Controller
     {
         return PaymentType::query()->orderBy('name')->get(['id', 'name'])
             ->map(fn (PaymentType $t) => ['value' => (string) $t->id, 'label' => $t->name])->all();
+    }
+
+    /** Export termin belum dibayar sesuai filter aktif (FR-DAT-03). */
+    public function exportUnpaid(Request $request, Exporter $exporter): StreamedResponse
+    {
+        Gate::authorize('viewAny', PaymentRequest::class);
+
+        $filters = $this->unpaidFilters($request);
+
+        return $exporter->download(
+            PaymentTermSheet::make('Termin belum dibayar', $this->unpaidQuery($filters), ExportSheet::describeFilters($filters), $request->user(), paid: false),
+            (string) $request->query('format', 'xlsx'),
+        );
+    }
+
+    /** Export riwayat pembayaran sesuai filter aktif (FR-DAT-03). */
+    public function exportHistory(Request $request, Exporter $exporter): StreamedResponse
+    {
+        Gate::authorize('viewAny', PaymentRequest::class);
+
+        $filters = $this->historyFilters($request);
+
+        return $exporter->download(
+            PaymentTermSheet::make('Riwayat pembayaran', $this->historyQuery($filters), ExportSheet::describeFilters($filters), $request->user(), paid: true),
+            (string) $request->query('format', 'xlsx'),
+        );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function unpaidFilters(Request $request): array
+    {
+        return $request->validate([
+            'cari' => ['nullable', 'string', 'max:100'],
+            'jenis' => ['nullable', 'integer'],
+            'jatuh_tempo' => ['nullable', Rule::in(['lewat', '7hari', 'tanpa'])],
+            ...self::SCOPE_RULES,
+        ]);
+    }
+
+    /**
+     * Termin belum dibayar dalam cakupan campaign/PIC, sebelum filter daftar (untuk ringkasan).
+     *
+     * @param  array<string, mixed>  $filters
+     * @return Builder<PaymentTerm>
+     */
+    private function unpaidBase(array $filters): Builder
+    {
+        return PaymentTerm::query()
+            ->where('status', PaymentTermStatus::Unpaid->value)
+            ->whereHas('paymentRequest', fn (Builder $r) => $r->open()->visible())
+            ->tap(fn (Builder $q) => $this->scope($q, $filters));
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return Builder<PaymentTerm>
+     */
+    private function unpaidQuery(array $filters): Builder
+    {
+        $today = PaymentRequest::today()->toDateString();
+
+        return $this->unpaidBase($filters)
+            ->when($filters['cari'] ?? null, fn (Builder $q, string $term) => $this->search($q, $term))
+            ->when($filters['jenis'] ?? null, fn (Builder $q, int $id) => $q->whereHas('paymentRequest', fn (Builder $r) => $r->where('payment_type_id', $id)))
+            ->when(($filters['jatuh_tempo'] ?? null) === 'lewat', fn (Builder $q) => $q->where('due_date', '<', $today))
+            ->when(($filters['jatuh_tempo'] ?? null) === '7hari', fn (Builder $q) => $q->whereBetween('due_date', [$today, PaymentRequest::today()->addDays(7)->toDateString()]))
+            ->when(($filters['jatuh_tempo'] ?? null) === 'tanpa', fn (Builder $q) => $q->whereNull('due_date'))
+            // Jatuh tempo terdekat dulu; termin tanpa jatuh tempo paling akhir.
+            ->orderByRaw('CASE WHEN due_date IS NULL THEN 1 ELSE 0 END')
+            ->orderBy('due_date')
+            ->orderBy('id');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function historyFilters(Request $request): array
+    {
+        return $request->validate([
+            'cari' => ['nullable', 'string', 'max:100'],
+            'jenis' => ['nullable', 'integer'],
+            'dari' => ['nullable', 'date'],
+            'sampai' => ['nullable', 'date', 'after_or_equal:dari'],
+            ...self::SCOPE_RULES,
+        ]);
+    }
+
+    /**
+     * Termin dibayar sesuai seluruh filter (ringkasan riwayat juga mengikuti filter).
+     *
+     * @param  array<string, mixed>  $filters
+     * @return Builder<PaymentTerm>
+     */
+    private function historyBase(array $filters): Builder
+    {
+        return PaymentTerm::query()
+            ->where('status', PaymentTermStatus::Paid->value)
+            ->whereHas('paymentRequest', fn (Builder $r) => $r->visible()->where('status', '!=', PaymentRequestStatus::Cancelled->value))
+            ->tap(fn (Builder $q) => $this->scope($q, $filters))
+            ->when($filters['cari'] ?? null, fn (Builder $q, string $term) => $this->search($q, $term))
+            ->when($filters['jenis'] ?? null, fn (Builder $q, int $id) => $q->whereHas('paymentRequest', fn (Builder $r) => $r->where('payment_type_id', $id)))
+            ->when($filters['dari'] ?? null, fn (Builder $q, string $date) => $q->where('paid_at', '>=', $date))
+            ->when($filters['sampai'] ?? null, fn (Builder $q, string $date) => $q->where('paid_at', '<', CarbonImmutable::parse($date)->addDay()->toDateString()));
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return Builder<PaymentTerm>
+     */
+    private function historyQuery(array $filters): Builder
+    {
+        return $this->historyBase($filters)->orderByDesc('paid_at')->orderByDesc('id');
     }
 
     /**

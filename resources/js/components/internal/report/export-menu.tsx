@@ -1,13 +1,25 @@
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { usePage } from '@inertiajs/react';
 import { ChevronDown, Download, FileSpreadsheet, FileText } from 'lucide-react';
+
+/** Parameter filter dari URL halaman saat ini, tanpa paginasi. */
+function currentQuery(url: string): Record<string, string> {
+    const search = new URLSearchParams(url.split('?')[1] ?? '');
+    search.delete('page');
+    search.delete('per_page');
+
+    return Object.fromEntries(search.entries());
+}
 
 /**
  * Tombol export XLSX/CSV (FR-DAT-03). Unduhan memakai tautan biasa, bukan Inertia;
  * bila data melebihi batas, server kembali ke halaman ini dengan pesan error.
+ * Tanpa `params`, filter diambil dari URL halaman (termasuk filter preset).
  */
-export default function ExportMenu({ routeName, params }: { routeName: string; params: Record<string, string> }) {
-    const query = Object.fromEntries(Object.entries(params).filter(([, v]) => v !== ''));
+export default function ExportMenu({ routeName, params }: { routeName: string; params?: Record<string, string> }) {
+    const { url } = usePage();
+    const query = Object.fromEntries(Object.entries(params ?? currentQuery(url)).filter(([, v]) => v !== ''));
     const href = (format: 'xlsx' | 'csv') => route(routeName, { ...query, format });
 
     return (

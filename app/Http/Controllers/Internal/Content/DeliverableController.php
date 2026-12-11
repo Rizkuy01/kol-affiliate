@@ -16,6 +16,9 @@ use App\Domain\Content\Models\ContentSubmission;
 use App\Domain\Content\Models\Deliverable;
 use App\Domain\Content\Models\DeliverableNote;
 use App\Domain\Content\Support\DeliverablePresenter;
+use App\Domain\Export\Exporter;
+use App\Domain\Export\ExportSheet;
+use App\Domain\Export\Sheets\DeliverableSheet;
 use App\Domain\MasterData\Models\Platform;
 use App\Domain\Shared\Support\PerPage;
 use App\Domain\Shared\Support\SearchTerm;
@@ -30,6 +33,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Konten dan deliverables (FR-CNT-01..07): daftar global, detail, dan pengelolaan oleh Admin.
@@ -46,37 +50,12 @@ class DeliverableController extends Controller
     {
         Gate::authorize('viewAny', Deliverable::class);
 
-        $filters = $request->validate([
-            'cari' => ['nullable', 'string', 'max:100'],
-            'status' => ['nullable', Rule::enum(DeliverableStatus::class)],
-            'platform' => ['nullable', 'integer'],
-            'pic' => ['nullable', 'integer'],
-            'campaign' => ['nullable', 'integer'],
-            'penanda' => ['nullable', Rule::in(self::FLAGS)],
-            'dari' => ['nullable', 'date'],
-            'sampai' => ['nullable', 'date', 'after_or_equal:dari'],
-        ]);
+        $filters = $this->listFilters($request);
 
         $base = fn () => Deliverable::query()->whereHas('collaboration');
 
-        $deliverables = $base()
+        $deliverables = $this->listQuery($filters)
             ->with(DeliverablePresenter::SUMMARY_RELATIONS)
-            ->when($filters['cari'] ?? null, fn (Builder $q, string $term) => $this->search($q, $term))
-            ->when($filters['status'] ?? null, fn (Builder $q, string $status) => $q->where('status', $status))
-            ->when($filters['platform'] ?? null, fn (Builder $q, int $id) => $q->where('platform_id', $id))
-            ->when($filters['pic'] ?? null, fn (Builder $q, int $id) => $q->whereHas('collaboration', fn (Builder $c) => $c->where('pic_user_id', $id)))
-            ->when($filters['campaign'] ?? null, fn (Builder $q, int $id) => $q->whereHas('collaboration', fn (Builder $c) => $c->where('campaign_id', $id)))
-            ->when(($filters['penanda'] ?? null) === 'terlambat', fn (Builder $q) => $q->overdue())
-            ->when(($filters['penanda'] ?? null) === 'mendekati', fn (Builder $q) => $q->dueSoon())
-            ->when(($filters['penanda'] ?? null) === 'review', fn (Builder $q) => $q->where('status', DeliverableStatus::InReview->value))
-            ->when(($filters['penanda'] ?? null) === 'kiriman', fn (Builder $q) => $q->withPendingSubmission())
-            ->when(($filters['penanda'] ?? null) === 'diterima', fn (Builder $q) => $q->receivedNotPublished())
-            ->when($filters['dari'] ?? null, fn (Builder $q, string $date) => $q->where('deadline', '>=', $date))
-            ->when($filters['sampai'] ?? null, fn (Builder $q, string $date) => $q->where('deadline', '<', CarbonImmutable::parse($date)->addDay()->toDateString()))
-            // Yang masih berjalan dulu, deadline terdekat di atas; yang final di bawah.
-            ->orderByRaw('CASE WHEN status IN ('.implode(',', array_fill(0, count(DeliverableStatus::openValues()), '?')).') THEN 0 ELSE 1 END', DeliverableStatus::openValues())
-            ->orderBy('deadline')
-            ->orderBy('id')
             ->paginate(PerPage::from($request))
             ->withQueryString()
             ->through(fn (Deliverable $deliverable) => [
@@ -118,6 +97,61 @@ class DeliverableController extends Controller
                 ->map(fn (User $u) => ['value' => (string) $u->id, 'label' => $u->name])->all(),
             'canBulkChangeStatus' => $user->can('bulkChangeStatus', Deliverable::class),
         ]);
+    }
+
+    /** Export daftar konten sesuai filter aktif (FR-DAT-03). */
+    public function export(Request $request, Exporter $exporter): StreamedResponse
+    {
+        Gate::authorize('viewAny', Deliverable::class);
+
+        $filters = $this->listFilters($request);
+
+        return $exporter->download(
+            DeliverableSheet::make('Daftar konten', $this->listQuery($filters), ExportSheet::describeFilters($filters)),
+            (string) $request->query('format', 'xlsx'),
+        );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function listFilters(Request $request): array
+    {
+        return $request->validate([
+            'cari' => ['nullable', 'string', 'max:100'],
+            'status' => ['nullable', Rule::enum(DeliverableStatus::class)],
+            'platform' => ['nullable', 'integer'],
+            'pic' => ['nullable', 'integer'],
+            'campaign' => ['nullable', 'integer'],
+            'penanda' => ['nullable', Rule::in(self::FLAGS)],
+            'dari' => ['nullable', 'date'],
+            'sampai' => ['nullable', 'date', 'after_or_equal:dari'],
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return Builder<Deliverable>
+     */
+    private function listQuery(array $filters): Builder
+    {
+        return Deliverable::query()->whereHas('collaboration')
+            ->when($filters['cari'] ?? null, fn (Builder $q, string $term) => $this->search($q, $term))
+            ->when($filters['status'] ?? null, fn (Builder $q, string $status) => $q->where('status', $status))
+            ->when($filters['platform'] ?? null, fn (Builder $q, int $id) => $q->where('platform_id', $id))
+            ->when($filters['pic'] ?? null, fn (Builder $q, int $id) => $q->whereHas('collaboration', fn (Builder $c) => $c->where('pic_user_id', $id)))
+            ->when($filters['campaign'] ?? null, fn (Builder $q, int $id) => $q->whereHas('collaboration', fn (Builder $c) => $c->where('campaign_id', $id)))
+            ->when(($filters['penanda'] ?? null) === 'terlambat', fn (Builder $q) => $q->overdue())
+            ->when(($filters['penanda'] ?? null) === 'mendekati', fn (Builder $q) => $q->dueSoon())
+            ->when(($filters['penanda'] ?? null) === 'review', fn (Builder $q) => $q->where('status', DeliverableStatus::InReview->value))
+            ->when(($filters['penanda'] ?? null) === 'kiriman', fn (Builder $q) => $q->withPendingSubmission())
+            ->when(($filters['penanda'] ?? null) === 'diterima', fn (Builder $q) => $q->receivedNotPublished())
+            ->when($filters['dari'] ?? null, fn (Builder $q, string $date) => $q->where('deadline', '>=', $date))
+            ->when($filters['sampai'] ?? null, fn (Builder $q, string $date) => $q->where('deadline', '<', CarbonImmutable::parse($date)->addDay()->toDateString()))
+            // Yang masih berjalan dulu, deadline terdekat di atas; yang final di bawah.
+            ->orderByRaw('CASE WHEN status IN ('.implode(',', array_fill(0, count(DeliverableStatus::openValues()), '?')).') THEN 0 ELSE 1 END', DeliverableStatus::openValues())
+            ->orderBy('deadline')
+            ->orderBy('id');
     }
 
     public function show(Request $request, Deliverable $deliverable, ActivityHistory $history): Response

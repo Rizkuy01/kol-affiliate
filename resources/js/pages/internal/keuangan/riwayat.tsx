@@ -1,5 +1,6 @@
 import { FilterSelect } from '@/components/internal/list-filter-controls';
 import TermTable from '@/components/internal/payment/term-table';
+import ExportMenu from '@/components/internal/report/export-menu';
 import PageHeader from '@/components/page-header';
 import Pagination from '@/components/pagination';
 import StatCard from '@/components/stat-card';
@@ -49,7 +50,11 @@ export default function PaymentHistory({ terms, filters, summary, types, campaig
         <InternalLayout breadcrumbs={[{ title: 'Keuangan' }, { title: 'Riwayat pembayaran' }]}>
             <Head title="Riwayat pembayaran" />
 
-            <PageHeader title="Riwayat pembayaran" description="Termin yang sudah dibayar Finance, terbaru lebih dulu." />
+            <PageHeader
+                title="Riwayat pembayaran"
+                description="Termin yang sudah dibayar Finance, terbaru lebih dulu."
+                actions={<ExportMenu routeName="internal.keuangan.riwayat.export" />}
+            />
 
             <div className="grid gap-4 sm:grid-cols-2">
                 <StatCard

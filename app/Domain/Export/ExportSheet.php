@@ -47,4 +47,23 @@ final readonly class ExportSheet
             yield ($this->map)($item);
         }
     }
+
+    /**
+     * Filter daftar (hasil validasi) menjadi teks untuk log export; yang kosong dibuang.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return array<string, string>
+     */
+    public static function describeFilters(array $filters): array
+    {
+        $described = [];
+        foreach ($filters as $key => $value) {
+            if ($value === null || $value === '' || $value === false) {
+                continue;
+            }
+            $described[ucfirst(str_replace('_', ' ', $key))] = $value === true ? 'Ya' : (string) $value;
+        }
+
+        return $described;
+    }
 }

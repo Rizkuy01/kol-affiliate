@@ -9,6 +9,9 @@ use App\Domain\Collaboration\Models\Collaboration;
 use App\Domain\Content\Enums\DeliverableStatus;
 use App\Domain\Content\Models\Deliverable;
 use App\Domain\Content\Support\DeliverablePresenter;
+use App\Domain\Export\Exporter;
+use App\Domain\Export\ExportSheet;
+use App\Domain\Export\Sheets\PaymentRequestSheet;
 use App\Domain\MasterData\Models\PaymentType;
 use App\Domain\Notification\Notifications\PaymentNoteAdded;
 use App\Domain\Notification\Support\Notifier;
@@ -50,38 +53,12 @@ class PaymentRequestController extends Controller
     {
         Gate::authorize('viewAny', PaymentRequest::class);
 
-        $filters = $request->validate([
-            'cari' => ['nullable', 'string', 'max:100'],
-            'status' => ['nullable', Rule::enum(PaymentRequestStatus::class)],
-            'jenis' => ['nullable', 'integer'],
-            'jatuh_tempo' => ['nullable', Rule::in(['lewat', '7hari'])],
-            'catatan' => ['nullable', Rule::in(['finance'])],
-            'campaign' => ['nullable', 'integer'],
-            'pic' => ['nullable', 'integer'],
-            'dari' => ['nullable', 'date'],
-            'sampai' => ['nullable', 'date', 'after_or_equal:dari'],
-        ]);
+        $filters = $this->listFilters($request);
 
-        $today = PaymentRequest::today()->toDateString();
         $base = fn () => PaymentRequest::query()->visible();
 
-        $requests = $base()
+        $requests = $this->listQuery($filters)
             ->with(PaymentPresenter::SUMMARY_RELATIONS)
-            ->when($filters['cari'] ?? null, fn (Builder $q, string $term) => $this->search($q, $term))
-            ->when($filters['status'] ?? null, fn (Builder $q, string $status) => $q->where('status', $status))
-            ->when($filters['jenis'] ?? null, fn (Builder $q, int $id) => $q->where('payment_type_id', $id))
-            ->when($filters['jatuh_tempo'] ?? null, fn (Builder $q, string $due) => $q->open()->whereHas('terms', fn (Builder $t) => $t
-                ->where('status', PaymentTermStatus::Unpaid->value)
-                ->when($due === 'lewat', fn (Builder $t) => $t->where('due_date', '<', $today))
-                ->when($due === '7hari', fn (Builder $t) => $t->whereBetween('due_date', [$today, PaymentRequest::today()->addDays(7)->toDateString()]))))
-            ->when(($filters['catatan'] ?? null) === 'finance', fn (Builder $q) => $q->awaitingFinanceNoteReply())
-            ->when($filters['campaign'] ?? null, fn (Builder $q, int $id) => $q->whereHas('collaboration', fn (Builder $c) => $c->where('campaign_id', $id)))
-            ->when($filters['pic'] ?? null, fn (Builder $q, int $id) => $q->whereHas('collaboration', fn (Builder $c) => $c->where('pic_user_id', $id)))
-            ->when($filters['dari'] ?? null, fn (Builder $q, string $date) => $q->where('created_at', '>=', $date))
-            ->when($filters['sampai'] ?? null, fn (Builder $q, string $date) => $q->where('created_at', '<', CarbonImmutable::parse($date)->addDay()->toDateString()))
-            // Yang belum lunas lebih dulu, lalu terbaru.
-            ->orderByRaw('CASE WHEN status IN (?, ?) THEN 0 ELSE 1 END', PaymentRequestStatus::openValues())
-            ->latest('id')
             ->paginate(PerPage::from($request))
             ->withQueryString()
             ->through(fn (PaymentRequest $paymentRequest) => PaymentPresenter::summary($paymentRequest));
@@ -108,6 +85,63 @@ class PaymentRequestController extends Controller
             'types' => PaymentType::query()->orderBy('name')->get(['id', 'name'])
                 ->map(fn (PaymentType $t) => ['value' => (string) $t->id, 'label' => $t->name])->all(),
         ]);
+    }
+
+    /** Export daftar pengajuan sesuai filter aktif (FR-DAT-03); rekening hanya untuk Admin/Finance. */
+    public function export(Request $request, Exporter $exporter): StreamedResponse
+    {
+        Gate::authorize('viewAny', PaymentRequest::class);
+
+        $filters = $this->listFilters($request);
+
+        return $exporter->download(
+            PaymentRequestSheet::make('Daftar pengajuan pembayaran', $this->listQuery($filters), ExportSheet::describeFilters($filters), $request->user()),
+            (string) $request->query('format', 'xlsx'),
+        );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function listFilters(Request $request): array
+    {
+        return $request->validate([
+            'cari' => ['nullable', 'string', 'max:100'],
+            'status' => ['nullable', Rule::enum(PaymentRequestStatus::class)],
+            'jenis' => ['nullable', 'integer'],
+            'jatuh_tempo' => ['nullable', Rule::in(['lewat', '7hari'])],
+            'catatan' => ['nullable', Rule::in(['finance'])],
+            'campaign' => ['nullable', 'integer'],
+            'pic' => ['nullable', 'integer'],
+            'dari' => ['nullable', 'date'],
+            'sampai' => ['nullable', 'date', 'after_or_equal:dari'],
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return Builder<PaymentRequest>
+     */
+    private function listQuery(array $filters): Builder
+    {
+        $today = PaymentRequest::today()->toDateString();
+
+        return PaymentRequest::query()->visible()
+            ->when($filters['cari'] ?? null, fn (Builder $q, string $term) => $this->search($q, $term))
+            ->when($filters['status'] ?? null, fn (Builder $q, string $status) => $q->where('status', $status))
+            ->when($filters['jenis'] ?? null, fn (Builder $q, int $id) => $q->where('payment_type_id', $id))
+            ->when($filters['jatuh_tempo'] ?? null, fn (Builder $q, string $due) => $q->open()->whereHas('terms', fn (Builder $t) => $t
+                ->where('status', PaymentTermStatus::Unpaid->value)
+                ->when($due === 'lewat', fn (Builder $t) => $t->where('due_date', '<', $today))
+                ->when($due === '7hari', fn (Builder $t) => $t->whereBetween('due_date', [$today, PaymentRequest::today()->addDays(7)->toDateString()]))))
+            ->when(($filters['catatan'] ?? null) === 'finance', fn (Builder $q) => $q->awaitingFinanceNoteReply())
+            ->when($filters['campaign'] ?? null, fn (Builder $q, int $id) => $q->whereHas('collaboration', fn (Builder $c) => $c->where('campaign_id', $id)))
+            ->when($filters['pic'] ?? null, fn (Builder $q, int $id) => $q->whereHas('collaboration', fn (Builder $c) => $c->where('pic_user_id', $id)))
+            ->when($filters['dari'] ?? null, fn (Builder $q, string $date) => $q->where('created_at', '>=', $date))
+            ->when($filters['sampai'] ?? null, fn (Builder $q, string $date) => $q->where('created_at', '<', CarbonImmutable::parse($date)->addDay()->toDateString()))
+            // Yang belum lunas lebih dulu, lalu terbaru.
+            ->orderByRaw('CASE WHEN status IN (?, ?) THEN 0 ELSE 1 END', PaymentRequestStatus::openValues())
+            ->latest('id');
     }
 
     public function show(Request $request, PaymentRequest $paymentRequest, ActivityHistory $history): Response

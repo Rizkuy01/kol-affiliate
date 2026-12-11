@@ -1,6 +1,7 @@
 import InitialsAvatar from '@/components/initials-avatar';
 import ClickableRow from '@/components/internal/clickable-row';
 import PresetFilterChip, { type PresetFilter } from '@/components/internal/preset-filter-chip';
+import ExportMenu from '@/components/internal/report/export-menu';
 import PageHeader from '@/components/page-header';
 import Pagination from '@/components/pagination';
 import SegmentedTabs from '@/components/segmented-tabs';
@@ -69,14 +70,17 @@ export default function CollaborationIndex({
                 title="Kerja sama"
                 description="Pusat pencatatan kesepakatan dengan talent: produk, pengiriman, konten, dan pembayaran."
                 actions={
-                    canCreate && (
-                        <Button asChild>
-                            <Link href={route('internal.collaboration.create')}>
-                                <Plus />
-                                Buat Kerja Sama
-                            </Link>
-                        </Button>
-                    )
+                    <>
+                        <ExportMenu routeName="internal.collaboration.export" />
+                        {canCreate && (
+                            <Button asChild>
+                                <Link href={route('internal.collaboration.create')}>
+                                    <Plus />
+                                    Buat Kerja Sama
+                                </Link>
+                            </Button>
+                        )}
+                    </>
                 }
             />
 

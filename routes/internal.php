@@ -45,6 +45,7 @@ Route::prefix('app')
         // Talent (FR-TAL, FR-INV). Otorisasi rinci di TalentPolicy.
         Route::prefix('talent')->name('talent.')->group(function () {
             Route::get('/', [TalentController::class, 'index'])->name('index');
+            Route::get('export', [TalentController::class, 'export'])->middleware('throttle:20,1')->name('export');
             Route::get('create', [TalentController::class, 'create'])->name('create');
             Route::post('/', [TalentController::class, 'store'])->name('store');
             Route::get('cari', [TalentController::class, 'lookup'])->name('lookup');
@@ -66,6 +67,7 @@ Route::prefix('app')
         // Kerja sama / collaboration (FR-COL). Otorisasi rinci di CollaborationPolicy.
         Route::prefix('collaboration')->name('collaboration.')->group(function () {
             Route::get('/', [CollaborationController::class, 'index'])->name('index');
+            Route::get('export', [CollaborationController::class, 'export'])->middleware('throttle:20,1')->name('export');
             Route::get('create', [CollaborationController::class, 'create'])->name('create');
             Route::post('/', [CollaborationController::class, 'store'])->name('store');
             Route::get('{collaboration}', [CollaborationController::class, 'show'])->name('show');
@@ -94,6 +96,7 @@ Route::prefix('app')
         // Pengiriman (FR-SHP). Otorisasi rinci di ShipmentPolicy.
         Route::prefix('pengiriman')->name('pengiriman.')->group(function () {
             Route::get('/', [ShipmentController::class, 'index'])->name('index');
+            Route::get('export', [ShipmentController::class, 'export'])->middleware('throttle:20,1')->name('export');
             Route::post('status-massal', [ShipmentController::class, 'bulkChangeStatus'])->middleware('throttle:30,1')->name('status-massal');
             Route::get('{shipment}', [ShipmentController::class, 'show'])->name('show');
             Route::put('{shipment}', [ShipmentController::class, 'update'])->name('update');
@@ -109,6 +112,7 @@ Route::prefix('app')
         // Konten (FR-CNT). Otorisasi rinci di DeliverablePolicy.
         Route::prefix('konten')->name('konten.')->group(function () {
             Route::get('/', [DeliverableController::class, 'index'])->name('index');
+            Route::get('export', [DeliverableController::class, 'export'])->middleware('throttle:20,1')->name('export');
             Route::post('status-massal', [DeliverableController::class, 'bulkChangeStatus'])->middleware('throttle:30,1')->name('status-massal');
             Route::get('{deliverable}', [DeliverableController::class, 'show'])->name('show');
             Route::put('{deliverable}', [DeliverableController::class, 'update'])->name('update');
@@ -123,6 +127,7 @@ Route::prefix('app')
         Route::prefix('keuangan')->name('keuangan.')->group(function () {
             Route::prefix('pengajuan')->name('pengajuan.')->group(function () {
                 Route::get('/', [PaymentRequestController::class, 'index'])->name('index');
+                Route::get('export', [PaymentRequestController::class, 'export'])->middleware('throttle:20,1')->name('export');
                 Route::get('{paymentRequest}', [PaymentRequestController::class, 'show'])->name('show');
                 Route::put('{paymentRequest}', [PaymentRequestController::class, 'update'])->middleware('throttle:30,1')->name('update');
                 Route::post('{paymentRequest}/batal', [PaymentRequestController::class, 'cancel'])->name('batal');
@@ -133,7 +138,9 @@ Route::prefix('app')
             });
 
             Route::get('termin', [PaymentTermController::class, 'unpaid'])->name('termin');
+            Route::get('termin/export', [PaymentTermController::class, 'exportUnpaid'])->middleware('throttle:20,1')->name('termin.export');
             Route::get('riwayat', [PaymentTermController::class, 'history'])->name('riwayat');
+            Route::get('riwayat/export', [PaymentTermController::class, 'exportHistory'])->middleware('throttle:20,1')->name('riwayat.export');
             Route::post('termin/{term}/bayar', [PaymentTermController::class, 'markPaid'])->middleware('throttle:60,1')->name('termin.bayar');
             Route::post('termin/{term}/koreksi', [PaymentTermController::class, 'revertPaid'])->middleware('throttle:60,1')->name('termin.koreksi');
             Route::get('termin/{term}/bukti/{attachment}', [PaymentTermController::class, 'downloadProof'])->name('termin.bukti.download');
@@ -142,6 +149,7 @@ Route::prefix('app')
         // Campaign (FR-CMP). Otorisasi rinci di CampaignPolicy.
         Route::prefix('campaign')->name('campaign.')->group(function () {
             Route::get('/', [CampaignController::class, 'index'])->name('index');
+            Route::get('export', [CampaignController::class, 'export'])->middleware('throttle:20,1')->name('export');
             Route::get('create', [CampaignController::class, 'create'])->name('create');
             Route::post('/', [CampaignController::class, 'store'])->name('store');
             Route::get('{campaign}', [CampaignController::class, 'show'])->name('show');
@@ -154,6 +162,7 @@ Route::prefix('app')
         // Produk (FR-PRD-01, FR-PRD-05). Otorisasi rinci di ProductPolicy.
         Route::prefix('produk')->name('produk.')->group(function () {
             Route::get('/', [ProductController::class, 'index'])->name('index');
+            Route::get('export', [ProductController::class, 'export'])->middleware('throttle:20,1')->name('export');
             Route::get('alokasi', AllocationReportController::class)->name('alokasi');
             Route::get('create', [ProductController::class, 'create'])->name('create');
             Route::post('/', [ProductController::class, 'store'])->middleware('throttle:30,1')->name('store');
@@ -188,7 +197,7 @@ Route::prefix('app')
         foreach (ReportController::REPORTS as $jenis => $report) {
             Route::middleware("permission:{$report['permission']}")->group(function () use ($jenis) {
                 Route::get("laporan/{$jenis}", [ReportController::class, 'show'])->defaults('jenis', $jenis)->name("laporan.{$jenis}");
-                Route::get("laporan/{$jenis}/export", [ReportController::class, 'export'])->defaults('jenis', $jenis)->name("laporan.{$jenis}.export");
+                Route::get("laporan/{$jenis}/export", [ReportController::class, 'export'])->defaults('jenis', $jenis)->middleware('throttle:20,1')->name("laporan.{$jenis}.export");
             });
         }
 

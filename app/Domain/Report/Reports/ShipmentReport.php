@@ -3,8 +3,8 @@
 namespace App\Domain\Report\Reports;
 
 use App\Domain\Dashboard\DashboardFilters;
-use App\Domain\Export\ExportColumn;
 use App\Domain\Export\ExportSheet;
+use App\Domain\Export\Sheets\ShipmentSheet;
 use App\Domain\MasterData\Models\Courier;
 use App\Domain\Report\Report;
 use App\Domain\Shipment\Enums\ShipmentStatus;
@@ -77,51 +77,7 @@ class ShipmentReport extends Report
 
     public function export(): ExportSheet
     {
-        return new ExportSheet(
-            $this->title(),
-            [
-                ExportColumn::text('reference_no', 'No. pengiriman', 18),
-                ExportColumn::text('collaboration', 'No. kerja sama', 16),
-                ExportColumn::text('talent', 'Talent', 26),
-                ExportColumn::text('campaign', 'Campaign', 26),
-                ExportColumn::text('pic', 'PIC', 20),
-                ExportColumn::text('courier', 'Ekspedisi', 14),
-                ExportColumn::text('awb_number', 'No. resi', 20),
-                ExportColumn::text('status', 'Status', 16),
-                ExportColumn::text('stuck', 'Macet', 8),
-                ExportColumn::number('items', 'Jumlah barang', 12),
-                ExportColumn::date('shipped_at', 'Tanggal kirim'),
-                ExportColumn::date('estimated_arrival', 'Estimasi tiba'),
-                ExportColumn::date('received_at', 'Tanggal diterima'),
-                ExportColumn::number('days', 'Lama kirim (hari)', 14),
-                ExportColumn::text('address', 'Alamat tujuan', 40),
-                ExportColumn::datetime('last_status_changed_at', 'Status terakhir berubah'),
-            ],
-            $this->base()
-                ->with(['collaboration:id,reference_no,talent_id,campaign_id,pic_user_id', 'collaboration.talent:id,name', 'collaboration.campaign:id,name', 'collaboration.pic:id,name', 'courier:id,name'])
-                ->withSum('items', 'quantity')
-                ->orderByRaw(self::DATE)
-                ->orderBy('id'),
-            fn (Shipment $s) => [
-                'reference_no' => $s->reference_no,
-                'collaboration' => $s->collaboration?->reference_no,
-                'talent' => $s->collaboration?->talent?->name,
-                'campaign' => $s->collaboration?->campaign?->name,
-                'pic' => $s->collaboration?->pic?->name,
-                'courier' => $s->courier?->name,
-                'awb_number' => $s->awb_number,
-                'status' => $s->status->label(),
-                'stuck' => $s->isStuck() ? 'Ya' : '',
-                'items' => (int) $s->items_sum_quantity,
-                'shipped_at' => $s->shipped_at,
-                'estimated_arrival' => $s->estimated_arrival,
-                'received_at' => $s->received_at,
-                'days' => $s->shipped_at && $s->received_at ? max(0, self::daysBetween($s->shipped_at, $s->received_at)) : null,
-                'address' => $s->address_text,
-                'last_status_changed_at' => $s->last_status_changed_at,
-            ],
-            $this->describedFilters(),
-        );
+        return ShipmentSheet::make($this->title(), $this->base()->orderByRaw(self::DATE)->orderBy('id'), $this->describedFilters());
     }
 
     /**

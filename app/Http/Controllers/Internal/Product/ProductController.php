@@ -4,6 +4,9 @@ namespace App\Http\Controllers\Internal\Product;
 
 use App\Domain\ActivityLog\ActivityHistory;
 use App\Domain\Collaboration\Enums\CollaborationStatus;
+use App\Domain\Export\Exporter;
+use App\Domain\Export\ExportSheet;
+use App\Domain\Export\Sheets\ProductSheet;
 use App\Domain\Product\Actions\ManageProductImages;
 use App\Domain\Product\Models\Product;
 use App\Domain\Product\Models\ProductAllocation;
@@ -20,6 +23,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Master produk dan detailnya (FR-PRD-01): deskripsi, komposisi, harga per pcs, dan gambar.
@@ -30,23 +34,14 @@ class ProductController extends Controller
     {
         Gate::authorize('viewAny', Product::class);
 
-        $filters = $request->validate([
-            'cari' => ['nullable', 'string', 'max:100'],
-            'kategori' => ['nullable', 'string', 'max:100'],
-            'status' => ['nullable', Rule::in(['aktif', 'nonaktif'])],
-        ]);
+        $filters = $this->listFilters($request);
 
         $user = $request->user();
 
-        $products = Product::query()
+        $products = $this->listQuery($filters)
             ->with('images')
             ->withCount('allocations')
             ->withSum('allocations as allocated_quantity', 'quantity')
-            ->when($filters['cari'] ?? null, fn (Builder $q, string $term) => $this->search($q, $term))
-            ->when($filters['kategori'] ?? null, fn (Builder $q, string $category) => $q->where('category', $category))
-            ->when($filters['status'] ?? null, fn (Builder $q, string $status) => $q->where('is_active', $status === 'aktif'))
-            ->orderByDesc('is_active')
-            ->orderBy('name')
             ->paginate(PerPage::from($request))
             ->withQueryString()
             ->through(fn (Product $product) => [
@@ -77,6 +72,45 @@ class ProductController extends Controller
             ],
             'canManage' => $user->can('create', Product::class),
         ]);
+    }
+
+    /** Export daftar produk sesuai filter aktif (FR-DAT-03). */
+    public function export(Request $request, Exporter $exporter): StreamedResponse
+    {
+        Gate::authorize('viewAny', Product::class);
+
+        $filters = $this->listFilters($request);
+
+        return $exporter->download(
+            ProductSheet::make($this->listQuery($filters), ExportSheet::describeFilters($filters)),
+            (string) $request->query('format', 'xlsx'),
+        );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function listFilters(Request $request): array
+    {
+        return $request->validate([
+            'cari' => ['nullable', 'string', 'max:100'],
+            'kategori' => ['nullable', 'string', 'max:100'],
+            'status' => ['nullable', Rule::in(['aktif', 'nonaktif'])],
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return Builder<Product>
+     */
+    private function listQuery(array $filters): Builder
+    {
+        return Product::query()
+            ->when($filters['cari'] ?? null, fn (Builder $q, string $term) => $this->search($q, $term))
+            ->when($filters['kategori'] ?? null, fn (Builder $q, string $category) => $q->where('category', $category))
+            ->when($filters['status'] ?? null, fn (Builder $q, string $status) => $q->where('is_active', $status === 'aktif'))
+            ->orderByDesc('is_active')
+            ->orderBy('name');
     }
 
     public function create(): Response

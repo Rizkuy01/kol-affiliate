@@ -1,6 +1,7 @@
 import ConfirmDialog from '@/components/confirm-dialog';
 import ClickableRow from '@/components/internal/clickable-row';
 import ProductThumb from '@/components/internal/product/product-thumb';
+import ExportMenu from '@/components/internal/report/export-menu';
 import PageHeader from '@/components/page-header';
 import Pagination from '@/components/pagination';
 import SegmentedTabs from '@/components/segmented-tabs';
@@ -75,14 +76,17 @@ export default function ProductIndex({ products, filters, categories, summary, c
                 title="Master produk"
                 description="Produk barter yang dapat dialokasikan ke kerja sama. Stok gudang tidak dikelola di sini."
                 actions={
-                    canManage && (
-                        <Button asChild>
-                            <Link href={route('internal.produk.create')}>
-                                <Plus />
-                                Tambah Produk
-                            </Link>
-                        </Button>
-                    )
+                    <>
+                        <ExportMenu routeName="internal.produk.export" />
+                        {canManage && (
+                            <Button asChild>
+                                <Link href={route('internal.produk.create')}>
+                                    <Plus />
+                                    Tambah Produk
+                                </Link>
+                            </Button>
+                        )}
+                    </>
                 }
             />
 

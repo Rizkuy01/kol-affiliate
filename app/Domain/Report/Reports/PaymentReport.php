@@ -3,8 +3,8 @@
 namespace App\Domain\Report\Reports;
 
 use App\Domain\Dashboard\DashboardFilters;
-use App\Domain\Export\ExportColumn;
 use App\Domain\Export\ExportSheet;
+use App\Domain\Export\Sheets\PaymentRequestSheet;
 use App\Domain\MasterData\Models\PaymentType;
 use App\Domain\Payment\Enums\PaymentRequestStatus;
 use App\Domain\Payment\Enums\PaymentTermStatus;
@@ -87,79 +87,7 @@ class PaymentReport extends Report
 
     public function export(): ExportSheet
     {
-        $sensitive = $this->user->can('payments.view_bank');
-        $today = PaymentRequest::today();
-
-        return new ExportSheet(
-            $this->title(),
-            [
-                ExportColumn::text('reference_no', 'No. pengajuan', 18),
-                ExportColumn::date('created_at', 'Tanggal pengajuan', 14),
-                ExportColumn::text('collaboration', 'No. kerja sama', 16),
-                ExportColumn::text('talent', 'Talent', 26),
-                ExportColumn::text('campaign', 'Campaign', 26),
-                ExportColumn::text('pic', 'PIC', 20),
-                ExportColumn::text('type', 'Jenis pembayaran', 18),
-                ExportColumn::text('status', 'Status', 14),
-                ExportColumn::money('total_amount', 'Total diajukan'),
-                ExportColumn::money('paid_amount', 'Sudah dibayar'),
-                ExportColumn::money('outstanding_amount', 'Sisa'),
-                ExportColumn::number('terms', 'Jumlah termin', 12),
-                ExportColumn::date('next_due', 'Jatuh tempo berikutnya', 16),
-                ExportColumn::text('overdue', 'Lewat jatuh tempo', 14),
-                ExportColumn::date('last_paid_at', 'Terakhir dibayar', 14),
-                ExportColumn::text('recipient_name', 'Nama penerima', 24),
-                ...($sensitive ? [
-                    ExportColumn::text('bank_name', 'Bank', 14),
-                    ExportColumn::text('bank_account_number', 'No. rekening', 20),
-                    ExportColumn::text('bank_account_holder', 'Atas nama rekening', 24),
-                    ExportColumn::text('npwp', 'NPWP talent', 22),
-                ] : []),
-                ExportColumn::text('reason', 'Alasan pengajuan', 40),
-            ],
-            $this->requests()
-                ->with([
-                    'terms', 'paymentType:id,name',
-                    'collaboration:id,reference_no,talent_id,campaign_id,pic_user_id',
-                    'collaboration.talent:id,name'.($sensitive ? ',npwp' : ''),
-                    'collaboration.campaign:id,name', 'collaboration.pic:id,name',
-                ])
-                ->orderBy('created_at')
-                ->orderBy('id'),
-            function (PaymentRequest $r) use ($sensitive, $today) {
-                $paid = $r->terms->where('status', PaymentTermStatus::Paid);
-                $unpaid = $r->terms->where('status', PaymentTermStatus::Unpaid);
-                $open = in_array($r->status->value, PaymentRequestStatus::openValues(), true);
-                $next = $unpaid->whereNotNull('due_date')->sortBy('due_date')->first();
-
-                return [
-                    'reference_no' => $r->reference_no,
-                    'created_at' => $r->created_at?->setTimezone(PaymentRequest::TIMEZONE)->toDateString(),
-                    'collaboration' => $r->collaboration?->reference_no,
-                    'talent' => $r->collaboration?->talent?->name,
-                    'campaign' => $r->collaboration?->campaign?->name,
-                    'pic' => $r->collaboration?->pic?->name,
-                    'type' => $r->paymentType?->name,
-                    'status' => $r->status->label(),
-                    'total_amount' => (float) $r->total_amount,
-                    'paid_amount' => (float) $paid->sum('amount'),
-                    'outstanding_amount' => $open ? (float) $unpaid->sum('amount') : 0,
-                    'terms' => $r->terms->count(),
-                    'next_due' => $open ? $next?->due_date : null,
-                    'overdue' => $open && $next?->due_date && self::daysBetween($next->due_date, $today) > 0 ? 'Ya' : '',
-                    'last_paid_at' => $paid->max('paid_at'),
-                    'recipient_name' => $r->recipient_name,
-                    ...($sensitive ? [
-                        'bank_name' => $r->bank_name,
-                        'bank_account_number' => $r->bank_account_number,
-                        'bank_account_holder' => $r->bank_account_holder,
-                        'npwp' => $r->collaboration?->talent?->npwp,
-                    ] : []),
-                    'reason' => $r->reason,
-                ];
-            },
-            $this->describedFilters(),
-        );
+        return PaymentRequestSheet::make($this->title(), $this->requests()->orderBy('created_at')->orderBy('id'), $this->describedFilters(), $this->user);
     }
 
     /**

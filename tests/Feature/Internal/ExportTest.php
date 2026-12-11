@@ -46,7 +46,16 @@ function csvRows(TestResponse $response): array
 {
     $content = preg_replace('/^\xEF\xBB\xBF/', '', $response->streamedContent());
 
-    return array_map(str_getcsv(...), array_values(array_filter(explode("\n", $content))));
+    $stream = fopen('php://memory', 'r+');
+    fwrite($stream, $content);
+    rewind($stream);
+    $rows = [];
+    while (($row = fgetcsv($stream, escape: '')) !== false) {
+        $rows[] = $row;
+    }
+    fclose($stream);
+
+    return $rows;
 }
 
 it('mengekspor rekap kerja sama ke XLSX sesuai filter dan mencatatnya', function () {

@@ -6,6 +6,9 @@ use App\Domain\ActivityLog\ActivityHistory;
 use App\Domain\Collaboration\Models\Collaboration;
 use App\Domain\Content\Models\Deliverable;
 use App\Domain\Content\Support\DeliverablePresenter;
+use App\Domain\Export\Exporter;
+use App\Domain\Export\ExportSheet;
+use App\Domain\Export\Sheets\TalentSheet;
 use App\Domain\MasterData\Models\MasterDataModel;
 use App\Domain\MasterData\Models\Niche;
 use App\Domain\MasterData\Models\Platform;
@@ -34,6 +37,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Daftar, form, dan detail talent (FR-TAL-01–06, SRS §6.1 `/app/talent`).
@@ -44,24 +48,10 @@ class TalentController extends Controller
     {
         Gate::authorize('viewAny', Talent::class);
 
-        $filters = $request->validate([
-            'tipe' => ['nullable', Rule::enum(TalentType::class)],
-            'cari' => ['nullable', 'string', 'max:100'],
-            'status' => ['nullable', Rule::enum(TalentStatus::class)],
-            'niche' => ['nullable', 'integer'],
-            'platform' => ['nullable', 'integer'],
-            'portal' => ['nullable', Rule::in(['belum'])],
-        ]);
+        $filters = $this->listFilters($request);
 
-        $talents = Talent::query()
+        $talents = $this->listQuery($filters)
             ->with(['niches', 'socialAccounts.platform'])
-            ->when($filters['tipe'] ?? null, fn (Builder $q, string $tipe) => TalentType::from($tipe)->apply($q))
-            ->when($filters['cari'] ?? null, fn (Builder $q, string $term) => $this->search($q, $term))
-            ->when($filters['status'] ?? null, fn (Builder $q, string $status) => $q->where('status', $status))
-            ->when($filters['niche'] ?? null, fn (Builder $q, int $id) => $q->whereHas('niches', fn (Builder $n) => $n->whereKey($id)))
-            ->when($filters['platform'] ?? null, fn (Builder $q, int $id) => $q->whereHas('socialAccounts', fn (Builder $s) => $s->where('platform_id', $id)))
-            ->when(($filters['portal'] ?? null) === 'belum', fn (Builder $q) => $q->pendingActivation())
-            ->orderBy('name')
             ->paginate(PerPage::from($request))
             ->withQueryString()
             ->through(fn (Talent $talent) => TalentListResource::make($talent)->resolve($request));
@@ -88,6 +78,50 @@ class TalentController extends Controller
             'platforms' => $this->options(Platform::query()->orderBy('name')),
             'canCreate' => $request->user()->can('create', Talent::class),
         ]);
+    }
+
+    /** Export daftar talent sesuai filter aktif (FR-DAT-03); data sensitif hanya untuk yang berhak. */
+    public function export(Request $request, Exporter $exporter): StreamedResponse
+    {
+        Gate::authorize('viewAny', Talent::class);
+
+        $filters = $this->listFilters($request);
+
+        return $exporter->download(
+            TalentSheet::make($this->listQuery($filters), ExportSheet::describeFilters($filters), $request->user()),
+            (string) $request->query('format', 'xlsx'),
+        );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function listFilters(Request $request): array
+    {
+        return $request->validate([
+            'tipe' => ['nullable', Rule::enum(TalentType::class)],
+            'cari' => ['nullable', 'string', 'max:100'],
+            'status' => ['nullable', Rule::enum(TalentStatus::class)],
+            'niche' => ['nullable', 'integer'],
+            'platform' => ['nullable', 'integer'],
+            'portal' => ['nullable', Rule::in(['belum'])],
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return Builder<Talent>
+     */
+    private function listQuery(array $filters): Builder
+    {
+        return Talent::query()
+            ->when($filters['tipe'] ?? null, fn (Builder $q, string $tipe) => TalentType::from($tipe)->apply($q))
+            ->when($filters['cari'] ?? null, fn (Builder $q, string $term) => $this->search($q, $term))
+            ->when($filters['status'] ?? null, fn (Builder $q, string $status) => $q->where('status', $status))
+            ->when($filters['niche'] ?? null, fn (Builder $q, int $id) => $q->whereHas('niches', fn (Builder $n) => $n->whereKey($id)))
+            ->when($filters['platform'] ?? null, fn (Builder $q, int $id) => $q->whereHas('socialAccounts', fn (Builder $s) => $s->where('platform_id', $id)))
+            ->when(($filters['portal'] ?? null) === 'belum', fn (Builder $q) => $q->pendingActivation())
+            ->orderBy('name');
     }
 
     public function create(): Response

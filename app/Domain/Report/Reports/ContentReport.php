@@ -4,8 +4,8 @@ namespace App\Domain\Report\Reports;
 
 use App\Domain\Content\Enums\DeliverableStatus;
 use App\Domain\Content\Models\Deliverable;
-use App\Domain\Export\ExportColumn;
 use App\Domain\Export\ExportSheet;
+use App\Domain\Export\Sheets\DeliverableSheet;
 use App\Domain\MasterData\Models\Platform;
 use App\Domain\Report\Report;
 use Illuminate\Database\Eloquent\Builder;
@@ -61,7 +61,7 @@ class ContentReport extends Report
                         'platform' => $d->platform?->name,
                         'deadline' => $d->deadline->toDateString(),
                         'published_at' => $d->published_at?->toDateString(),
-                        'days_late' => self::daysLate($d),
+                        'days_late' => DeliverableSheet::daysLate($d),
                         'status_label' => $d->status->label(),
                         'status_badge' => $d->status->badge(),
                     ])->all(),
@@ -73,44 +73,7 @@ class ContentReport extends Report
 
     public function export(): ExportSheet
     {
-        return new ExportSheet(
-            $this->title(),
-            [
-                ExportColumn::text('title', 'Judul konten', 32),
-                ExportColumn::text('collaboration', 'No. kerja sama', 16),
-                ExportColumn::text('talent', 'Talent', 26),
-                ExportColumn::text('campaign', 'Campaign', 26),
-                ExportColumn::text('pic', 'PIC', 20),
-                ExportColumn::text('platform', 'Platform', 14),
-                ExportColumn::text('format', 'Format', 14),
-                ExportColumn::text('status', 'Status', 16),
-                ExportColumn::date('deadline', 'Deadline'),
-                ExportColumn::date('published_at', 'Tanggal tayang'),
-                ExportColumn::text('timeliness', 'Ketepatan waktu', 16),
-                ExportColumn::number('days_late', 'Terlambat (hari)', 14),
-                ExportColumn::text('content_url', 'Link konten', 40),
-            ],
-            $this->base()
-                ->with(['collaboration:id,reference_no,talent_id,campaign_id,pic_user_id', 'collaboration.talent:id,name', 'collaboration.campaign:id,name', 'collaboration.pic:id,name', 'platform:id,name', 'contentFormat:id,name'])
-                ->orderBy('deadline')
-                ->orderBy('id'),
-            fn (Deliverable $d) => [
-                'title' => $d->title,
-                'collaboration' => $d->collaboration?->reference_no,
-                'talent' => $d->collaboration?->talent?->name,
-                'campaign' => $d->collaboration?->campaign?->name,
-                'pic' => $d->collaboration?->pic?->name,
-                'platform' => $d->platform?->name,
-                'format' => $d->contentFormat?->name,
-                'status' => $d->status->label(),
-                'deadline' => $d->deadline,
-                'published_at' => $d->published_at,
-                'timeliness' => self::timeliness($d),
-                'days_late' => self::daysLate($d),
-                'content_url' => $d->content_url,
-            ],
-            $this->describedFilters(),
-        );
+        return DeliverableSheet::make($this->title(), $this->base()->orderBy('deadline')->orderBy('id'), $this->describedFilters());
     }
 
     /**
@@ -176,27 +139,5 @@ class ContentReport extends Report
             'late' => (int) $r->late_published + (int) ($overdue[$r->platform_id] ?? 0),
             'on_time_rate' => self::ratio((int) $r->on_time, (int) $r->published),
         ])->sortByDesc('total')->values()->all();
-    }
-
-    private static function timeliness(Deliverable $d): ?string
-    {
-        if ($d->status === DeliverableStatus::Published && $d->published_at) {
-            return self::daysBetween($d->deadline, $d->published_at) <= 0 ? 'Tepat waktu' : 'Terlambat';
-        }
-
-        if ($d->status->isFinal()) {
-            return null;
-        }
-
-        return self::daysBetween($d->deadline, Deliverable::today()) > 0 ? 'Lewat deadline' : 'Belum jatuh tempo';
-    }
-
-    private static function daysLate(Deliverable $d): ?int
-    {
-        $until = $d->status === DeliverableStatus::Published ? $d->published_at : ($d->status->isFinal() ? null : Deliverable::today());
-
-        $days = $until ? self::daysBetween($d->deadline, $until) : 0;
-
-        return $days > 0 ? $days : null;
     }
 }

@@ -12,6 +12,9 @@ use App\Domain\Collaboration\Models\Collaboration;
 use App\Domain\Content\Enums\DeliverableStatus;
 use App\Domain\Content\Models\Deliverable;
 use App\Domain\Content\Support\DeliverablePresenter;
+use App\Domain\Export\Exporter;
+use App\Domain\Export\ExportSheet;
+use App\Domain\Export\Sheets\CampaignSheet;
 use App\Domain\Payment\Enums\PaymentRequestStatus;
 use App\Domain\Payment\Enums\PaymentTermStatus;
 use App\Domain\Payment\Models\PaymentRequest;
@@ -34,6 +37,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Campaign (FR-CMP-01..03).
@@ -47,19 +51,10 @@ class CampaignController extends Controller
     {
         Gate::authorize('viewAny', Campaign::class);
 
-        $filters = $request->validate([
-            'cari' => ['nullable', 'string', 'max:100'],
-            'status' => ['nullable', Rule::enum(CampaignStatus::class)],
-            'pic' => ['nullable', 'integer'],
-        ]);
+        $filters = $this->listFilters($request);
 
-        $campaigns = Campaign::query()
+        $campaigns = $this->listQuery($filters)
             ->with('pic')
-            ->when($filters['cari'] ?? null, fn (Builder $q, string $term) => $this->search($q, $term))
-            ->when($filters['status'] ?? null, fn (Builder $q, string $status) => $q->where('status', $status))
-            ->when($filters['pic'] ?? null, fn (Builder $q, int $id) => $q->where('pic_user_id', $id))
-            ->orderByDesc('start_date')
-            ->orderByDesc('id')
             ->paginate(PerPage::from($request))
             ->withQueryString()
             ->through(fn (Campaign $campaign) => CampaignResource::make($campaign)->resolve($request));
@@ -80,6 +75,45 @@ class CampaignController extends Controller
             'pics' => $this->picOptions(),
             'canCreate' => $request->user()->can('create', Campaign::class),
         ]);
+    }
+
+    /** Export daftar campaign sesuai filter aktif (FR-DAT-03). */
+    public function export(Request $request, Exporter $exporter): StreamedResponse
+    {
+        Gate::authorize('viewAny', Campaign::class);
+
+        $filters = $this->listFilters($request);
+
+        return $exporter->download(
+            CampaignSheet::make($this->listQuery($filters), ExportSheet::describeFilters($filters)),
+            (string) $request->query('format', 'xlsx'),
+        );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function listFilters(Request $request): array
+    {
+        return $request->validate([
+            'cari' => ['nullable', 'string', 'max:100'],
+            'status' => ['nullable', Rule::enum(CampaignStatus::class)],
+            'pic' => ['nullable', 'integer'],
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return Builder<Campaign>
+     */
+    private function listQuery(array $filters): Builder
+    {
+        return Campaign::query()
+            ->when($filters['cari'] ?? null, fn (Builder $q, string $term) => $this->search($q, $term))
+            ->when($filters['status'] ?? null, fn (Builder $q, string $status) => $q->where('status', $status))
+            ->when($filters['pic'] ?? null, fn (Builder $q, int $id) => $q->where('pic_user_id', $id))
+            ->orderByDesc('start_date')
+            ->orderByDesc('id');
     }
 
     public function create(Request $request): Response

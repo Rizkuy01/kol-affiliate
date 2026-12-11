@@ -1,6 +1,7 @@
 import { FilterCard, FilterSelect } from '@/components/internal/list-filter-controls';
 import PaymentRequestList from '@/components/internal/payment/payment-request-list';
 import PresetFilterChip, { type PresetFilter } from '@/components/internal/preset-filter-chip';
+import ExportMenu from '@/components/internal/report/export-menu';
 import PageHeader from '@/components/page-header';
 import Pagination from '@/components/pagination';
 import SegmentedTabs from '@/components/segmented-tabs';
@@ -63,6 +64,7 @@ export default function PaymentRequestIndex({ requests, filters, presetFilter, s
             <PageHeader
                 title="Pengajuan pembayaran"
                 description="Semua pengajuan pembayaran ke talent. Pengajuan baru dibuat Admin dari tab Pembayaran di detail kerja sama."
+                actions={<ExportMenu routeName="internal.keuangan.pengajuan.export" />}
             />
 
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

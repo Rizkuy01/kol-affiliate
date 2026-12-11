@@ -1,5 +1,6 @@
 import InitialsAvatar from '@/components/initials-avatar';
 import ClickableRow from '@/components/internal/clickable-row';
+import ExportMenu from '@/components/internal/report/export-menu';
 import PageHeader from '@/components/page-header';
 import Pagination from '@/components/pagination';
 import SegmentedTabs from '@/components/segmented-tabs';
@@ -51,14 +52,17 @@ export default function CampaignIndex({ campaigns, filters, summary, statuses, p
                 title="Campaign"
                 description="Kelompokkan kerja sama talent dalam satu periode dan tujuan yang sama."
                 actions={
-                    canCreate && (
-                        <Button asChild>
-                            <Link href={route('internal.campaign.create')}>
-                                <Plus />
-                                Buat Campaign
-                            </Link>
-                        </Button>
-                    )
+                    <>
+                        <ExportMenu routeName="internal.campaign.export" />
+                        {canCreate && (
+                            <Button asChild>
+                                <Link href={route('internal.campaign.create')}>
+                                    <Plus />
+                                    Buat Campaign
+                                </Link>
+                            </Button>
+                        )}
+                    </>
                 }
             />
 
