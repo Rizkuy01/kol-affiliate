@@ -115,14 +115,22 @@ class ProductController extends Controller
         $product->load('images');
 
         // Hanya kerja sama yang boleh dilihat pengguna (Finance dibatasi Policy kerja sama).
-        $allocations = ProductAllocation::query()
+        $visible = fn () => ProductAllocation::query()
             ->where('product_id', $product->id)
-            ->whereHas('collaboration', fn (Builder $q) => $q->withoutTrashed()->visibleTo($user))
+            ->whereHas('collaboration', fn (Builder $q) => $q->withoutTrashed()->visibleTo($user));
+
+        $allocations = $visible()
             ->with(['collaboration.talent', 'collaboration.campaign'])
             ->latest('id')
-            ->get();
+            ->paginate(PerPage::from($request))
+            ->withQueryString();
 
-        $counted = $allocations->reject(fn (ProductAllocation $a) => $a->collaboration->status === CollaborationStatus::Cancelled);
+        // Ringkasan dihitung dari semua alokasi, bukan hanya halaman yang tampil.
+        $counted = $visible()->whereHas('collaboration', fn (Builder $q) => $q->where('status', '!=', CollaborationStatus::Cancelled->value));
+        $summary = (clone $counted)
+            ->selectRaw('coalesce(sum(quantity), 0) as quantity, coalesce(sum(quantity * unit_value), 0) as total_value, count(distinct collaboration_id) as collaborations')
+            ->toBase()
+            ->first();
 
         return Inertia::render('internal/produk/show', [
             'product' => [
@@ -131,7 +139,7 @@ class ProductController extends Controller
                 'created_at' => $product->created_at?->toIso8601String(),
                 'updated_at' => $product->updated_at?->toIso8601String(),
             ],
-            'allocations' => $allocations->map(fn (ProductAllocation $allocation) => [
+            'allocations' => $allocations->through(fn (ProductAllocation $allocation) => [
                 'ulid' => $allocation->ulid,
                 'quantity' => $allocation->quantity,
                 'unit_value' => $allocation->unit_value,
@@ -147,11 +155,11 @@ class ProductController extends Controller
                         'badge' => $allocation->collaboration->status->badge(),
                     ],
                 ],
-            ])->values(),
+            ]),
             'summary' => [
-                'quantity' => (int) $counted->sum('quantity'),
-                'total_value' => (int) $counted->sum(fn (ProductAllocation $a) => $a->totalValue()),
-                'collaborations' => $counted->pluck('collaboration_id')->unique()->count(),
+                'quantity' => (int) $summary->quantity,
+                'total_value' => (int) $summary->total_value,
+                'collaborations' => (int) $summary->collaborations,
             ],
             'activities' => $user->can('activity_log.view')
                 ? ActivityResource::collection($history->for($product))->resolve($request)

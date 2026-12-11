@@ -180,7 +180,7 @@ describe('kerja sama yang memakai produk', function () {
         ProductAllocation::factory()->create(['product_id' => $product->id, 'collaboration_id' => $cancelled->id, 'quantity' => 5, 'unit_value' => 100000]);
 
         $this->actingAs($this->admin)->get("/app/produk/{$product->ulid}")->assertInertia(fn (Assert $page) => $page
-            ->has('allocations', 2)
+            ->has('allocations.data', 2)
             ->where('summary.quantity', 2)
             ->where('summary.total_value', 200000)
             ->where('summary.collaborations', 1));
@@ -191,7 +191,24 @@ describe('kerja sama yang memakai produk', function () {
         ProductAllocation::factory()->create(['product_id' => $product->id]);
 
         $this->actingAs(userWithRole(Role::Finance))->get("/app/produk/{$product->ulid}")->assertInertia(fn (Assert $page) => $page
-            ->has('allocations', 0));
+            ->has('allocations.data', 0));
+    });
+
+    test('daftar alokasi dipaginasi tetapi ringkasan menghitung semuanya', function () {
+        $product = Product::factory()->create();
+        ProductAllocation::factory()->count(12)->sequence(fn () => [
+            'collaboration_id' => Collaboration::factory()->status(CollaborationStatus::InProgress)->create()->id,
+        ])->create(['product_id' => $product->id, 'quantity' => 1, 'unit_value' => 50000]);
+
+        $this->actingAs($this->admin)->get("/app/produk/{$product->ulid}")->assertInertia(fn (Assert $page) => $page
+            ->has('allocations.data', 10)
+            ->where('allocations.total', 12)
+            ->where('summary.quantity', 12)
+            ->where('summary.total_value', 600000)
+            ->where('summary.collaborations', 12));
+
+        $this->actingAs($this->admin)->get("/app/produk/{$product->ulid}?page=2")->assertInertia(fn (Assert $page) => $page
+            ->has('allocations.data', 2));
     });
 
     test('gambar utama tampil di daftar produk dan tab Produk kerja sama', function () {

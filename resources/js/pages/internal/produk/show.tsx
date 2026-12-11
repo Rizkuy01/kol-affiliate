@@ -2,6 +2,7 @@ import ConfirmDialog from '@/components/confirm-dialog';
 import ActivityTimeline from '@/components/internal/activity-timeline';
 import ClickableRow from '@/components/internal/clickable-row';
 import ProductImageFrame from '@/components/internal/product/product-image-frame';
+import Pagination from '@/components/pagination';
 import SectionCard from '@/components/section-card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -10,7 +11,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import InternalLayout from '@/layouts/internal-layout';
 import { formatNumber, formatRupiah } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import { type ActivityEntry } from '@/types';
+import { type ActivityEntry, type Paginated } from '@/types';
 import { type CollaborationStatusValue } from '@/types/collaboration';
 import { type ProductDetail } from '@/types/product';
 import { type BadgeVariant } from '@/types/talent';
@@ -34,7 +35,7 @@ interface AllocationRow {
 
 interface Props {
     product: ProductDetail;
-    allocations: AllocationRow[];
+    allocations: Paginated<AllocationRow>;
     summary: { quantity: number; total_value: number; collaborations: number };
     activities: ActivityEntry[] | null;
     can: { update: boolean; delete: boolean };
@@ -146,7 +147,7 @@ export default function ProductShow({ product, allocations, summary, activities,
             </div>
 
             <SectionCard title="Dialokasikan ke kerja sama" icon={Handshake} tone="primary">
-                {allocations.length === 0 ? (
+                {allocations.total === 0 ? (
                     <div className="border-outline-variant text-on-surface-variant rounded-xl border border-dashed px-4 py-8 text-center">
                         <p className="text-body-md">Produk ini belum dialokasikan ke kerja sama mana pun.</p>
                     </div>
@@ -174,7 +175,7 @@ export default function ProductShow({ product, allocations, summary, activities,
                                     </tr>
                                 </thead>
                                 <tbody className="divide-outline-variant/60 divide-y">
-                                    {allocations.map((allocation) => (
+                                    {allocations.data.map((allocation) => (
                                         <ClickableRow
                                             key={allocation.ulid}
                                             href={route('internal.collaboration.show', allocation.collaboration.ulid)}
@@ -211,6 +212,12 @@ export default function ProductShow({ product, allocations, summary, activities,
                                 </tbody>
                             </table>
                         </div>
+                    </div>
+                )}
+                {/* Pilihan per halaman terkecil 10: di bawah itu paginasi hanya menambah keramaian. */}
+                {allocations.total > 10 && (
+                    <div className="mt-4">
+                        <Pagination meta={allocations} />
                     </div>
                 )}
             </SectionCard>
