@@ -7,6 +7,7 @@ import { type ImageRules, type ProductImage } from '@/types/product';
 import { router, usePage } from '@inertiajs/react';
 import { ChevronLeft, ChevronRight, ImagePlus, LoaderCircle, Star, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import ProductImageFrame from './product-image-frame';
 
 /** Pesan error pertama untuk `images` atau `images.N`. */
 export function imageError(errors: Record<string, string | undefined>): string | undefined {
@@ -59,8 +60,8 @@ function ImageTile({
                 isCover ? 'border-primary ring-primary/20 ring-2' : 'border-outline-variant',
             )}
         >
-            <div className="bg-surface-container relative aspect-square">
-                <img src={src} alt={name} className="size-full object-cover" />
+            <div className="relative aspect-square">
+                <ProductImageFrame src={src} alt={name} className="size-full" />
                 {isCover && (
                     <span className="bg-primary text-label-sm absolute top-2 left-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-white">
                         <Star className="size-3 fill-current" aria-hidden="true" />

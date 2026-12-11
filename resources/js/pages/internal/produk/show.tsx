@@ -1,6 +1,7 @@
 import ConfirmDialog from '@/components/confirm-dialog';
 import ActivityTimeline from '@/components/internal/activity-timeline';
 import ClickableRow from '@/components/internal/clickable-row';
+import ProductImageFrame from '@/components/internal/product/product-image-frame';
 import SectionCard from '@/components/section-card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -273,10 +274,10 @@ function Gallery({ product }: { product: ProductDetail }) {
             <button
                 type="button"
                 onClick={() => setZoomed(true)}
-                className="bg-surface-container focus-visible:ring-primary relative aspect-square cursor-zoom-in overflow-hidden rounded-2xl focus-visible:ring-2 focus-visible:outline-none"
+                className="border-outline-variant focus-visible:ring-primary relative aspect-square cursor-zoom-in overflow-hidden rounded-2xl border focus-visible:ring-2 focus-visible:outline-none"
                 aria-label={`Perbesar gambar ${active + 1} dari ${images.length}`}
             >
-                <img src={current.url} alt={`${product.name}, gambar ${active + 1}`} className="size-full object-cover" />
+                <ProductImageFrame src={current.url} alt={`${product.name}, gambar ${active + 1}`} className="size-full" />
                 {images.length > 1 && (
                     <span className="text-label-sm absolute right-3 bottom-3 rounded-full bg-black/55 px-2 py-0.5 text-white">
                         {active + 1}/{images.length}
@@ -294,11 +295,11 @@ function Gallery({ product }: { product: ProductDetail }) {
                                 aria-label={`Tampilkan gambar ${index + 1}`}
                                 aria-current={index === active}
                                 className={cn(
-                                    'focus-visible:ring-primary block size-16 cursor-pointer overflow-hidden rounded-lg ring-2 ring-transparent transition focus-visible:outline-none',
-                                    index === active ? 'ring-primary' : 'opacity-75 hover:opacity-100',
+                                    'focus-visible:ring-primary border-outline-variant block size-16 cursor-pointer overflow-hidden rounded-lg border ring-2 ring-transparent transition focus-visible:outline-none',
+                                    index === active ? 'ring-primary border-transparent' : 'opacity-75 hover:opacity-100',
                                 )}
                             >
-                                <img src={image.url} alt="" className="size-full object-cover" />
+                                <ProductImageFrame src={image.url} alt="" backdrop={false} className="size-full" />
                             </button>
                         </li>
                     ))}
