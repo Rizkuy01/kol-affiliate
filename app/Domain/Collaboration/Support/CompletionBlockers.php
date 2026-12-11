@@ -5,6 +5,7 @@ namespace App\Domain\Collaboration\Support;
 use App\Domain\Collaboration\Models\Collaboration;
 use App\Domain\Content\Enums\DeliverableStatus;
 use App\Domain\Content\Models\Deliverable;
+use App\Domain\Payment\Models\PaymentRequest;
 use App\Domain\Shipment\Enums\ShipmentStatus;
 use App\Domain\Shipment\Models\Shipment;
 
@@ -35,7 +36,13 @@ class CompletionBlockers
             ->map(fn (Deliverable $deliverable) => "Konten {$deliverable->title} masih {$deliverable->status->label()}")
             ->all();
 
-        // payment_requests (modul Pembayaran) ditambahkan saat modulnya dibuat.
-        return array_values([...$blockers, ...$deliverables]);
+        $payments = $collaboration->paymentRequests()
+            ->open()
+            ->oldest('id')
+            ->get(['reference_no', 'status'])
+            ->map(fn (PaymentRequest $request) => "Pengajuan {$request->reference_no} masih {$request->status->label()}")
+            ->all();
+
+        return array_values([...$blockers, ...$deliverables, ...$payments]);
     }
 }

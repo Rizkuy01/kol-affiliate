@@ -13,6 +13,8 @@ use App\Domain\Collaboration\Models\Collaboration;
 use App\Domain\Collaboration\Support\CompletionBlockers;
 use App\Domain\Content\Models\Deliverable;
 use App\Domain\Content\Support\DeliverablePresenter;
+use App\Domain\Payment\Models\PaymentRequest;
+use App\Domain\Payment\Support\PaymentPresenter;
 use App\Domain\Product\Models\Product;
 use App\Domain\Product\Models\ProductAllocation;
 use App\Domain\Shared\Support\PerPage;
@@ -187,6 +189,13 @@ class CollaborationController extends Controller
             'deliverableForm' => $user->can('create', [Deliverable::class, $collaboration])
                 ? DeliverablePresenter::formOptions()
                 : null,
+            'paymentRequests' => $user->can('viewAny', PaymentRequest::class)
+                ? $collaboration->paymentRequests()->with(PaymentPresenter::SUMMARY_RELATIONS)->get()
+                    ->map(fn (PaymentRequest $paymentRequest) => PaymentPresenter::summary($paymentRequest))->values()
+                : null,
+            'paymentForm' => $user->can('create', [PaymentRequest::class, $collaboration])
+                ? PaymentPresenter::formOptions($collaboration, $user)
+                : null,
             'completionBlockers' => $collaboration->status === CollaborationStatus::InProgress ? $blockers->for($collaboration) : [],
             'activities' => $user->can('viewActivity', $collaboration)
                 ? ActivityResource::collection($history->for($collaboration))->resolve($request)
@@ -199,6 +208,7 @@ class CollaborationController extends Controller
                 'manageProducts' => $user->can('manageProducts', $collaboration),
                 'createShipment' => $user->can('create', [Shipment::class, $collaboration]),
                 'createDeliverable' => $user->can('create', [Deliverable::class, $collaboration]),
+                'createPayment' => $user->can('create', [PaymentRequest::class, $collaboration]),
             ],
         ]);
     }

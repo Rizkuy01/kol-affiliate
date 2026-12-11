@@ -9,6 +9,8 @@ use App\Domain\Collaboration\Models\Collaboration;
 use App\Domain\Collaboration\Policies\CollaborationPolicy;
 use App\Domain\Content\Models\Deliverable;
 use App\Domain\Content\Policies\DeliverablePolicy;
+use App\Domain\Payment\Models\PaymentRequest;
+use App\Domain\Payment\Policies\PaymentRequestPolicy;
 use App\Domain\Product\Models\Product;
 use App\Domain\Product\Policies\ProductPolicy;
 use App\Domain\Shipment\Models\Shipment;
@@ -50,5 +52,6 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Product::class, ProductPolicy::class);
         Gate::policy(Shipment::class, ShipmentPolicy::class);
         Gate::policy(Deliverable::class, DeliverablePolicy::class);
+        Gate::policy(PaymentRequest::class, PaymentRequestPolicy::class);
     }
 }

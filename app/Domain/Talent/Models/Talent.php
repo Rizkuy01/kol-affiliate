@@ -6,6 +6,7 @@ use App\Domain\ActivityLog\Concerns\LogsBusinessActivity;
 use App\Domain\Collaboration\Models\Collaboration;
 use App\Domain\Content\Models\Deliverable;
 use App\Domain\MasterData\Models\Niche;
+use App\Domain\Payment\Models\PaymentRequest;
 use App\Domain\Shared\Concerns\HasPublicUlid;
 use App\Domain\Shared\Enums\DocumentCategory;
 use App\Domain\Shared\Models\Attachment;
@@ -155,6 +156,16 @@ class Talent extends Model
     public function deliverables(): HasManyThrough
     {
         return $this->hasManyThrough(Deliverable::class, Collaboration::class);
+    }
+
+    /**
+     * Semua pengajuan pembayaran talent lintas kerja sama.
+     *
+     * @return HasManyThrough<PaymentRequest, Collaboration, $this>
+     */
+    public function paymentRequests(): HasManyThrough
+    {
+        return $this->hasManyThrough(PaymentRequest::class, Collaboration::class);
     }
 
     /**

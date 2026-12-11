@@ -7,6 +7,7 @@ use App\Domain\Campaign\Models\Campaign;
 use App\Domain\Collaboration\Enums\CollaborationStatus;
 use App\Domain\Collaboration\Enums\CollaborationType;
 use App\Domain\Content\Models\Deliverable;
+use App\Domain\Payment\Models\PaymentRequest;
 use App\Domain\Product\Models\ProductAllocation;
 use App\Domain\Shared\Concerns\HasPublicUlid;
 use App\Domain\Shared\Models\Attachment;
@@ -133,6 +134,16 @@ class Collaboration extends Model
     }
 
     /**
+     * Pengajuan pembayaran, terbaru dulu (FR-PAY-01).
+     *
+     * @return HasMany<PaymentRequest, $this>
+     */
+    public function paymentRequests(): HasMany
+    {
+        return $this->hasMany(PaymentRequest::class)->latest('id');
+    }
+
+    /**
      * @return MorphMany<Attachment, $this>
      */
     public function attachments(): MorphMany
@@ -157,9 +168,7 @@ class Collaboration extends Model
     public function scopeVisibleTo(Builder $query, User $user): void
     {
         if (self::isLimitedToPayments($user)) {
-            // Modul Pembayaran belum ada: belum ada collaboration yang memiliki pengajuan.
-            // Ganti dengan ->whereHas('paymentRequests') saat modul tersebut dibuat.
-            $query->whereRaw('1 = 0');
+            $query->whereHas('paymentRequests');
         }
     }
 
@@ -170,7 +179,7 @@ class Collaboration extends Model
 
     public function isVisibleTo(User $user): bool
     {
-        return ! self::isLimitedToPayments($user);
+        return ! self::isLimitedToPayments($user) || $this->paymentRequests()->exists();
     }
 
     // --- Activity log (FR-LOG) ---

@@ -10,12 +10,12 @@ use Inertia\Testing\AssertableInertia as Assert;
 
 test('menu internal yang belum dibuat menampilkan halaman sedang dikembangkan', function () {
     $this->actingAs(userWithRole(Role::Admin))
-        ->get('/app/keuangan/pengajuan')
+        ->get('/app/laporan/kerja-sama')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('coming-soon')
             ->where('page.area', 'internal')
-            ->where('page.title', 'Pengajuan pembayaran'));
+            ->where('page.title', 'Rekap kerja sama'));
 });
 
 test('halaman sementara tetap mengikuti permission', function (Role $role, string $url, int $status) {
@@ -23,7 +23,7 @@ test('halaman sementara tetap mengikuti permission', function (Role $role, strin
 })->with([
     'Finance tidak melihat pengiriman' => [Role::Finance, '/app/pengiriman', 403],
     'Finance tidak melihat konten' => [Role::Finance, '/app/konten', 403],
-    'Finance melihat keuangan' => [Role::Finance, '/app/keuangan/pengajuan', 200],
+    'Finance melihat rekap produk barter' => [Role::Finance, '/app/laporan/produk-barter', 200],
     'Finance melihat laporan pembayaran' => [Role::Finance, '/app/laporan/pembayaran', 200],
     'Finance tidak melihat rekap kerja sama' => [Role::Finance, '/app/laporan/kerja-sama', 403],
     'Management melihat ringkasan campaign' => [Role::Management, '/app/laporan/campaign', 200],

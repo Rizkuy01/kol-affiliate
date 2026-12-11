@@ -11,6 +11,8 @@ use App\Http\Controllers\Internal\Collaboration\CollaborationController;
 use App\Http\Controllers\Internal\Collaboration\DocumentController;
 use App\Http\Controllers\Internal\Content\DeliverableController;
 use App\Http\Controllers\Internal\DashboardController;
+use App\Http\Controllers\Internal\Payment\PaymentRequestController;
+use App\Http\Controllers\Internal\Payment\PaymentTermController;
 use App\Http\Controllers\Internal\Pengaturan\MasterDataController;
 use App\Http\Controllers\Internal\Pengaturan\UserController;
 use App\Http\Controllers\Internal\Product\AllocationReportController;
@@ -84,6 +86,7 @@ Route::prefix('app')
 
             // Tab Konten (FR-CNT-01)
             Route::post('{collaboration}/konten', [DeliverableController::class, 'store'])->name('konten.store');
+            Route::post('{collaboration}/pembayaran', [PaymentRequestController::class, 'store'])->middleware('throttle:30,1')->name('pembayaran.store');
         });
 
         // Pengiriman (FR-SHP). Otorisasi rinci di ShipmentPolicy.
@@ -108,6 +111,26 @@ Route::prefix('app')
             Route::delete('{deliverable}', [DeliverableController::class, 'destroy'])->name('destroy');
             Route::post('{deliverable}/status', [DeliverableController::class, 'changeStatus'])->middleware('throttle:60,1')->name('status');
             Route::post('{deliverable}/catatan', [DeliverableController::class, 'storeNote'])->name('catatan.store');
+        });
+
+        // Keuangan (FR-PAY). Otorisasi rinci di PaymentRequestPolicy.
+        Route::prefix('keuangan')->name('keuangan.')->group(function () {
+            Route::prefix('pengajuan')->name('pengajuan.')->group(function () {
+                Route::get('/', [PaymentRequestController::class, 'index'])->name('index');
+                Route::get('{paymentRequest}', [PaymentRequestController::class, 'show'])->name('show');
+                Route::put('{paymentRequest}', [PaymentRequestController::class, 'update'])->middleware('throttle:30,1')->name('update');
+                Route::post('{paymentRequest}/batal', [PaymentRequestController::class, 'cancel'])->name('batal');
+                Route::post('{paymentRequest}/catatan', [PaymentRequestController::class, 'storeNote'])->name('catatan.store');
+                Route::post('{paymentRequest}/dokumen', [PaymentRequestController::class, 'storeDocument'])->middleware('throttle:30,1')->name('dokumen.store');
+                Route::get('{paymentRequest}/dokumen/{attachment}', [PaymentRequestController::class, 'downloadDocument'])->name('dokumen.download');
+                Route::delete('{paymentRequest}/dokumen/{attachment}', [PaymentRequestController::class, 'destroyDocument'])->name('dokumen.destroy');
+            });
+
+            Route::get('termin', [PaymentTermController::class, 'unpaid'])->name('termin');
+            Route::get('riwayat', [PaymentTermController::class, 'history'])->name('riwayat');
+            Route::post('termin/{term}/bayar', [PaymentTermController::class, 'markPaid'])->middleware('throttle:60,1')->name('termin.bayar');
+            Route::post('termin/{term}/koreksi', [PaymentTermController::class, 'revertPaid'])->middleware('throttle:60,1')->name('termin.koreksi');
+            Route::get('termin/{term}/bukti/{attachment}', [PaymentTermController::class, 'downloadProof'])->name('termin.bukti.download');
         });
 
         // Campaign (FR-CMP). Otorisasi rinci di CampaignPolicy.
@@ -146,9 +169,6 @@ Route::prefix('app')
             ->middleware($permission ? ["permission:{$permission}"] : [])
             ->name($name);
 
-        $comingSoon('keuangan/pengajuan', 'keuangan.pengajuan', 'keuangan.pengajuan.index', 'payments.view');
-        $comingSoon('keuangan/termin', 'keuangan.termin', 'keuangan.termin', 'payments.view');
-        $comingSoon('keuangan/riwayat', 'keuangan.riwayat', 'keuangan.riwayat', 'payments.view');
         $comingSoon('notifikasi', 'notifikasi', 'notifikasi.index');
 
         // Laporan RPT-01 s.d. RPT-07 (FR-RPT): akses per laporan mengikuti SRS §5.14.

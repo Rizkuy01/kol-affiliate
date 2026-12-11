@@ -12,6 +12,10 @@ use App\Domain\Collaboration\Models\Collaboration;
 use App\Domain\Content\Enums\DeliverableStatus;
 use App\Domain\Content\Models\Deliverable;
 use App\Domain\Content\Support\DeliverablePresenter;
+use App\Domain\Payment\Enums\PaymentRequestStatus;
+use App\Domain\Payment\Enums\PaymentTermStatus;
+use App\Domain\Payment\Models\PaymentRequest;
+use App\Domain\Payment\Models\PaymentTerm;
 use App\Domain\Product\Models\ProductAllocation;
 use App\Domain\Shared\Support\PerPage;
 use App\Domain\Shared\Support\SearchTerm;
@@ -22,6 +26,7 @@ use App\Http\Resources\Internal\CampaignResource;
 use App\Http\Resources\Internal\CollaborationResource;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -110,6 +115,8 @@ class CampaignController extends Controller
             ->latest('id')
             ->get();
 
+        $activeCollaborations = $campaign->collaborations()->where('status', '!=', CollaborationStatus::Cancelled->value)->select('id');
+
         // FR-CMP-03: progres konten dari kerja sama yang tidak dibatalkan; konten yang dibatalkan tidak dihitung.
         $deliverables = Deliverable::query()
             ->whereIn('collaboration_id', $campaign->collaborations()->where('status', '!=', CollaborationStatus::Cancelled->value)->select('id'))
@@ -118,7 +125,6 @@ class CampaignController extends Controller
         return Inertia::render('internal/campaign/show', [
             'campaign' => CampaignResource::make($campaign)->resolve($request),
             'collaborations' => CollaborationResource::collection($collaborations)->resolve($request),
-            // FR-CMP-03: pembayaran diisi setelah modul Pembayaran tersedia.
             'summary' => [
                 'collaborations' => $collaborations->count(),
                 'talents' => $collaborations->pluck('talent_id')->unique()->count(),
@@ -126,8 +132,9 @@ class CampaignController extends Controller
                 'barter_value' => (int) ProductAllocation::query()
                     ->whereIn('collaboration_id', $campaign->collaborations()->where('status', '!=', CollaborationStatus::Cancelled->value)->select('id'))
                     ->sum(DB::raw('quantity * unit_value')),
-                'payment_submitted' => 0,
-                'payment_paid' => 0,
+                // Pembayaran dari pengajuan yang tidak dibatalkan (FR-CMP-03).
+                'payment_submitted' => $this->paymentTotal($activeCollaborations, paid: false),
+                'payment_paid' => $this->paymentTotal($activeCollaborations, paid: true),
                 'deliverables_published' => (clone $deliverables)->where('status', DeliverableStatus::Published->value)->count(),
                 'deliverables_total' => (clone $deliverables)->count(),
             ],
@@ -155,6 +162,24 @@ class CampaignController extends Controller
                 'delete' => $user->can('delete', $campaign),
             ],
         ]);
+    }
+
+    /**
+     * Total nominal pengajuan (diajukan) atau termin yang sudah dibayar, tanpa pengajuan dibatalkan.
+     *
+     * @param  HasMany<Collaboration, Campaign>  $collaborations  Subquery id kerja sama.
+     */
+    private function paymentTotal(HasMany $collaborations, bool $paid): float
+    {
+        $requests = PaymentRequest::query()
+            ->whereIn('collaboration_id', $collaborations)
+            ->where('status', '!=', PaymentRequestStatus::Cancelled->value);
+
+        $cents = $paid
+            ? PaymentTerm::query()->whereIn('payment_request_id', $requests->select('id'))->where('status', PaymentTermStatus::Paid->value)->sum(DB::raw('ROUND(amount * 100)'))
+            : $requests->sum(DB::raw('ROUND(total_amount * 100)'));
+
+        return (int) $cents / 100;
     }
 
     public function edit(Request $request, Campaign $campaign): Response

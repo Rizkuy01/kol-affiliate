@@ -18,24 +18,6 @@ class ComingSoonController extends Controller
      */
     public const PAGES = [
         // Area Internal
-        'keuangan.pengajuan' => [
-            'area' => 'internal',
-            'section' => 'Keuangan',
-            'title' => 'Pengajuan pembayaran',
-            'description' => 'Pengajuan pembayaran ke talent beserta dokumen pendukung dan persetujuannya.',
-        ],
-        'keuangan.termin' => [
-            'area' => 'internal',
-            'section' => 'Keuangan',
-            'title' => 'Termin belum dibayar',
-            'description' => 'Termin pembayaran yang belum lunas, termasuk yang sudah lewat jatuh tempo.',
-        ],
-        'keuangan.riwayat' => [
-            'area' => 'internal',
-            'section' => 'Keuangan',
-            'title' => 'Riwayat pembayaran',
-            'description' => 'Pembayaran yang sudah dilakukan beserta bukti transfernya.',
-        ],
         'laporan.kerja-sama' => [
             'area' => 'internal',
             'section' => 'Laporan',
