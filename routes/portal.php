@@ -33,6 +33,8 @@ Route::prefix('portal')
         Route::get('kerja-sama/{collaboration}', [CollaborationController::class, 'show'])->name('kerja-sama.show');
         Route::get('konten', [DeliverableController::class, 'index'])->name('konten');
         Route::get('konten/{deliverable}', [DeliverableController::class, 'show'])->name('konten.show');
+        Route::post('konten/{deliverable}/draft', [DeliverableController::class, 'submitDraft'])->middleware('throttle:20,1')->name('konten.draft');
+        Route::post('konten/{deliverable}/tayang', [DeliverableController::class, 'submitFinal'])->middleware('throttle:20,1')->name('konten.tayang');
         Route::get('pembayaran', [PaymentController::class, 'index'])->name('pembayaran');
         Route::post('pengiriman/{shipment}/konfirmasi', [ShipmentController::class, 'confirm'])
             ->middleware('throttle:20,1')->name('pengiriman.konfirmasi');

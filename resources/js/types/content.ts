@@ -33,6 +33,7 @@ export interface DeliverableSummary {
     published_at: string | null;
     published_on_time: boolean | null;
     is_verified: boolean;
+    pending_submission: 'draft' | 'final' | null;
     last_status_changed_at: string;
     collaboration: {
         ulid: string;

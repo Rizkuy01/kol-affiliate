@@ -8,8 +8,11 @@ use App\Domain\Campaign\Models\Campaign;
 use App\Domain\Collaboration\Models\Collaboration;
 use App\Domain\Content\Actions\BulkChangeDeliverableStatus;
 use App\Domain\Content\Actions\ChangeDeliverableStatus;
+use App\Domain\Content\Actions\ReviewContentSubmission;
 use App\Domain\Content\Actions\SaveDeliverable;
+use App\Domain\Content\Actions\SubmitContent;
 use App\Domain\Content\Enums\DeliverableStatus;
+use App\Domain\Content\Models\ContentSubmission;
 use App\Domain\Content\Models\Deliverable;
 use App\Domain\Content\Models\DeliverableNote;
 use App\Domain\Content\Support\DeliverablePresenter;
@@ -119,7 +122,7 @@ class DeliverableController extends Controller
     {
         Gate::authorize('view', $deliverable);
 
-        $deliverable->load([...DeliverablePresenter::SUMMARY_RELATIONS, 'notes.author', 'creator', 'verifier']);
+        $deliverable->load([...DeliverablePresenter::SUMMARY_RELATIONS, 'notes.author', 'creator', 'verifier', 'pendingSubmission.submitter']);
         $user = $request->user();
         $collaboration = $deliverable->collaboration;
 
@@ -141,6 +144,7 @@ class DeliverableController extends Controller
                 'by' => $note->author?->name,
                 'at' => $note->created_at?->toIso8601String(),
             ])->values(),
+            'submission' => $this->submissionProps($deliverable),
             'nextStatuses' => array_map(fn (DeliverableStatus $s) => DeliverablePresenter::status($s), $deliverable->status->nextStatuses()),
             'isFinal' => $deliverable->status->isFinal(),
             'dueSoonDays' => Deliverable::DUE_SOON_DAYS,
@@ -213,6 +217,52 @@ class DeliverableController extends Controller
         $change->handle($deliverable, $to, $data, $request->user());
 
         return back()->with('success', "Status konten diubah menjadi {$to->label()}.");
+    }
+
+    public function acceptSubmission(Request $request, Deliverable $deliverable, ContentSubmission $submission, ReviewContentSubmission $review): RedirectResponse
+    {
+        Gate::authorize('changeStatus', $deliverable);
+
+        $review->accept($deliverable, $submission, $request->user());
+
+        return back()->with('success', $submission->isFinal() ? 'Link diverifikasi. Konten ditandai Tayang.' : 'Draft disetujui.');
+    }
+
+    public function rejectSubmission(Request $request, Deliverable $deliverable, ContentSubmission $submission, ReviewContentSubmission $review): RedirectResponse
+    {
+        Gate::authorize('changeStatus', $deliverable);
+
+        $data = $request->validate(['reason' => ['required', 'string', 'max:2000']], ['reason.required' => 'Catatan untuk talent wajib diisi.']);
+        $review->reject($deliverable, $submission, trim($data['reason']), $request->user());
+
+        return back()->with('success', $submission->isFinal() ? 'Link ditolak. Talent sudah diberi tahu.' : 'Revisi diminta. Talent sudah diberi tahu.');
+    }
+
+    /**
+     * Kiriman talent yang menunggu dicek.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function submissionProps(Deliverable $deliverable): ?array
+    {
+        $submission = $deliverable->pendingSubmission;
+        if (! $submission) {
+            return null;
+        }
+
+        return [
+            'id' => $submission->id,
+            'type' => $submission->type,
+            'url' => $submission->url,
+            'published_at' => $submission->published_at?->toDateString(),
+            'note' => $submission->note,
+            'by' => $submission->submitter?->name,
+            'submitted_at' => $submission->created_at?->toIso8601String(),
+            // Terima hanya mengubah status dari status yang wajar untuk jenis kirimannya.
+            'can_accept' => $submission->isFinal()
+                ? in_array($deliverable->status, SubmitContent::FINAL_FROM, true)
+                : $deliverable->status === DeliverableStatus::InReview,
+        ];
     }
 
     public function bulkChangeStatus(Request $request, BulkChangeDeliverableStatus $bulk): RedirectResponse

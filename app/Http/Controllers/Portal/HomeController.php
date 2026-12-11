@@ -36,7 +36,8 @@ class HomeController extends PortalController
 
         $upcoming = PortalScope::deliverables($talent)
             ->whereIn('status', $todo)
-            ->with(['platform', 'contentFormat', 'collaboration.campaign'])
+            ->withoutPendingSubmission()
+            ->with(['platform', 'contentFormat', 'collaboration.campaign', 'latestSubmission'])
             ->orderBy('deadline')
             ->limit(self::UPCOMING_LIMIT)
             ->get();
@@ -64,10 +65,10 @@ class HomeController extends PortalController
                 ->values(),
             'deliverables' => $upcoming->map(fn (Deliverable $d) => PortalPresenter::deliverable($d))->values(),
             'deliverableCounts' => [
-                'todo' => PortalScope::deliverables($talent)->whereIn('status', $todo)->count(),
+                'todo' => PortalScope::deliverables($talent)->whereIn('status', $todo)->withoutPendingSubmission()->count(),
                 'revision' => PortalScope::deliverables($talent)->where('status', DeliverableStatus::RevisionRequired->value)->count(),
                 // Hanya yang masih di tangan talent; konten yang sedang direview tidak dihitung.
-                'overdue' => PortalScope::deliverables($talent)->whereIn('status', $todo)->where('deadline', '<', Deliverable::today()->toDateString())->count(),
+                'overdue' => PortalScope::deliverables($talent)->whereIn('status', $todo)->withoutPendingSubmission()->where('deadline', '<', Deliverable::today()->toDateString())->count(),
             ],
             'payment' => [
                 'outstanding' => (float) PaymentTerm::query()

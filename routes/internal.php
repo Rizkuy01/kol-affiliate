@@ -114,6 +114,8 @@ Route::prefix('app')
             Route::delete('{deliverable}', [DeliverableController::class, 'destroy'])->name('destroy');
             Route::post('{deliverable}/status', [DeliverableController::class, 'changeStatus'])->middleware('throttle:60,1')->name('status');
             Route::post('{deliverable}/catatan', [DeliverableController::class, 'storeNote'])->name('catatan.store');
+            Route::post('{deliverable}/kiriman/{submission}/terima', [DeliverableController::class, 'acceptSubmission'])->name('kiriman.terima');
+            Route::post('{deliverable}/kiriman/{submission}/tolak', [DeliverableController::class, 'rejectSubmission'])->name('kiriman.tolak');
         });
 
         // Keuangan (FR-PAY). Otorisasi rinci di PaymentRequestPolicy.

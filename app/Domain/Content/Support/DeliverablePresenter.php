@@ -20,7 +20,7 @@ class DeliverablePresenter
      *
      * @var list<string>
      */
-    public const SUMMARY_RELATIONS = ['platform', 'contentFormat', 'collaboration.talent', 'collaboration.pic', 'collaboration.campaign'];
+    public const SUMMARY_RELATIONS = ['platform', 'contentFormat', 'collaboration.talent', 'collaboration.pic', 'collaboration.campaign', 'pendingSubmission'];
 
     /**
      * @return array<string, mixed>
@@ -43,6 +43,8 @@ class DeliverablePresenter
             'published_at' => $deliverable->published_at?->toDateString(),
             'published_on_time' => $deliverable->publishedOnTime(),
             'is_verified' => $deliverable->verified_at !== null,
+            // Jenis kiriman talent yang menunggu dicek (draft/final), bila ada.
+            'pending_submission' => $deliverable->pendingSubmission?->type,
             'last_status_changed_at' => $deliverable->last_status_changed_at->toIso8601String(),
             'collaboration' => [
                 'ulid' => $collaboration->ulid,

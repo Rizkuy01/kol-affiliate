@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * Deliverable konten untuk satu collaboration (SRS §4.8, FR-CNT-01..07).
@@ -141,6 +142,31 @@ class Deliverable extends Model
     public function submissions(): HasMany
     {
         return $this->hasMany(ContentSubmission::class)->latest('id');
+    }
+
+    /**
+     * Kiriman terakhir dari talent, apa pun statusnya. Hanya boleh ada satu kiriman
+     * menunggu per konten, jadi kiriman menunggu selalu yang terakhir.
+     *
+     * @return HasOne<ContentSubmission, $this>
+     */
+    public function latestSubmission(): HasOne
+    {
+        return $this->hasOne(ContentSubmission::class)->latestOfMany();
+    }
+
+    /**
+     * @return HasOne<ContentSubmission, $this>
+     */
+    public function pendingSubmission(): HasOne
+    {
+        return $this->hasOne(ContentSubmission::class)->where('status', ContentSubmission::STATUS_PENDING);
+    }
+
+    /** Konten yang tidak sedang menunggu pemeriksaan kiriman talent. */
+    public function scopeWithoutPendingSubmission(Builder $query): void
+    {
+        $query->whereDoesntHave('submissions', fn (Builder $q) => $q->where('status', ContentSubmission::STATUS_PENDING));
     }
 
     public static function today(): CarbonImmutable

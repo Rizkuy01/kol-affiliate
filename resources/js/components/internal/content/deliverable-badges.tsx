@@ -2,12 +2,21 @@ import { Badge } from '@/components/ui/badge';
 import { type DeliverableSummary } from '@/types/content';
 
 /** Badge status konten beserta penanda deadline (FR-CNT-06): Terlambat atau Mendekati deadline. */
-export function DeliverableBadges({ deliverable }: { deliverable: Pick<DeliverableSummary, 'status' | 'deadline_flag' | 'days_to_deadline'> }) {
+export function DeliverableBadges({
+    deliverable,
+}: {
+    deliverable: Pick<DeliverableSummary, 'status' | 'deadline_flag' | 'days_to_deadline'> & Partial<Pick<DeliverableSummary, 'pending_submission'>>;
+}) {
     return (
         <>
             <Badge variant={deliverable.status.badge} dot>
                 {deliverable.status.label}
             </Badge>
+            {deliverable.pending_submission === 'final' && (
+                <Badge variant="secondary" title="Talent mengirim link konten tayang dari portal">
+                    Link tayang menunggu verifikasi
+                </Badge>
+            )}
             <DeadlineBadge deliverable={deliverable} />
         </>
     );

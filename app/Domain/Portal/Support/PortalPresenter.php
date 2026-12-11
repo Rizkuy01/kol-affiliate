@@ -4,7 +4,9 @@ namespace App\Domain\Portal\Support;
 
 use App\Domain\Collaboration\Enums\CollaborationStatus;
 use App\Domain\Collaboration\Models\Collaboration;
+use App\Domain\Content\Actions\SubmitContent;
 use App\Domain\Content\Enums\DeliverableStatus;
+use App\Domain\Content\Models\ContentSubmission;
 use App\Domain\Content\Models\Deliverable;
 use App\Domain\Content\Models\DeliverableNote;
 use App\Domain\Payment\Enums\PaymentRequestStatus;
@@ -161,7 +163,40 @@ final class PortalPresenter
                     ->values()->all()
                 : [],
             'collaboration' => self::collaborationRef($deliverable->collaboration),
+            'submission' => self::submission($deliverable),
+            'can_submit_draft' => in_array($deliverable->status, SubmitContent::DRAFT_FROM, true),
+            'can_submit_final' => in_array($deliverable->status, SubmitContent::FINAL_FROM, true) && ! self::hasPendingSubmission($deliverable),
         ];
+    }
+
+    /**
+     * Kiriman terakhir talent yang masih relevan: menunggu, atau link tayang yang ditolak
+     * selama konten masih menunggu link tayang. Draft ditolak tampil sebagai catatan revisi.
+     *
+     * @return array<string, mixed>|null
+     */
+    private static function submission(Deliverable $deliverable): ?array
+    {
+        $submission = $deliverable->latestSubmission;
+        $relevant = $submission && ($submission->isPending()
+            || ($submission->status === ContentSubmission::STATUS_REJECTED && $submission->isFinal() && in_array($deliverable->status, SubmitContent::FINAL_FROM, true)));
+        if (! $relevant) {
+            return null;
+        }
+
+        return [
+            'type' => $submission->type,
+            'status' => $submission->status,
+            'url' => $submission->url,
+            'published_at' => $submission->published_at?->toDateString(),
+            'submitted_at' => $submission->created_at?->toIso8601String(),
+            'review_note' => $submission->status === ContentSubmission::STATUS_REJECTED ? $submission->review_note : null,
+        ];
+    }
+
+    private static function hasPendingSubmission(Deliverable $deliverable): bool
+    {
+        return $deliverable->latestSubmission?->isPending() ?? false;
     }
 
     /**
@@ -197,6 +232,10 @@ final class PortalPresenter
 
     public static function group(Deliverable $deliverable): string
     {
+        if (self::hasPendingSubmission($deliverable)) {
+            return self::GROUP_WAITING;
+        }
+
         return match ($deliverable->status) {
             DeliverableStatus::InReview => self::GROUP_WAITING,
             DeliverableStatus::Published, DeliverableStatus::Cancelled => self::GROUP_DONE,
@@ -207,6 +246,10 @@ final class PortalPresenter
     /** Langkah berikutnya untuk talent, ditulis dari sudut pandang talent. */
     public static function nextStep(Deliverable $deliverable): string
     {
+        if (self::hasPendingSubmission($deliverable) && $deliverable->latestSubmission?->isFinal()) {
+            return 'Link konten tayang sedang dicek tim. Anda akan dikabari hasilnya.';
+        }
+
         return match ($deliverable->status) {
             DeliverableStatus::NotStarted, DeliverableStatus::InProgress => 'Buat konten sesuai brief, lalu kirim link draft untuk direview.',
             DeliverableStatus::InReview => 'Draft sedang direview tim. Anda akan dikabari hasilnya.',

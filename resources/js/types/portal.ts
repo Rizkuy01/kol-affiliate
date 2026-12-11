@@ -87,6 +87,18 @@ export interface PortalDeliverable {
     published_at: string | null;
     notes: { id: number; body: string; at: string | null }[];
     collaboration: PortalCollaborationRef;
+    submission: PortalContentSubmission | null;
+    can_submit_draft: boolean;
+    can_submit_final: boolean;
+}
+
+export interface PortalContentSubmission {
+    type: 'draft' | 'final';
+    status: 'pending' | 'rejected';
+    url: string;
+    published_at: string | null;
+    submitted_at: string | null;
+    review_note: string | null;
 }
 
 export interface PortalPayment {

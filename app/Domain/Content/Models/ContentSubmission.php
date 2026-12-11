@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Kiriman talent dari portal: link draft atau link konten tayang (FR-CNT-05, FR-PTL-07).
- * Disiapkan untuk modul portal talent; belum ada alur yang membuatnya di V1.0 internal.
+ * Draft langsung membuat konten "Menunggu review"; link tayang menunggu verifikasi tim.
  *
  * @property int $id
  * @property int $deliverable_id
@@ -57,6 +57,16 @@ class ContentSubmission extends Model
     public function deliverable(): BelongsTo
     {
         return $this->belongsTo(Deliverable::class);
+    }
+
+    public function isPending(): bool
+    {
+        return $this->status === self::STATUS_PENDING;
+    }
+
+    public function isFinal(): bool
+    {
+        return $this->type === self::TYPE_FINAL;
     }
 
     /**

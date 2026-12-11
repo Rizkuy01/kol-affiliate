@@ -46,7 +46,7 @@ class CollaborationController extends PortalController
             ...self::SUMMARY_RELATIONS,
             'allocations.product.images',
             'shipments.courier', 'shipments.items.allocation.product', 'shipments.latestReceiptConfirmation',
-            'deliverables.platform', 'deliverables.contentFormat', 'deliverables.notes',
+            'deliverables.platform', 'deliverables.contentFormat', 'deliverables.notes', 'deliverables.latestSubmission',
             'paymentRequests.paymentType',
         ]);
         // Relasi balik untuk presenter tanpa query tambahan.

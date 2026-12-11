@@ -9,6 +9,7 @@ import {
     CalendarX2,
     FilePenLine,
     Handshake,
+    Link2Off,
     MessageSquareText,
     PackageCheck,
     PackageSearch,
@@ -39,6 +40,7 @@ const META: Record<string, { icon: LucideIcon; tone: Tone }> = {
     'N-12': { icon: FilePenLine, tone: 'rose' },
     'N-13': { icon: UserRoundPen, tone: 'violet' },
     'N-14': { icon: PackageSearch, tone: 'amber' },
+    'N-15': { icon: Link2Off, tone: 'amber' },
 };
 
 const TONES: Record<Tone, string> = {

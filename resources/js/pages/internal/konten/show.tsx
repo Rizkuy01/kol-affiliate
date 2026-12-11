@@ -5,6 +5,7 @@ import { ContentPreviewMedia } from '@/components/internal/content/content-previ
 import { DeliverableBadges, PublishedNote } from '@/components/internal/content/deliverable-badges';
 import DeliverableFormDialog from '@/components/internal/content/deliverable-form-dialog';
 import DeliverableStatusDialog from '@/components/internal/content/status-dialog';
+import SubmissionCard, { type PendingSubmission } from '@/components/internal/content/submission-card';
 import SectionCard from '@/components/section-card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -43,6 +44,7 @@ interface Note {
 interface Props {
     deliverable: DeliverableDetail;
     notes: Note[];
+    submission: PendingSubmission | null;
     nextStatuses: DeliverableStatus[];
     isFinal: boolean;
     dueSoonDays: number;
@@ -51,7 +53,7 @@ interface Props {
     can: { update: boolean; delete: boolean; changeStatus: boolean; addNote: boolean; viewCollaboration: boolean; viewTalent: boolean };
 }
 
-export default function ContentShow({ deliverable, notes, nextStatuses, isFinal, formOptions, activities, can }: Props) {
+export default function ContentShow({ deliverable, notes, submission, nextStatuses, isFinal, formOptions, activities, can }: Props) {
     const [statusOpen, setStatusOpen] = useState(false);
     const [editing, setEditing] = useState(false);
     const [deleting, setDeleting] = useState(false);
@@ -174,6 +176,15 @@ export default function ContentShow({ deliverable, notes, nextStatuses, isFinal,
                     </Field>
                 </dl>
             </section>
+
+            {submission && (
+                <SubmissionCard
+                    deliverableUlid={deliverable.ulid}
+                    deliverableTitle={deliverable.title}
+                    submission={submission}
+                    canReview={can.changeStatus}
+                />
+            )}
 
             <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
                 <div className="flex min-w-0 flex-col gap-6">

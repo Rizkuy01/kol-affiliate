@@ -4,6 +4,7 @@ namespace App\Domain\Content\Actions;
 
 use App\Domain\ActivityLog\ActivityRecorder;
 use App\Domain\Content\Enums\DeliverableStatus;
+use App\Domain\Content\Models\ContentSubmission;
 use App\Domain\Content\Models\Deliverable;
 use App\Domain\Content\Models\DeliverableNote;
 use App\Domain\Notification\Notifications\DeliverableRevisionRequested;
@@ -21,6 +22,7 @@ use Illuminate\Validation\ValidationException;
  * - "Tayang" wajib link konten dan tanggal tayang, lalu langsung ditandai terverifikasi.
  * - Status final hanya dapat dikoreksi dengan alasan.
  * - Setiap perubahan tercatat di riwayat status dan riwayat perubahan.
+ * - Kiriman talent yang masih menunggu ikut diselesaikan sesuai status tujuannya.
  */
 class ChangeDeliverableStatus
 {
@@ -104,6 +106,8 @@ class ChangeDeliverableStatus
                 ]);
             }
 
+            $this->resolvePendingSubmissions($deliverable, $to, $note, $user, $now);
+
             $verb = $correction ? 'dikoreksi' : 'diubah';
             $this->recorder->action($deliverable, 'status_changed', "Status {$verb}: {$from->label()} → {$to->label()}".($note ? ". Catatan: {$note}" : ''));
 
@@ -113,5 +117,32 @@ class ChangeDeliverableStatus
 
             return $deliverable;
         });
+    }
+
+    /**
+     * Draft dianggap diterima bila konten disetujui/tayang dan ditolak bila dikembalikan ke talent;
+     * link tayang diterima hanya bila konten menjadi Tayang.
+     */
+    private function resolvePendingSubmissions(Deliverable $deliverable, DeliverableStatus $to, ?string $note, ?User $user, CarbonImmutable $now): void
+    {
+        $returned = [DeliverableStatus::NotStarted, DeliverableStatus::InProgress, DeliverableStatus::RevisionRequired, DeliverableStatus::Cancelled];
+
+        foreach ($deliverable->submissions()->where('status', ContentSubmission::STATUS_PENDING)->get() as $submission) {
+            $accepted = $submission->isFinal()
+                ? $to === DeliverableStatus::Published
+                : in_array($to, [DeliverableStatus::Approved, DeliverableStatus::Scheduled, DeliverableStatus::Published], true);
+            $rejected = ! $accepted && (in_array($to, $returned, true) || ($submission->isFinal() && $to === DeliverableStatus::InReview));
+
+            if (! $accepted && ! $rejected) {
+                continue;
+            }
+
+            $submission->fill([
+                'status' => $accepted ? ContentSubmission::STATUS_ACCEPTED : ContentSubmission::STATUS_REJECTED,
+                'reviewed_by' => $user?->id,
+                'reviewed_at' => $now,
+                'review_note' => $accepted ? null : $note,
+            ])->save();
+        }
     }
 }
