@@ -83,11 +83,6 @@ class ComingSoonController extends Controller
             'title' => 'Pembayaran',
             'description' => 'Status pembayaran dari setiap kerja sama Anda.',
         ],
-        'portal.profil' => [
-            'area' => 'portal',
-            'title' => 'Profil',
-            'description' => 'Kontak, alamat pengiriman, password, dan pengaturan privasi Anda.',
-        ],
     ];
 
     public function __invoke(Request $request, string $page): Response

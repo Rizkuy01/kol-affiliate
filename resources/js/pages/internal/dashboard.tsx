@@ -39,6 +39,8 @@ const ROADMAP = [
     { label: 'Pengiriman produk', done: true },
     { label: 'Konten', done: true },
     { label: 'Pembayaran', done: true },
+    { label: 'Notifikasi', done: true },
+    { label: 'Portal talent', done: true },
 ];
 
 /**

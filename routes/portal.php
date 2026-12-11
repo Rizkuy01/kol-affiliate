@@ -1,12 +1,12 @@
 <?php
 
 use App\Domain\User\Enums\Role;
-use App\Http\Controllers\ComingSoonController;
 use App\Http\Controllers\Notification\NotificationController;
 use App\Http\Controllers\Portal\CollaborationController;
 use App\Http\Controllers\Portal\DeliverableController;
 use App\Http\Controllers\Portal\HomeController;
 use App\Http\Controllers\Portal\PaymentController;
+use App\Http\Controllers\Portal\ProfileController;
 use App\Http\Controllers\Portal\ShipmentController;
 use Illuminate\Support\Facades\Route;
 
@@ -39,8 +39,13 @@ Route::prefix('portal')
         Route::post('pengiriman/{shipment}/konfirmasi', [ShipmentController::class, 'confirm'])
             ->middleware('throttle:20,1')->name('pengiriman.konfirmasi');
 
-        // Menu yang modulnya belum dibuat (SRS §6.2).
-        foreach (['profil'] as $page) {
-            Route::get($page, ComingSoonController::class)->defaults('page', "portal.{$page}")->name($page);
-        }
+        Route::prefix('profil')->name('profil')->controller(ProfileController::class)->group(function () {
+            Route::get('/', 'show');
+            Route::patch('telepon', 'updatePhone')->name('.telepon');
+            Route::put('password', 'updatePassword')->middleware('throttle:6,1')->name('.password');
+            Route::post('alamat', 'storeAddress')->name('.alamat.store');
+            Route::put('alamat/{address}', 'updateAddress')->whereNumber('address')->name('.alamat.update');
+            Route::post('alamat/{address}/utama', 'setPrimaryAddress')->whereNumber('address')->name('.alamat.utama');
+            Route::delete('alamat/{address}', 'destroyAddress')->whereNumber('address')->name('.alamat.destroy');
+        });
     });

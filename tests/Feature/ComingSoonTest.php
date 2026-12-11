@@ -34,15 +34,6 @@ test('halaman sementara tetap mengikuti permission', function (Role $role, strin
     'Admin tidak melihat pengaturan sistem' => [Role::Admin, '/app/pengaturan/sistem', 403],
 ]);
 
-test('menu portal yang belum dibuat memakai tampilan portal', function () {
-    $talent = userWithRole(Role::Talent);
-
-    foreach (['profil'] as $page) {
-        $this->actingAs($talent)
-            ->get("/portal/{$page}")
-            ->assertOk()
-            ->assertInertia(fn (Assert $p) => $p->component('coming-soon')->where('page.area', 'portal'));
-    }
-
-    $this->actingAs($talent)->get('/app/pengiriman')->assertForbidden();
+test('talent tidak dapat membuka halaman internal', function () {
+    $this->actingAs(userWithRole(Role::Talent))->get('/app/pengiriman')->assertForbidden();
 });

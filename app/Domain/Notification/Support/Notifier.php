@@ -5,6 +5,7 @@ namespace App\Domain\Notification\Support;
 use App\Domain\Collaboration\Enums\CollaborationStatus;
 use App\Domain\Collaboration\Models\Collaboration;
 use App\Domain\Notification\Notifications\AppNotification;
+use App\Domain\Talent\Models\Talent;
 use App\Domain\User\Enums\Role;
 use App\Models\User;
 use Illuminate\Support\Collection;
@@ -43,6 +44,24 @@ class Notifier
         $pic = $collaboration->pic;
 
         return $pic && $pic->is_active ? collect([$pic]) : self::role(Role::Admin);
+    }
+
+    /**
+     * Tim yang perlu tahu perubahan data talent (N-13): PIC kerja sama yang masih berjalan
+     * (Disepakati/Berjalan); bila tidak ada, semua Admin.
+     *
+     * @return Collection<int, User>
+     */
+    public static function talentTeam(Talent $talent): Collection
+    {
+        $pics = User::query()
+            ->where('is_active', true)
+            ->whereIn('id', $talent->collaborations()
+                ->whereIn('status', [CollaborationStatus::Agreed->value, CollaborationStatus::InProgress->value])
+                ->select('pic_user_id'))
+            ->get();
+
+        return $pics->isNotEmpty() ? $pics : self::role(Role::Admin);
     }
 
     /**
