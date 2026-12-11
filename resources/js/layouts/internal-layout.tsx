@@ -90,21 +90,24 @@ function SidebarContent() {
                 <AppLogo subtitle={auth.user.role_label} />
             </Link>
 
-            <nav aria-label="Menu utama" className="flex flex-col gap-0.5">
-                <SectionLabel>Menu</SectionLabel>
-                {visible(mainNavigation).map((item) => (
-                    <NavLink key={item.title} item={item} />
-                ))}
-            </nav>
-
-            {settings.length > 0 && (
-                <nav aria-label="Pengaturan" className="flex flex-col gap-0.5">
-                    <SectionLabel>Pengaturan</SectionLabel>
-                    {settings.map((item) => (
+            {/* Logo tetap di atas; daftar menu bisa digulir saat layar pendek atau grup menu terbuka. */}
+            <div className="-mx-3 flex min-h-0 flex-1 flex-col gap-7 overflow-y-auto overscroll-contain px-3 pb-2 [scrollbar-width:thin]">
+                <nav aria-label="Menu utama" className="flex flex-col gap-0.5">
+                    <SectionLabel>Menu</SectionLabel>
+                    {visible(mainNavigation).map((item) => (
                         <NavLink key={item.title} item={item} />
                     ))}
                 </nav>
-            )}
+
+                {settings.length > 0 && (
+                    <nav aria-label="Pengaturan" className="flex flex-col gap-0.5">
+                        <SectionLabel>Pengaturan</SectionLabel>
+                        {settings.map((item) => (
+                            <NavLink key={item.title} item={item} />
+                        ))}
+                    </nav>
+                )}
+            </div>
         </div>
     );
 }
