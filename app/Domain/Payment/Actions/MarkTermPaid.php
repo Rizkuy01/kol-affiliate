@@ -3,6 +3,8 @@
 namespace App\Domain\Payment\Actions;
 
 use App\Domain\ActivityLog\ActivityRecorder;
+use App\Domain\Notification\Notifications\PaymentTermStatusChanged;
+use App\Domain\Notification\Support\Notifier;
 use App\Domain\Payment\Enums\PaymentRequestStatus;
 use App\Domain\Payment\Enums\PaymentTermStatus;
 use App\Domain\Payment\Models\PaymentRequest;
@@ -28,6 +30,7 @@ class MarkTermPaid
         private readonly ActivityRecorder $recorder,
         private readonly StoreAttachment $attachments,
         private readonly RecalculatePaymentRequestStatus $recalculate,
+        private readonly Notifier $notifier,
     ) {}
 
     /**
@@ -67,9 +70,20 @@ class MarkTermPaid
                 $reference,
             ));
             $this->recalculate->handle($request);
-            // N-02: notifikasi ke Admin pembuat, PIC kerja sama, dan talent (modul Notifikasi).
+            $this->notifyTermChange($request, $term, false, $user);
 
             return $term;
         });
+    }
+
+    private function notifyTermChange(PaymentRequest $request, PaymentTerm $term, bool $reverted, User $user): void
+    {
+        $collaboration = $request->collaboration;
+        $term->setRelation('paymentRequest', $request);
+        $this->notifier->send(
+            [$request->creator, ...Notifier::picOrAdmins($collaboration), Notifier::talentOf($collaboration)],
+            new PaymentTermStatusChanged($term, $reverted),
+            $user,
+        );
     }
 }

@@ -22,6 +22,7 @@ use App\Http\Controllers\Internal\Shipment\ShipmentController;
 use App\Http\Controllers\Internal\Talent\PortalAccountController;
 use App\Http\Controllers\Internal\Talent\SensitiveDataController;
 use App\Http\Controllers\Internal\Talent\TalentController;
+use App\Http\Controllers\Notification\NotificationController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -163,13 +164,20 @@ Route::prefix('app')
             Route::delete('{product}/gambar/{image}', [ProductImageController::class, 'destroy'])->name('gambar.destroy');
         });
 
+        // Notifikasi pengguna sendiri (FR-NTF).
+        Route::prefix('notifikasi')->name('notifikasi.')->controller(NotificationController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('ringkas', 'summary')->name('ringkas');
+            Route::post('dibaca-semua', 'markAllRead')->name('dibaca-semua');
+            Route::get('{notification}/buka', 'open')->name('buka');
+            Route::post('{notification}/dibaca', 'markRead')->name('dibaca');
+        });
+
         // Menu yang modulnya belum dibuat (SRS §6.1). Diganti controller sebenarnya saat modul selesai.
         $comingSoon = fn (string $uri, string $page, string $name, ?string $permission = null) => Route::get($uri, ComingSoonController::class)
             ->defaults('page', $page)
             ->middleware($permission ? ["permission:{$permission}"] : [])
             ->name($name);
-
-        $comingSoon('notifikasi', 'notifikasi', 'notifikasi.index');
 
         // Laporan RPT-01 s.d. RPT-07 (FR-RPT): akses per laporan mengikuti SRS §5.14.
         foreach ([

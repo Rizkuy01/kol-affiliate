@@ -43,6 +43,9 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $user ? AuthUserResource::make($user)->resolve($request) : null,
             ],
+            // Jumlah notifikasi belum dibaca untuk lonceng (FR-NTF-01).
+            // Nama berbeda dari prop halaman `notifications` agar tidak saling menimpa.
+            'unreadNotifications' => fn () => $user?->unreadNotifications()->count(),
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),

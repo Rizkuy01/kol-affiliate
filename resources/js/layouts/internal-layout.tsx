@@ -2,6 +2,7 @@ import AppLogo from '@/components/app-logo';
 import FlashMessage from '@/components/flash-message';
 import InitialsAvatar from '@/components/initials-avatar';
 import { mainNavigation, settingsNavigation } from '@/components/internal/navigation';
+import NotificationBell from '@/components/notifications/notification-bell';
 import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import {
@@ -17,7 +18,7 @@ import { useCan } from '@/hooks/use-can';
 import { cn } from '@/lib/utils';
 import { type AuthenticatedSharedData, type BreadcrumbItem, type NavItem } from '@/types';
 import { Link, router, usePage } from '@inertiajs/react';
-import { Bell, ChevronDown, ChevronRight, LogOut, Menu, UserRound } from 'lucide-react';
+import { ChevronDown, ChevronRight, LogOut, Menu, UserRound } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 
 interface InternalLayoutProps {
@@ -58,11 +59,7 @@ export default function InternalLayout({ children, breadcrumbs = [] }: InternalL
                     <Breadcrumbs items={breadcrumbs} />
 
                     <div className="ml-auto flex items-center gap-1">
-                        <Button variant="ghost" size="icon" className="text-on-surface-variant" asChild>
-                            <Link href={route('internal.notifikasi.index')} aria-label="Notifikasi">
-                                <Bell className="size-5" />
-                            </Link>
-                        </Button>
+                        <NotificationBell area="internal" />
                         <UserMenu />
                     </div>
                 </header>

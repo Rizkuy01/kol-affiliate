@@ -5,6 +5,8 @@ namespace App\Domain\Payment\Actions;
 use App\Domain\ActivityLog\ActivityRecorder;
 use App\Domain\Collaboration\Models\Collaboration;
 use App\Domain\MasterData\Models\PaymentType;
+use App\Domain\Notification\Notifications\PaymentRequestSubmitted;
+use App\Domain\Notification\Support\Notifier;
 use App\Domain\Payment\Enums\PaymentRequestStatus;
 use App\Domain\Payment\Enums\PaymentTermStatus;
 use App\Domain\Payment\Models\PaymentRequest;
@@ -13,6 +15,7 @@ use App\Domain\Payment\Support\Money;
 use App\Domain\Shared\Actions\StoreAttachment;
 use App\Domain\Shared\Enums\DocumentCategory;
 use App\Domain\Shared\Support\ReferenceNumber;
+use App\Domain\User\Enums\Role;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
@@ -39,6 +42,7 @@ class SavePaymentRequest
         private readonly ActivityRecorder $recorder,
         private readonly StoreAttachment $attachments,
         private readonly RecalculatePaymentRequestStatus $recalculate,
+        private readonly Notifier $notifier,
     ) {}
 
     /**
@@ -71,7 +75,7 @@ class SavePaymentRequest
 
             $this->storeDocuments($request, $documents, $user);
             $this->recorder->action($request, 'terms_set', 'Termin: '.$this->describeTerms($request->terms()->get()));
-            // N-01: notifikasi pengajuan baru ke semua Finance (modul Notifikasi).
+            $this->notifier->send(Notifier::role(Role::Finance), new PaymentRequestSubmitted($request), $user);
 
             return $request;
         });

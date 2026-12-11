@@ -3,6 +3,9 @@
 namespace App\Domain\Shipment\Actions;
 
 use App\Domain\ActivityLog\ActivityRecorder;
+use App\Domain\Notification\Notifications\ShipmentProblem;
+use App\Domain\Notification\Notifications\ShipmentShipped;
+use App\Domain\Notification\Support\Notifier;
 use App\Domain\Shared\Actions\StoreAttachment;
 use App\Domain\Shared\Enums\DocumentCategory;
 use App\Domain\Shipment\Enums\ShipmentStatus;
@@ -27,6 +30,7 @@ class ChangeShipmentStatus
     public function __construct(
         private readonly ActivityRecorder $recorder,
         private readonly StoreAttachment $attachments,
+        private readonly Notifier $notifier,
     ) {}
 
     /**
@@ -77,6 +81,8 @@ class ChangeShipmentStatus
             $shipment->received_at = $to === ShipmentStatus::Delivered ? $receivedAt : null;
             $shipment->status = $to;
             $shipment->last_status_changed_at = $now;
+            // Periode macet baru dimulai: N-08 boleh dikirim lagi bila macet kembali.
+            $shipment->stuck_notified_at = null;
             $shipment->save();
 
             $shipment->statusHistories()->create([
@@ -99,8 +105,24 @@ class ChangeShipmentStatus
                 $this->recorder->action($shipment, 'proof_uploaded', 'Bukti terima diunggah', ['file' => $attachment->original_name]);
             }
 
+            $this->notify($shipment, $from, $to, $correction, $user);
+
             return $shipment;
         });
+    }
+
+    private function notify(Shipment $shipment, ShipmentStatus $from, ShipmentStatus $to, bool $correction, ?User $user): void
+    {
+        $collaboration = $shipment->collaboration;
+
+        if (in_array($to, [ShipmentStatus::Failed, ShipmentStatus::Returned], true)) {
+            $this->notifier->send(Notifier::picOrAdmins($collaboration), new ShipmentProblem($shipment), $user);
+        }
+
+        // Koreksi (mis. Diterima kembali ke Dalam pengiriman) tidak dikabarkan ulang ke talent.
+        if ($to === ShipmentStatus::InTransit && $from !== ShipmentStatus::InTransit && ! $correction) {
+            $this->notifier->send(Notifier::talentOf($collaboration), new ShipmentShipped($shipment), $user);
+        }
     }
 
     private function assertItemsStillAvailable(Shipment $shipment): void

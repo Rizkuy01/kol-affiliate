@@ -1,6 +1,7 @@
 import AppLogoIcon from '@/components/app-logo-icon';
 import FlashMessage from '@/components/flash-message';
 import InitialsAvatar from '@/components/initials-avatar';
+import NotificationBell from '@/components/notifications/notification-bell';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -12,7 +13,7 @@ import {
 import { cn } from '@/lib/utils';
 import { type AuthenticatedSharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-import { Bell, Handshake, House, LogOut, UserRound, Video, Wallet, type LucideIcon } from 'lucide-react';
+import { Handshake, House, LogOut, UserRound, Video, Wallet, type LucideIcon } from 'lucide-react';
 import { type ReactNode } from 'react';
 
 interface PortalNavItem {
@@ -41,13 +42,7 @@ export default function PortalLayout({ children, title }: { children: ReactNode;
                         <AppLogoIcon size="sm" />
                     </Link>
                     <p className="text-title-md text-on-surface min-w-0 flex-1 truncate">{title ?? 'KOL & Affiliate'}</p>
-                    <Link
-                        href={route('portal.notifikasi')}
-                        aria-label="Notifikasi"
-                        className="text-on-surface-variant hover:bg-surface-container flex size-11 items-center justify-center rounded-full"
-                    >
-                        <Bell className="size-5" aria-hidden="true" />
-                    </Link>
+                    <NotificationBell area="portal" className="size-11 rounded-full" />
                     <PortalUserMenu />
                 </div>
             </header>

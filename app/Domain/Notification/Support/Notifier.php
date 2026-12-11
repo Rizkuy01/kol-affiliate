@@ -1,0 +1,69 @@
+<?php
+
+namespace App\Domain\Notification\Support;
+
+use App\Domain\Collaboration\Enums\CollaborationStatus;
+use App\Domain\Collaboration\Models\Collaboration;
+use App\Domain\Notification\Notifications\AppNotification;
+use App\Domain\User\Enums\Role;
+use App\Models\User;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Notification;
+
+/**
+ * Mengirim notifikasi ke penerima sesuai katalog SRS. Pelaku aksi tidak menerima
+ * notifikasinya sendiri dan akun nonaktif dilewati.
+ */
+class Notifier
+{
+    /**
+     * @param  iterable<User|null>|User|null  $recipients
+     */
+    public function send(iterable|User|null $recipients, AppNotification $notification, ?User $actor = null): void
+    {
+        $actor ??= Auth::user();
+        $users = collect($recipients instanceof User || $recipients === null ? [$recipients] : $recipients)
+            ->filter(fn (?User $user) => $user !== null && $user->is_active && $user->id !== $actor?->id)
+            ->unique('id')
+            ->values();
+
+        if ($users->isNotEmpty()) {
+            Notification::send($users, $notification);
+        }
+    }
+
+    /**
+     * PIC kerja sama; bila kosong, semua Admin (keputusan user 2026-12-11, mengikuti aturan N-13).
+     *
+     * @return Collection<int, User>
+     */
+    public static function picOrAdmins(Collaboration $collaboration): Collection
+    {
+        $pic = $collaboration->pic;
+
+        return $pic && $pic->is_active ? collect([$pic]) : self::role(Role::Admin);
+    }
+
+    /**
+     * Akun portal talent pada kerja sama; hanya bila kerja sama sudah terlihat di portal (bukan Draft).
+     */
+    public static function talentOf(Collaboration $collaboration): ?User
+    {
+        if ($collaboration->status === CollaborationStatus::Draft) {
+            return null;
+        }
+
+        $user = $collaboration->talent?->user;
+
+        return $user && $user->hasRole(Role::Talent->value) ? $user : null;
+    }
+
+    /**
+     * @return Collection<int, User>
+     */
+    public static function role(Role $role): Collection
+    {
+        return User::query()->role($role->value)->where('is_active', true)->get();
+    }
+}

@@ -32,13 +32,12 @@ test('halaman sementara tetap mengikuti permission', function (Role $role, strin
     'Superadmin tidak melihat laporan' => [Role::Superadmin, '/app/laporan/kerja-sama', 403],
     'Superadmin melihat pengaturan sistem' => [Role::Superadmin, '/app/pengaturan/sistem', 200],
     'Admin tidak melihat pengaturan sistem' => [Role::Admin, '/app/pengaturan/sistem', 403],
-    'semua role internal melihat notifikasi' => [Role::Finance, '/app/notifikasi', 200],
 ]);
 
 test('menu portal yang belum dibuat memakai tampilan portal', function () {
     $talent = userWithRole(Role::Talent);
 
-    foreach (['kerja-sama', 'konten', 'pembayaran', 'profil', 'notifikasi'] as $page) {
+    foreach (['kerja-sama', 'konten', 'pembayaran', 'profil'] as $page) {
         $this->actingAs($talent)
             ->get("/portal/{$page}")
             ->assertOk()

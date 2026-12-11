@@ -3,6 +3,8 @@
 namespace App\Domain\Payment\Actions;
 
 use App\Domain\ActivityLog\ActivityRecorder;
+use App\Domain\Notification\Notifications\PaymentTermStatusChanged;
+use App\Domain\Notification\Support\Notifier;
 use App\Domain\Payment\Enums\PaymentRequestStatus;
 use App\Domain\Payment\Enums\PaymentTermStatus;
 use App\Domain\Payment\Models\PaymentRequest;
@@ -22,6 +24,7 @@ class RevertTermPaid
         private readonly ActivityRecorder $recorder,
         private readonly StoreAttachment $attachments,
         private readonly RecalculatePaymentRequestStatus $recalculate,
+        private readonly Notifier $notifier,
     ) {}
 
     public function handle(PaymentTerm $term, string $reason): PaymentTerm
@@ -61,9 +64,19 @@ class RevertTermPaid
 
             $this->recorder->action($request, 'term_paid_reverted', "Tanda dibayar termin {$term->name} dikoreksi ({$previous}). Alasan: {$reason}");
             $this->recalculate->handle($request);
-            // N-02: notifikasi koreksi ke Admin pembuat, PIC kerja sama, dan talent (modul Notifikasi).
+            $this->notifyTermChange($request, $term, true);
 
             return $term;
         });
+    }
+
+    private function notifyTermChange(PaymentRequest $request, PaymentTerm $term, bool $reverted): void
+    {
+        $collaboration = $request->collaboration;
+        $term->setRelation('paymentRequest', $request);
+        $this->notifier->send(
+            [$request->creator, ...Notifier::picOrAdmins($collaboration), Notifier::talentOf($collaboration)],
+            new PaymentTermStatusChanged($term, $reverted),
+        );
     }
 }

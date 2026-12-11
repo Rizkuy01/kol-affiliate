@@ -84,6 +84,12 @@ class SaveDeliverable
             'draft_url' => self::clean($data['draft_url'] ?? null),
         ]);
 
+        // Deadline berubah: pengingat mendekati deadline/terlambat (N-06/N-07) berlaku lagi.
+        if ($deliverable->isDirty('deadline')) {
+            $deliverable->due_soon_notified_at = null;
+            $deliverable->overdue_notified_at = null;
+        }
+
         if ($deliverable->status === DeliverableStatus::Published) {
             $url = self::clean($data['content_url'] ?? null);
             $publishedAt = $data['published_at'] ?? null;

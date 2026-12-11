@@ -9,6 +9,8 @@ use App\Domain\Content\Enums\DeliverableStatus;
 use App\Domain\Content\Models\Deliverable;
 use App\Domain\Content\Support\DeliverablePresenter;
 use App\Domain\MasterData\Models\PaymentType;
+use App\Domain\Notification\Notifications\PaymentNoteAdded;
+use App\Domain\Notification\Support\Notifier;
 use App\Domain\Payment\Actions\CancelPaymentRequest;
 use App\Domain\Payment\Actions\SavePaymentRequest;
 use App\Domain\Payment\Enums\PaymentRequestStatus;
@@ -184,7 +186,7 @@ class PaymentRequestController extends Controller
         return back()->with('success', "Pengajuan {$paymentRequest->reference_no} dibatalkan.");
     }
 
-    public function storeNote(Request $request, PaymentRequest $paymentRequest, ActivityRecorder $recorder): RedirectResponse
+    public function storeNote(Request $request, PaymentRequest $paymentRequest, ActivityRecorder $recorder, Notifier $notifier): RedirectResponse
     {
         Gate::authorize('addNote', $paymentRequest);
 
@@ -192,7 +194,10 @@ class PaymentRequestController extends Controller
 
         $paymentRequest->notes()->create(['body' => trim($data['body']), 'author_id' => $request->user()->id]);
         $recorder->action($paymentRequest, 'note_added', 'Catatan Finance ditambahkan');
-        // N-03: notifikasi ke Admin pembuat dan PIC kerja sama (modul Notifikasi).
+        $notifier->send(
+            [$paymentRequest->creator, ...Notifier::picOrAdmins($paymentRequest->collaboration)],
+            new PaymentNoteAdded($paymentRequest, $data['body']),
+        );
 
         return back()->with('success', 'Catatan ditambahkan.');
     }

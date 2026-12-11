@@ -6,6 +6,8 @@ use App\Domain\ActivityLog\ActivityRecorder;
 use App\Domain\Content\Enums\DeliverableStatus;
 use App\Domain\Content\Models\Deliverable;
 use App\Domain\Content\Models\DeliverableNote;
+use App\Domain\Notification\Notifications\DeliverableRevisionRequested;
+use App\Domain\Notification\Support\Notifier;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -22,7 +24,10 @@ use Illuminate\Validation\ValidationException;
  */
 class ChangeDeliverableStatus
 {
-    public function __construct(private readonly ActivityRecorder $recorder) {}
+    public function __construct(
+        private readonly ActivityRecorder $recorder,
+        private readonly Notifier $notifier,
+    ) {}
 
     /**
      * @param  array{note?: string|null, draft_url?: string|null, content_url?: string|null, published_at?: string|null}  $data
@@ -101,6 +106,10 @@ class ChangeDeliverableStatus
 
             $verb = $correction ? 'dikoreksi' : 'diubah';
             $this->recorder->action($deliverable, 'status_changed', "Status {$verb}: {$from->label()} → {$to->label()}".($note ? ". Catatan: {$note}" : ''));
+
+            if ($to === DeliverableStatus::RevisionRequired) {
+                $this->notifier->send(Notifier::talentOf($deliverable->collaboration), new DeliverableRevisionRequested($deliverable, $note), $user);
+            }
 
             return $deliverable;
         });

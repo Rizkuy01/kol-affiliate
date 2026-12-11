@@ -34,6 +34,21 @@ export function formatDateTime(value: string | Date | null | undefined): string 
     return `${formatDate(date)}, ${timeFormatter.format(date)} WIB`;
 }
 
+/** Waktu relatif singkat: "Baru saja", "5 menit lalu", "3 jam lalu", "Kemarin", lalu tanggal. */
+export function formatRelativeTime(value: string | Date | null | undefined, now: Date = new Date()): string {
+    if (!value) return '—';
+    const date = new Date(value);
+    const minutes = Math.floor((now.getTime() - date.getTime()) / 60000);
+    if (minutes < 1) return 'Baru saja';
+    if (minutes < 60) return `${minutes} menit lalu`;
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24 && date.getDate() === now.getDate()) return `${hours} jam lalu`;
+    const yesterday = new Date(now);
+    yesterday.setDate(now.getDate() - 1);
+    if (date.toDateString() === yesterday.toDateString()) return `Kemarin, ${timeFormatter.format(date)}`;
+    return formatDateTime(date);
+}
+
 /** "Rp1.250.000" */
 export function formatRupiah(value: number | string | null | undefined): string {
     if (value === null || value === undefined || value === '') return '—';

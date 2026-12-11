@@ -5,6 +5,8 @@ namespace App\Domain\Collaboration\Actions;
 use App\Domain\Collaboration\Enums\CollaborationStatus;
 use App\Domain\Collaboration\Models\Collaboration;
 use App\Domain\Collaboration\Support\CompletionBlockers;
+use App\Domain\Notification\Notifications\CollaborationStarted;
+use App\Domain\Notification\Support\Notifier;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -13,7 +15,10 @@ use Illuminate\Validation\ValidationException;
  */
 class ChangeCollaborationStatus
 {
-    public function __construct(private readonly CompletionBlockers $blockers) {}
+    public function __construct(
+        private readonly CompletionBlockers $blockers,
+        private readonly Notifier $notifier,
+    ) {}
 
     public function handle(Collaboration $collaboration, CollaborationStatus $status, ?string $exceptionNote = null): Collaboration
     {
@@ -42,8 +47,14 @@ class ChangeCollaborationStatus
             $collaboration->status_before_hold = null;
         }
 
+        $wasDraft = $collaboration->status === CollaborationStatus::Draft;
         $collaboration->status = $status;
         $collaboration->save();
+
+        // N-10: kerja sama baru terlihat di portal talent begitu keluar dari Draft.
+        if ($wasDraft && $status !== CollaborationStatus::Draft) {
+            $this->notifier->send(Notifier::talentOf($collaboration), new CollaborationStarted($collaboration));
+        }
 
         return $collaboration;
     }

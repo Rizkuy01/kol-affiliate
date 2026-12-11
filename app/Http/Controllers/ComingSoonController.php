@@ -66,11 +66,6 @@ class ComingSoonController extends Controller
             'title' => 'Sistem',
             'description' => 'Ambang batas sistem (misalnya batas hari pengiriman macet) dan daftar job antrean yang gagal.',
         ],
-        'notifikasi' => [
-            'area' => 'internal',
-            'title' => 'Notifikasi',
-            'description' => 'Pemberitahuan pengajuan pembayaran, konfirmasi talent, deadline konten, dan pengiriman bermasalah.',
-        ],
 
         // Portal Talent
         'portal.kerja-sama' => [
@@ -92,11 +87,6 @@ class ComingSoonController extends Controller
             'area' => 'portal',
             'title' => 'Profil',
             'description' => 'Kontak, alamat pengiriman, password, dan pengaturan privasi Anda.',
-        ],
-        'portal.notifikasi' => [
-            'area' => 'portal',
-            'title' => 'Notifikasi',
-            'description' => 'Pemberitahuan brief baru, produk dikirim, permintaan revisi, dan deadline.',
         ],
     ];
 

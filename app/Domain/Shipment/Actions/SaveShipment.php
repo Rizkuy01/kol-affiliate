@@ -4,6 +4,8 @@ namespace App\Domain\Shipment\Actions;
 
 use App\Domain\ActivityLog\ActivityRecorder;
 use App\Domain\Collaboration\Models\Collaboration;
+use App\Domain\Notification\Notifications\ShipmentShipped;
+use App\Domain\Notification\Support\Notifier;
 use App\Domain\Product\Models\ProductAllocation;
 use App\Domain\Shared\Support\ReferenceNumber;
 use App\Domain\Shipment\Enums\ShipmentStatus;
@@ -26,7 +28,10 @@ use Illuminate\Validation\ValidationException;
  */
 class SaveShipment
 {
-    public function __construct(private readonly ActivityRecorder $recorder) {}
+    public function __construct(
+        private readonly ActivityRecorder $recorder,
+        private readonly Notifier $notifier,
+    ) {}
 
     /**
      * @param  array{
@@ -98,6 +103,10 @@ class SaveShipment
                     'changed_at' => CarbonImmutable::now(),
                 ]);
                 $this->recorder->action($collaboration, 'shipment_created', "Pengiriman {$shipment->reference_no} dibuat ({$status->label()})");
+
+                if ($status === ShipmentStatus::InTransit) {
+                    $this->notifier->send(Notifier::talentOf($collaboration), new ShipmentShipped($shipment), $user);
+                }
             }
 
             return $shipment;
