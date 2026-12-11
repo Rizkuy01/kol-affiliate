@@ -50,6 +50,7 @@ class TalentController extends Controller
             'status' => ['nullable', Rule::enum(TalentStatus::class)],
             'niche' => ['nullable', 'integer'],
             'platform' => ['nullable', 'integer'],
+            'portal' => ['nullable', Rule::in(['belum'])],
         ]);
 
         $talents = Talent::query()
@@ -59,6 +60,7 @@ class TalentController extends Controller
             ->when($filters['status'] ?? null, fn (Builder $q, string $status) => $q->where('status', $status))
             ->when($filters['niche'] ?? null, fn (Builder $q, int $id) => $q->whereHas('niches', fn (Builder $n) => $n->whereKey($id)))
             ->when($filters['platform'] ?? null, fn (Builder $q, int $id) => $q->whereHas('socialAccounts', fn (Builder $s) => $s->where('platform_id', $id)))
+            ->when(($filters['portal'] ?? null) === 'belum', fn (Builder $q) => $q->pendingActivation())
             ->orderBy('name')
             ->paginate(PerPage::from($request))
             ->withQueryString()
@@ -68,6 +70,7 @@ class TalentController extends Controller
 
         return Inertia::render('internal/talent/index', [
             'talents' => $talents,
+            'presetFilter' => ($filters['portal'] ?? null) === 'belum' ? ['param' => 'portal', 'label' => 'Belum mengaktifkan akun portal'] : null,
             'filters' => [
                 'tipe' => $filters['tipe'] ?? '',
                 'cari' => $filters['cari'] ?? '',

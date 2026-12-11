@@ -11,6 +11,7 @@ use App\Domain\Payment\Models\PaymentRequest;
 use App\Domain\Product\Models\ProductAllocation;
 use App\Domain\Shared\Concerns\HasPublicUlid;
 use App\Domain\Shared\Models\Attachment;
+use App\Domain\Shipment\Enums\ShipmentStatus;
 use App\Domain\Shipment\Models\Shipment;
 use App\Domain\Talent\Models\Talent;
 use App\Domain\User\Enums\Role;
@@ -170,6 +171,23 @@ class Collaboration extends Model
         if (self::isLimitedToPayments($user)) {
             $query->whereHas('paymentRequests');
         }
+    }
+
+    /**
+     * Kerja sama berjalan (Disepakati/Berjalan) yang masih punya alokasi produk belum
+     * dikirim penuh; pengiriman Dibatalkan tidak dihitung (BR-DASH-02).
+     *
+     * @param  Builder<Collaboration>  $query
+     */
+    public function scopeWithUnshippedAllocations(Builder $query): void
+    {
+        $query->whereIn('status', [CollaborationStatus::Agreed->value, CollaborationStatus::InProgress->value])
+            ->whereHas('allocations', fn (Builder $a) => $a->whereRaw(
+                'product_allocations.quantity > (select coalesce(sum(si.quantity), 0) from shipment_items si'
+                .' join shipments s on s.id = si.shipment_id'
+                .' where si.product_allocation_id = product_allocations.id and s.status <> ?)',
+                [ShipmentStatus::Cancelled->value],
+            ));
     }
 
     public static function isLimitedToPayments(User $user): bool

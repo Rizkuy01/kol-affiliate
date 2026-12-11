@@ -1,5 +1,6 @@
 import InitialsAvatar from '@/components/initials-avatar';
 import ClickableRow from '@/components/internal/clickable-row';
+import PresetFilterChip, { type PresetFilter } from '@/components/internal/preset-filter-chip';
 import PageHeader from '@/components/page-header';
 import Pagination from '@/components/pagination';
 import SegmentedTabs from '@/components/segmented-tabs';
@@ -27,6 +28,7 @@ interface Filters {
 }
 
 interface Props {
+    presetFilter: PresetFilter | null;
     collaborations: Paginated<Collaboration>;
     filters: Filters;
     summary: { total: number; open: number; draft: number; completed: number };
@@ -41,6 +43,7 @@ interface Props {
 export default function CollaborationIndex({
     collaborations,
     filters,
+    presetFilter,
     summary,
     statuses,
     types,
@@ -90,6 +93,8 @@ export default function CollaborationIndex({
                 <StatCard icon={FilePen} label="Draft" value={summary.draft} tone="amber" />
                 <StatCard icon={CircleCheckBig} label="Selesai" value={summary.completed} tone="sky" />
             </div>
+
+            <PresetFilterChip filter={presetFilter} />
 
             <section className="panel overflow-hidden">
                 <div className="flex flex-col gap-3 p-4 md:p-5">

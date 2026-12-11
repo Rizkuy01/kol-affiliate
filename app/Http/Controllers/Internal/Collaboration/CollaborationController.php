@@ -53,6 +53,7 @@ class CollaborationController extends Controller
             'jenis' => ['nullable', Rule::enum(CollaborationType::class)],
             'campaign' => ['nullable', 'string', 'max:30'],
             'pic' => ['nullable', 'integer'],
+            'belum_kirim' => ['nullable', 'boolean'],
         ]);
 
         $collaborations = Collaboration::query()
@@ -65,6 +66,7 @@ class CollaborationController extends Controller
                 ? $q->whereNull('campaign_id')
                 : $q->where('campaign_id', (int) $campaign))
             ->when($filters['pic'] ?? null, fn (Builder $q, int $id) => $q->where('pic_user_id', $id))
+            ->when($filters['belum_kirim'] ?? false, fn (Builder $q) => $q->withUnshippedAllocations())
             ->latest('id')
             ->paginate(PerPage::from($request))
             ->withQueryString()
@@ -94,6 +96,7 @@ class CollaborationController extends Controller
             ],
             'statuses' => CollaborationStatus::options(),
             'types' => CollaborationType::options(),
+            'presetFilter' => ($filters['belum_kirim'] ?? false) ? ['param' => 'belum_kirim', 'label' => 'Produk belum dikirim'] : null,
             'campaigns' => Campaign::query()->orderByDesc('start_date')->get(['id', 'code', 'name'])
                 ->map(fn (Campaign $c) => ['value' => (string) $c->id, 'label' => "{$c->code} · {$c->name}"])
                 ->all(),

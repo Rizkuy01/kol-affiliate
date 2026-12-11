@@ -1,5 +1,6 @@
 import InitialsAvatar from '@/components/initials-avatar';
 import ClickableRow from '@/components/internal/clickable-row';
+import PresetFilterChip, { type PresetFilter } from '@/components/internal/preset-filter-chip';
 import PageHeader from '@/components/page-header';
 import Pagination from '@/components/pagination';
 import SegmentedTabs from '@/components/segmented-tabs';
@@ -27,6 +28,7 @@ interface Filters {
 }
 
 interface Props {
+    presetFilter: PresetFilter | null;
     talents: Paginated<TalentListItem>;
     filters: Filters;
     summary: { total: number; active: number; prospect: number };
@@ -44,7 +46,7 @@ const TYPE_TABS: Option[] = [
     { value: 'keduanya', label: 'KOL & Affiliate' },
 ];
 
-export default function TalentIndex({ talents, filters, summary, statuses, niches, platforms, canCreate }: Props) {
+export default function TalentIndex({ talents, filters, presetFilter, summary, statuses, niches, platforms, canCreate }: Props) {
     const { form, setFilter: changeFilter, setSearch, apply } = useListFilters<Filters>(route('internal.talent.index'), filters);
 
     const submitSearch: FormEventHandler = (e) => {
@@ -78,6 +80,8 @@ export default function TalentIndex({ talents, filters, summary, statuses, niche
                 <StatCard icon={BadgeCheck} label="Aktif" value={summary.active} tone="emerald" />
                 <StatCard icon={UserRoundSearch} label="Prospek" value={summary.prospect} tone="amber" />
             </div>
+
+            <PresetFilterChip filter={presetFilter} />
 
             <section className="panel overflow-hidden">
                 <div className="flex flex-col gap-3 p-4 md:p-5">

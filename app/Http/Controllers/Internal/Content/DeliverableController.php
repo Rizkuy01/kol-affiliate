@@ -40,7 +40,7 @@ class DeliverableController extends Controller
     public const BULK_LIMIT = 100;
 
     /** Pilihan filter penanda di daftar konten. */
-    private const FLAGS = ['terlambat', 'mendekati', 'review'];
+    private const FLAGS = ['terlambat', 'mendekati', 'review', 'kiriman', 'diterima'];
 
     public function index(Request $request): Response
     {
@@ -69,6 +69,8 @@ class DeliverableController extends Controller
             ->when(($filters['penanda'] ?? null) === 'terlambat', fn (Builder $q) => $q->overdue())
             ->when(($filters['penanda'] ?? null) === 'mendekati', fn (Builder $q) => $q->dueSoon())
             ->when(($filters['penanda'] ?? null) === 'review', fn (Builder $q) => $q->where('status', DeliverableStatus::InReview->value))
+            ->when(($filters['penanda'] ?? null) === 'kiriman', fn (Builder $q) => $q->withPendingSubmission())
+            ->when(($filters['penanda'] ?? null) === 'diterima', fn (Builder $q) => $q->receivedNotPublished())
             ->when($filters['dari'] ?? null, fn (Builder $q, string $date) => $q->where('deadline', '>=', $date))
             ->when($filters['sampai'] ?? null, fn (Builder $q, string $date) => $q->where('deadline', '<', CarbonImmutable::parse($date)->addDay()->toDateString()))
             // Yang masih berjalan dulu, deadline terdekat di atas; yang final di bawah.

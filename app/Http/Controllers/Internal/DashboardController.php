@@ -2,24 +2,59 @@
 
 namespace App\Http\Controllers\Internal;
 
+use App\Domain\Campaign\Models\Campaign;
+use App\Domain\Dashboard\AdminDashboard;
+use App\Domain\Dashboard\DashboardFilters;
 use App\Domain\Talent\Enums\TalentStatus;
 use App\Domain\Talent\Models\Talent;
+use App\Domain\User\Enums\Role;
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Dashboard sesuai role (FR-DSH-01..05). Isi kartu ditambahkan bertahap
- * seiring modul operasional selesai.
+ * Dashboard sesuai role (FR-DSH-01..05). Bagian Admin sudah tersedia; bagian
+ * Finance, Management, dan Superadmin menyusul.
  */
 class DashboardController extends Controller
 {
     public function __invoke(Request $request): Response
     {
+        $user = $request->user();
+        $isAdmin = $user->hasRole(Role::Admin->value);
+
+        $filters = null;
+        if ($isAdmin) {
+            $input = $request->validate([
+                'dari' => ['nullable', 'date'],
+                'sampai' => ['nullable', 'date', 'after_or_equal:dari'],
+                'campaign' => ['nullable', 'integer'],
+                'pic' => ['nullable', 'integer'],
+            ]);
+            $filters = DashboardFilters::from($input);
+        }
+
         return Inertia::render('internal/dashboard', [
-            'talentStats' => $request->user()->can('viewAny', Talent::class) ? $this->talentStats() : null,
+            'talentStats' => ! $isAdmin && $user->can('viewAny', Talent::class) ? $this->talentStats() : null,
+            'admin' => $filters ? (new AdminDashboard($filters))->toArray() : null,
+            'filters' => $filters?->toArray(),
+            'filterOptions' => $filters ? $this->filterOptions() : null,
         ]);
+    }
+
+    /**
+     * @return array{campaigns: list<array{value: string, label: string}>, pics: list<array{value: string, label: string}>}
+     */
+    private function filterOptions(): array
+    {
+        return [
+            'campaigns' => Campaign::query()->orderByDesc('start_date')->get(['id', 'code', 'name'])
+                ->map(fn (Campaign $c) => ['value' => (string) $c->id, 'label' => "{$c->code} · {$c->name}"])->all(),
+            'pics' => User::query()->internal()->where('is_active', true)->orderBy('name')->get(['id', 'name'])
+                ->map(fn (User $u) => ['value' => (string) $u->id, 'label' => $u->name])->all(),
+        ];
     }
 
     /**

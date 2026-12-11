@@ -48,6 +48,8 @@ const FLAG_OPTIONS: Option[] = [
     { value: 'terlambat', label: 'Terlambat' },
     { value: 'mendekati', label: 'Mendekati deadline' },
     { value: 'review', label: 'Menunggu review' },
+    { value: 'kiriman', label: 'Kiriman talent menunggu dicek' },
+    { value: 'diterima', label: 'Produk diterima, belum tayang' },
 ];
 
 export default function ContentIndex({

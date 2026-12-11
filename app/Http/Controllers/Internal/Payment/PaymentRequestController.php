@@ -53,6 +53,7 @@ class PaymentRequestController extends Controller
             'status' => ['nullable', Rule::enum(PaymentRequestStatus::class)],
             'jenis' => ['nullable', 'integer'],
             'jatuh_tempo' => ['nullable', Rule::in(['lewat', '7hari'])],
+            'catatan' => ['nullable', Rule::in(['finance'])],
             'dari' => ['nullable', 'date'],
             'sampai' => ['nullable', 'date', 'after_or_equal:dari'],
         ]);
@@ -69,6 +70,7 @@ class PaymentRequestController extends Controller
                 ->where('status', PaymentTermStatus::Unpaid->value)
                 ->when($due === 'lewat', fn (Builder $t) => $t->where('due_date', '<', $today))
                 ->when($due === '7hari', fn (Builder $t) => $t->whereBetween('due_date', [$today, PaymentRequest::today()->addDays(7)->toDateString()]))))
+            ->when(($filters['catatan'] ?? null) === 'finance', fn (Builder $q) => $q->awaitingFinanceNoteReply())
             ->when($filters['dari'] ?? null, fn (Builder $q, string $date) => $q->where('created_at', '>=', $date))
             ->when($filters['sampai'] ?? null, fn (Builder $q, string $date) => $q->where('created_at', '<', CarbonImmutable::parse($date)->addDay()->toDateString()))
             // Yang belum lunas lebih dulu, lalu terbaru.
@@ -90,6 +92,7 @@ class PaymentRequestController extends Controller
             ],
             'summary' => $this->summary($base),
             'statuses' => PaymentRequestStatus::options(),
+            'presetFilter' => ($filters['catatan'] ?? null) === 'finance' ? ['param' => 'catatan', 'label' => 'Ada catatan dari Finance'] : null,
             'types' => PaymentType::query()->orderBy('name')->get(['id', 'name'])
                 ->map(fn (PaymentType $t) => ['value' => (string) $t->id, 'label' => $t->name])->all(),
         ]);

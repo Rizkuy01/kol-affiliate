@@ -1,4 +1,5 @@
 import ClickableRow from '@/components/internal/clickable-row';
+import PresetFilterChip, { type PresetFilter } from '@/components/internal/preset-filter-chip';
 import AwbLink from '@/components/internal/shipment/awb-link';
 import BulkStatusDialog from '@/components/internal/shipment/bulk-status-dialog';
 import { StatusBadges } from '@/components/internal/shipment/shipments-tab';
@@ -33,6 +34,7 @@ interface Filters {
 }
 
 interface Props {
+    presetFilter: PresetFilter | null;
     shipments: Paginated<ShipmentListItem>;
     filters: Filters;
     summary: { preparing: number; in_transit: number; stuck: number; awaiting_confirmation: number; problem: number; delivered_this_month: number };
@@ -47,6 +49,7 @@ interface Props {
 export default function ShipmentIndex({
     shipments,
     filters,
+    presetFilter,
     summary,
     stuckDays,
     statuses,
@@ -108,6 +111,8 @@ export default function ShipmentIndex({
                 />
                 <StatCard icon={CircleCheckBig} label="Diterima bulan ini" value={summary.delivered_this_month} tone="emerald" />
             </div>
+
+            <PresetFilterChip filter={presetFilter} />
 
             <section className="panel overflow-hidden">
                 <div className="flex flex-col gap-3 p-4 md:flex-row md:items-center md:justify-between md:p-5">

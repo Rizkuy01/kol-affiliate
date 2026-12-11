@@ -1,5 +1,6 @@
 import { FilterCard, FilterSelect } from '@/components/internal/list-filter-controls';
 import PaymentRequestList from '@/components/internal/payment/payment-request-list';
+import PresetFilterChip, { type PresetFilter } from '@/components/internal/preset-filter-chip';
 import PageHeader from '@/components/page-header';
 import Pagination from '@/components/pagination';
 import SegmentedTabs from '@/components/segmented-tabs';
@@ -26,6 +27,7 @@ interface Filters {
 }
 
 interface Props {
+    presetFilter: PresetFilter | null;
     requests: Paginated<PaymentRequestSummary>;
     filters: Filters;
     summary: { unpaid: number; partially_paid: number; outstanding: number; overdue_terms: number };
@@ -39,7 +41,7 @@ const DUE_OPTIONS: Option[] = [
 ];
 
 /** Daftar pengajuan pembayaran (FR-PAY-11). Pengajuan baru dibuat dari tab Pembayaran kerja sama. */
-export default function PaymentRequestIndex({ requests, filters, summary, statuses, types }: Props) {
+export default function PaymentRequestIndex({ requests, filters, presetFilter, summary, statuses, types }: Props) {
     const { form, setFilter, setFilters, setSearch, apply } = useListFilters<Filters>(route('internal.keuangan.pengajuan.index'), filters);
 
     const submitSearch: FormEventHandler = (e) => {
@@ -99,6 +101,8 @@ export default function PaymentRequestIndex({ requests, filters, summary, status
                     }
                 />
             </div>
+
+            <PresetFilterChip filter={presetFilter} />
 
             <section className="panel overflow-hidden">
                 <div className="p-4 md:p-5">

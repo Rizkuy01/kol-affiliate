@@ -17,6 +17,7 @@ use App\Domain\Talent\Enums\TalentType;
 use App\Models\User;
 use Database\Factories\TalentFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -205,6 +206,17 @@ class Talent extends Model
     /**
      * FR-INV-08. Membutuhkan relasi `user` dan `latestInvitation`.
      */
+    /**
+     * Talent yang sudah diundang ke portal tetapi belum mengaktifkan akun
+     * (undangan menunggu atau kedaluwarsa, belum dicabut).
+     *
+     * @param  Builder<Talent>  $query
+     */
+    public function scopePendingActivation(Builder $query): void
+    {
+        $query->whereNull('user_id')->whereHas('latestInvitation', fn (Builder $q) => $q->whereNull('revoked_at')->whereNull('accepted_at'));
+    }
+
     public function portalStatus(): PortalAccountStatus
     {
         if ($this->user) {

@@ -56,6 +56,7 @@ class ShipmentController extends Controller
             'pic' => ['nullable', 'integer'],
             'macet' => ['nullable', 'boolean'],
             'konfirmasi' => ['nullable', 'boolean'],
+            'masalah' => ['nullable', 'boolean'],
             'dari' => ['nullable', 'date'],
             'sampai' => ['nullable', 'date', 'after_or_equal:dari'],
         ]);
@@ -70,6 +71,7 @@ class ShipmentController extends Controller
             ->when($filters['pic'] ?? null, fn (Builder $q, int $id) => $q->whereHas('collaboration', fn (Builder $c) => $c->where('pic_user_id', $id)))
             ->when($filters['macet'] ?? false, fn (Builder $q) => $q->stuck())
             ->when($filters['konfirmasi'] ?? false, fn (Builder $q) => $q->has('pendingReceiptConfirmation'))
+            ->when($filters['masalah'] ?? false, fn (Builder $q) => $q->problem())
             // Periode memakai tanggal kirim; pengiriman yang belum dikirim memakai tanggal dibuat.
             ->when($filters['dari'] ?? null, fn (Builder $q, string $date) => $q->whereRaw('COALESCE(shipped_at, DATE(created_at)) >= ?', [$date]))
             ->when($filters['sampai'] ?? null, fn (Builder $q, string $date) => $q->whereRaw('COALESCE(shipped_at, DATE(created_at)) <= ?', [$date]))
@@ -108,6 +110,7 @@ class ShipmentController extends Controller
                     ->count(),
             ],
             'stuckDays' => Shipment::STUCK_DAYS,
+            'presetFilter' => ($filters['masalah'] ?? false) ? ['param' => 'masalah', 'label' => 'Pengiriman bermasalah'] : null,
             'statuses' => ShipmentStatus::options(),
             'statusOptions' => array_map(fn (ShipmentStatus $s) => ShipmentPresenter::status($s), ShipmentStatus::cases()),
             'canBulkChangeStatus' => $request->user()->can('bulkChangeStatus', Shipment::class),

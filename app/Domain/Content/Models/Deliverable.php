@@ -8,6 +8,7 @@ use App\Domain\Content\Enums\DeliverableStatus;
 use App\Domain\MasterData\Models\ContentFormat;
 use App\Domain\MasterData\Models\Platform;
 use App\Domain\Shared\Concerns\HasPublicUlid;
+use App\Domain\Shipment\Enums\ShipmentStatus;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Database\Factories\DeliverableFactory;
@@ -167,6 +168,19 @@ class Deliverable extends Model
     public function scopeWithoutPendingSubmission(Builder $query): void
     {
         $query->whereDoesntHave('submissions', fn (Builder $q) => $q->where('status', ContentSubmission::STATUS_PENDING));
+    }
+
+    /** Konten dengan kiriman talent (draft atau link tayang) yang menunggu dicek tim. */
+    public function scopeWithPendingSubmission(Builder $query): void
+    {
+        $query->whereHas('submissions', fn (Builder $q) => $q->where('status', ContentSubmission::STATUS_PENDING));
+    }
+
+    /** Produk sudah diterima talent, tetapi kontennya belum tayang (BR-DASH-02). */
+    public function scopeReceivedNotPublished(Builder $query): void
+    {
+        $query->whereIn('status', DeliverableStatus::openValues())
+            ->whereHas('collaboration.shipments', fn (Builder $q) => $q->where('status', ShipmentStatus::Delivered->value));
     }
 
     public static function today(): CarbonImmutable

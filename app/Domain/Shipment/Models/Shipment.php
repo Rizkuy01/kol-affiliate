@@ -191,6 +191,18 @@ class Shipment extends Model
             ->where('last_status_changed_at', '<', self::stuckThreshold());
     }
 
+    /**
+     * Pengiriman bermasalah: macet, Gagal kirim, atau Dikembalikan (BR-DASH-02).
+     *
+     * @param  Builder<Shipment>  $query
+     */
+    public function scopeProblem(Builder $query): void
+    {
+        $query->where(fn (Builder $q) => $q
+            ->where(fn (Builder $stuck) => $stuck->stuck())
+            ->orWhereIn('status', [ShipmentStatus::Failed->value, ShipmentStatus::Returned->value]));
+    }
+
     public function stuckDays(): ?int
     {
         return $this->isStuck() ? (int) $this->last_status_changed_at->diffInDays(CarbonImmutable::now()) : null;

@@ -9,6 +9,7 @@ use App\Domain\Payment\Enums\PaymentRequestStatus;
 use App\Domain\Payment\Enums\PaymentTermStatus;
 use App\Domain\Shared\Concerns\HasPublicUlid;
 use App\Domain\Shared\Models\Attachment;
+use App\Domain\User\Enums\Role;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Database\Factories\PaymentRequestFactory;
@@ -20,6 +21,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Pengajuan pembayaran untuk satu collaboration (SRS §4.9, FR-PAY-01..12).
@@ -178,6 +180,20 @@ class PaymentRequest extends Model
     public function scopeOpen(Builder $query): void
     {
         $query->whereIn('status', PaymentRequestStatus::openValues());
+    }
+
+    /**
+     * Pengajuan belum lunas yang catatan terakhirnya ditulis Finance, artinya menunggu
+     * tanggapan Admin (BR-DASH-02). Keluar dari daftar setelah Admin membalas.
+     *
+     * @param  Builder<self>  $query
+     */
+    public function scopeAwaitingFinanceNoteReply(Builder $query): void
+    {
+        $query->open()->whereIn(
+            DB::raw('(select n.author_id from payment_request_notes n where n.payment_request_id = payment_requests.id order by n.id desc limit 1)'),
+            User::query()->role(Role::Finance->value)->select('users.id'),
+        );
     }
 
     /**
