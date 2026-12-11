@@ -43,5 +43,8 @@ class DatabaseSeeder extends Seeder
         }
 
         $this->call([TalentDemoSeeder::class, CampaignDemoSeeder::class, CollaborationDemoSeeder::class, ProductDemoSeeder::class, ShipmentDemoSeeder::class, ContentDemoSeeder::class, PaymentDemoSeeder::class]);
+
+        // Data operasional ± 6 bulan agar dashboard dan daftar terasa hidup.
+        $this->call(RealisticDemoSeeder::class);
     }
 }
