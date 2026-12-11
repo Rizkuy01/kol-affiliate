@@ -1,3 +1,4 @@
+import ContentThumb from '@/components/content/content-thumb';
 import { Badge } from '@/components/ui/badge';
 import { formatDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -27,6 +28,7 @@ export function DeadlineText({ deliverable }: { deliverable: Pick<PortalDelivera
 export default function DeliverableCard({ deliverable, showCampaign = true }: { deliverable: PortalDeliverable; showCampaign?: boolean }) {
     const revision = deliverable.status.value === 'revision_required';
     const latestNote = deliverable.notes[0];
+    const published = deliverable.status.value === 'published' && Boolean(deliverable.content_url);
 
     return (
         <Link
@@ -36,18 +38,24 @@ export default function DeliverableCard({ deliverable, showCampaign = true }: { 
                 deliverable.deadline_flag === 'overdue' && 'border-error/40',
             )}
         >
-            <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                    <p className="text-title-sm text-on-surface">{deliverable.title}</p>
-                    <p className="text-body-sm text-on-surface-variant truncate">
+            <div className="flex items-start gap-3">
+                {published && <ContentThumb url={deliverable.content_url!} width={72} />}
+                <div className="flex min-w-0 flex-1 flex-col gap-1">
+                    <div className="flex items-start justify-between gap-3">
+                        <p className="text-title-sm text-on-surface min-w-0">{deliverable.title}</p>
+                        <Badge variant={deliverable.status.badge} className="shrink-0">
+                            {deliverable.status.label}
+                        </Badge>
+                    </div>
+                    <p className={cn('text-body-sm text-on-surface-variant', published ? 'line-clamp-2' : 'truncate')}>
                         {[deliverable.platform, deliverable.format, showCampaign ? deliverable.collaboration.campaign : null]
                             .filter(Boolean)
                             .join(' · ')}
                     </p>
+                    {published && deliverable.published_at && (
+                        <p className="text-body-sm text-on-surface-variant tabular">Tayang {formatDate(deliverable.published_at)}</p>
+                    )}
                 </div>
-                <Badge variant={deliverable.status.badge} className="shrink-0">
-                    {deliverable.status.label}
-                </Badge>
             </div>
             {deliverable.group !== 'done' && (
                 <p className="text-body-sm flex items-center gap-1.5">

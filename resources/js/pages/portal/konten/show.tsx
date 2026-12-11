@@ -1,3 +1,4 @@
+import { ContentPreviewMedia } from '@/components/content/content-preview-media';
 import { DeadlineText } from '@/components/portal/deliverable-card';
 import { PortalField } from '@/components/portal/portal-ui';
 import { Badge } from '@/components/ui/badge';
@@ -11,6 +12,7 @@ import { ExternalLink, Lightbulb, MessageSquareWarning, NotebookText } from 'luc
 /** Detail konten di portal: brief, deadline, langkah berikutnya, dan catatan revisi. */
 export default function PortalDeliverableShow({ deliverable }: { deliverable: PortalDeliverable }) {
     const revision = deliverable.status.value === 'revision_required';
+    const published = deliverable.status.value === 'published';
 
     return (
         <PortalLayout title="Detail konten" back={route('portal.konten')}>
@@ -40,6 +42,18 @@ export default function PortalDeliverableShow({ deliverable }: { deliverable: Po
                     {deliverable.published_at && <PortalField label="Tayang">{formatDate(deliverable.published_at)}</PortalField>}
                 </dl>
             </section>
+
+            {published && deliverable.content_url && (
+                <section className="panel flex flex-col gap-3 p-4" aria-label="Konten tayang">
+                    <ContentPreviewMedia url={deliverable.content_url} title={deliverable.title} className="mx-auto w-full max-w-sm" />
+                    <Button className="h-11" asChild>
+                        <a href={deliverable.content_url} target="_blank" rel="noopener noreferrer">
+                            <ExternalLink />
+                            Lihat konten tayang
+                        </a>
+                    </Button>
+                </section>
+            )}
 
             <section className="bg-primary-soft/60 text-on-surface flex gap-3 rounded-2xl p-4" aria-label="Langkah berikutnya">
                 <Lightbulb className="text-primary mt-0.5 size-5 shrink-0" aria-hidden="true" />
@@ -80,7 +94,7 @@ export default function PortalDeliverableShow({ deliverable }: { deliverable: Po
                 </p>
             </section>
 
-            {(deliverable.draft_url || deliverable.content_url) && (
+            {(deliverable.draft_url || (deliverable.content_url && !published)) && (
                 <section className="panel flex flex-col gap-2.5 p-4">
                     <h2 className="text-title-md text-on-surface">Tautan</h2>
                     {deliverable.draft_url && (
@@ -91,7 +105,7 @@ export default function PortalDeliverableShow({ deliverable }: { deliverable: Po
                             </a>
                         </Button>
                     )}
-                    {deliverable.content_url && (
+                    {deliverable.content_url && !published && (
                         <Button variant="outline" className="h-11 justify-start" asChild>
                             <a href={deliverable.content_url} target="_blank" rel="noopener noreferrer">
                                 <ExternalLink />
