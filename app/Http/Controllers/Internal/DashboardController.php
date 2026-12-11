@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Internal;
 use App\Domain\Campaign\Models\Campaign;
 use App\Domain\Dashboard\AdminDashboard;
 use App\Domain\Dashboard\DashboardFilters;
+use App\Domain\Dashboard\FinanceDashboard;
 use App\Domain\Dashboard\SuperadminDashboard;
 use App\Domain\Talent\Enums\TalentStatus;
 use App\Domain\Talent\Models\Talent;
@@ -16,8 +17,8 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Dashboard sesuai role (FR-DSH-01..05). Bagian Admin dan Superadmin sudah
- * tersedia; bagian Finance dan Management menyusul.
+ * Dashboard sesuai role (FR-DSH-01..05). Bagian Admin, Finance, dan Superadmin
+ * sudah tersedia; bagian Management menyusul.
  */
 class DashboardController extends Controller
 {
@@ -27,9 +28,10 @@ class DashboardController extends Controller
         $isAdmin = $user->hasRole(Role::Admin->value);
         // Superadmin hanya melihat kondisi sistem (FR-DSH-04), bukan data operasional.
         $isSuperadmin = $user->hasRole(Role::Superadmin->value);
+        $isFinance = $user->hasRole(Role::Finance->value);
 
         $filters = null;
-        if ($isAdmin) {
+        if ($isAdmin || $isFinance) {
             $input = $request->validate([
                 'dari' => ['nullable', 'date'],
                 'sampai' => ['nullable', 'date', 'after_or_equal:dari'],
@@ -40,9 +42,10 @@ class DashboardController extends Controller
         }
 
         return Inertia::render('internal/dashboard', [
-            'talentStats' => ! $isAdmin && ! $isSuperadmin && $user->can('viewAny', Talent::class) ? $this->talentStats() : null,
+            'talentStats' => ! $isAdmin && ! $isSuperadmin && ! $isFinance && $user->can('viewAny', Talent::class) ? $this->talentStats() : null,
             'system' => $isSuperadmin ? (new SuperadminDashboard)->toArray() : null,
-            'admin' => $filters ? (new AdminDashboard($filters))->toArray() : null,
+            'admin' => $filters && $isAdmin ? (new AdminDashboard($filters))->toArray() : null,
+            'finance' => $filters && $isFinance ? (new FinanceDashboard($filters))->toArray() : null,
             'filters' => $filters?->toArray(),
             'filterOptions' => $filters ? $this->filterOptions() : null,
         ]);

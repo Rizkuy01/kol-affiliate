@@ -103,12 +103,15 @@ export function PeriodColumns({
     unit,
     buckets,
     grouping,
+    format = formatNumber,
 }: {
     title: string;
     total: number;
     unit: string;
     buckets: PeriodBucket[];
     grouping: PeriodGrouping;
+    /** Format angka (mis. rupiah); bawaan angka biasa. */
+    format?: (value: number) => string;
 }) {
     const [active, setActive] = useState<number | null>(null);
     const max = Math.max(1, ...buckets.map((b) => b.value));
@@ -120,7 +123,7 @@ export function PeriodColumns({
             <div className="flex items-baseline justify-between gap-3">
                 <figcaption className="text-title-sm text-on-surface">{title}</figcaption>
                 <p className="text-body-sm text-on-surface-variant tabular">
-                    <span className="font-heading text-on-surface text-[22px] font-bold">{formatNumber(total)}</span> {unit}
+                    <span className="font-heading text-on-surface text-[22px] font-bold">{format(total)}</span> {unit}
                 </p>
             </div>
 
@@ -128,7 +131,7 @@ export function PeriodColumns({
                 <p className="text-body-sm text-on-surface-variant tabular h-5" aria-live="polite">
                     {current ? (
                         <>
-                            <span className="text-on-surface font-medium">{formatNumber(current.value)}</span> {unit} · {bucketRange(current)}
+                            <span className="text-on-surface font-medium">{format(current.value)}</span> {unit} · {bucketRange(current)}
                         </>
                     ) : (
                         <span>Arahkan ke kolom untuk detail · per {GROUPING_LABEL[grouping]}</span>
@@ -146,7 +149,7 @@ export function PeriodColumns({
                                 onMouseEnter={() => setActive(index)}
                                 onFocus={() => setActive(index)}
                                 onBlur={() => setActive(null)}
-                                aria-label={`${bucketRange(bucket)}: ${formatNumber(bucket.value)} ${unit}`}
+                                aria-label={`${bucketRange(bucket)}: ${format(bucket.value)} ${unit}`}
                             >
                                 <span
                                     className={cn('absolute inset-0 rounded-t transition-colors', active === index && 'bg-surface-container-low')}

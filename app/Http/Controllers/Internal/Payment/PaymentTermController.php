@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Internal\Payment;
 
+use App\Domain\Campaign\Models\Campaign;
 use App\Domain\MasterData\Models\PaymentType;
 use App\Domain\Payment\Actions\MarkTermPaid;
 use App\Domain\Payment\Actions\RevertTermPaid;
@@ -14,6 +15,7 @@ use App\Domain\Shared\Actions\StoreAttachment;
 use App\Domain\Shared\Support\PerPage;
 use App\Domain\Shared\Support\SearchTerm;
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -33,7 +35,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class PaymentTermController extends Controller
 {
     /** @var list<string> */
-    private const RELATIONS = ['paymentRequest.paymentType', 'paymentRequest.collaboration.talent', 'paymentRequest.collaboration.pic', 'paymentRequest.collaboration.campaign', 'markedPaidBy', 'attachments.uploader'];
+    /** Filter campaign & PIC (dipakai juga oleh tautan dashboard). */
+    private const SCOPE_RULES = ['campaign' => ['nullable', 'integer'], 'pic' => ['nullable', 'integer']];
 
     public function unpaid(Request $request): Response
     {
@@ -43,15 +46,17 @@ class PaymentTermController extends Controller
             'cari' => ['nullable', 'string', 'max:100'],
             'jenis' => ['nullable', 'integer'],
             'jatuh_tempo' => ['nullable', Rule::in(['lewat', '7hari', 'tanpa'])],
+            ...self::SCOPE_RULES,
         ]);
         $today = PaymentRequest::today()->toDateString();
 
         $base = fn () => PaymentTerm::query()
             ->where('status', PaymentTermStatus::Unpaid->value)
-            ->whereHas('paymentRequest', fn (Builder $r) => $r->open()->visible());
+            ->whereHas('paymentRequest', fn (Builder $r) => $r->open()->visible())
+            ->tap(fn (Builder $q) => $this->scope($q, $filters));
 
         $terms = $base()
-            ->with(self::RELATIONS)
+            ->with(PaymentPresenter::TERM_ROW_RELATIONS)
             ->when($filters['cari'] ?? null, fn (Builder $q, string $term) => $this->search($q, $term))
             ->when($filters['jenis'] ?? null, fn (Builder $q, int $id) => $q->whereHas('paymentRequest', fn (Builder $r) => $r->where('payment_type_id', $id)))
             ->when(($filters['jatuh_tempo'] ?? null) === 'lewat', fn (Builder $q) => $q->where('due_date', '<', $today))
@@ -63,7 +68,7 @@ class PaymentTermController extends Controller
             ->orderBy('id')
             ->paginate(PerPage::from($request))
             ->withQueryString()
-            ->through(fn (PaymentTerm $term) => $this->row($term));
+            ->through(fn (PaymentTerm $term) => PaymentPresenter::termRow($term));
 
         return Inertia::render('internal/keuangan/termin', [
             'terms' => $terms,
@@ -71,6 +76,7 @@ class PaymentTermController extends Controller
                 'cari' => $filters['cari'] ?? '',
                 'jenis' => (string) ($filters['jenis'] ?? ''),
                 'jatuh_tempo' => $filters['jatuh_tempo'] ?? '',
+                ...$this->scopeValues($filters),
             ],
             'summary' => [
                 'count' => $base()->count(),
@@ -79,6 +85,7 @@ class PaymentTermController extends Controller
                 'overdue_amount' => $this->sumAmount($base()->where('due_date', '<', $today)),
             ],
             'types' => $this->types(),
+            ...$this->scopeOptions(),
             'canMarkPaid' => $request->user()->can('payments.mark_paid'),
         ]);
     }
@@ -92,23 +99,25 @@ class PaymentTermController extends Controller
             'jenis' => ['nullable', 'integer'],
             'dari' => ['nullable', 'date'],
             'sampai' => ['nullable', 'date', 'after_or_equal:dari'],
+            ...self::SCOPE_RULES,
         ]);
 
         $base = fn () => PaymentTerm::query()
             ->where('status', PaymentTermStatus::Paid->value)
             ->whereHas('paymentRequest', fn (Builder $r) => $r->visible()->where('status', '!=', PaymentRequestStatus::Cancelled->value))
+            ->tap(fn (Builder $q) => $this->scope($q, $filters))
             ->when($filters['cari'] ?? null, fn (Builder $q, string $term) => $this->search($q, $term))
             ->when($filters['jenis'] ?? null, fn (Builder $q, int $id) => $q->whereHas('paymentRequest', fn (Builder $r) => $r->where('payment_type_id', $id)))
             ->when($filters['dari'] ?? null, fn (Builder $q, string $date) => $q->where('paid_at', '>=', $date))
             ->when($filters['sampai'] ?? null, fn (Builder $q, string $date) => $q->where('paid_at', '<', CarbonImmutable::parse($date)->addDay()->toDateString()));
 
         $terms = $base()
-            ->with(self::RELATIONS)
+            ->with(PaymentPresenter::TERM_ROW_RELATIONS)
             ->orderByDesc('paid_at')
             ->orderByDesc('id')
             ->paginate(PerPage::from($request))
             ->withQueryString()
-            ->through(fn (PaymentTerm $term) => $this->row($term));
+            ->through(fn (PaymentTerm $term) => PaymentPresenter::termRow($term));
 
         return Inertia::render('internal/keuangan/riwayat', [
             'terms' => $terms,
@@ -117,12 +126,14 @@ class PaymentTermController extends Controller
                 'jenis' => (string) ($filters['jenis'] ?? ''),
                 'dari' => $filters['dari'] ?? '',
                 'sampai' => $filters['sampai'] ?? '',
+                ...$this->scopeValues($filters),
             ],
             'summary' => [
                 'count' => $base()->count(),
                 'amount' => $this->sumAmount($base()),
             ],
             'types' => $this->types(),
+            ...$this->scopeOptions(),
         ]);
     }
 
@@ -166,32 +177,6 @@ class PaymentTermController extends Controller
     }
 
     /**
-     * @return array<string, mixed>
-     */
-    private function row(PaymentTerm $term): array
-    {
-        $paymentRequest = $term->paymentRequest;
-        $collaboration = $paymentRequest->collaboration;
-
-        return [
-            ...PaymentPresenter::term($term, $paymentRequest),
-            'request' => [
-                'ulid' => $paymentRequest->ulid,
-                'reference_no' => $paymentRequest->reference_no,
-                'type' => $paymentRequest->paymentType?->name,
-                'recipient_name' => $paymentRequest->recipient_name,
-                'status' => PaymentPresenter::status($paymentRequest->status),
-                'collaboration' => [
-                    'ulid' => $collaboration->ulid,
-                    'reference_no' => $collaboration->reference_no,
-                    'talent' => $collaboration->talent->name,
-                    'campaign' => $collaboration->campaign?->name,
-                ],
-            ],
-        ];
-    }
-
-    /**
      * @param  Builder<PaymentTerm>  $query
      */
     private function sumAmount(Builder $query): float
@@ -206,6 +191,39 @@ class PaymentTermController extends Controller
     {
         return PaymentType::query()->orderBy('name')->get(['id', 'name'])
             ->map(fn (PaymentType $t) => ['value' => (string) $t->id, 'label' => $t->name])->all();
+    }
+
+    /**
+     * @param  Builder<PaymentTerm>  $query
+     * @param  array<string, mixed>  $filters
+     */
+    private function scope(Builder $query, array $filters): void
+    {
+        $query->when(($filters['campaign'] ?? null) || ($filters['pic'] ?? null), fn (Builder $q) => $q->whereHas('paymentRequest.collaboration', fn (Builder $c) => $c
+            ->when($filters['campaign'] ?? null, fn (Builder $c, $id) => $c->where('campaign_id', (int) $id))
+            ->when($filters['pic'] ?? null, fn (Builder $c, $id) => $c->where('pic_user_id', (int) $id))));
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return array{campaign: string, pic: string}
+     */
+    private function scopeValues(array $filters): array
+    {
+        return ['campaign' => (string) ($filters['campaign'] ?? ''), 'pic' => (string) ($filters['pic'] ?? '')];
+    }
+
+    /**
+     * @return array{campaigns: list<array{value: string, label: string}>, pics: list<array{value: string, label: string}>}
+     */
+    private function scopeOptions(): array
+    {
+        return [
+            'campaigns' => Campaign::query()->orderByDesc('start_date')->get(['id', 'code', 'name'])
+                ->map(fn (Campaign $c) => ['value' => (string) $c->id, 'label' => "{$c->code} · {$c->name}"])->all(),
+            'pics' => User::query()->internal()->orderBy('name')->get(['id', 'name'])
+                ->map(fn (User $u) => ['value' => (string) $u->id, 'label' => $u->name])->all(),
+        ];
     }
 
     private function search(Builder $query, string $term): void

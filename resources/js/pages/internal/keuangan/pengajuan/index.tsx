@@ -24,6 +24,8 @@ interface Filters {
     jatuh_tempo: string;
     dari: string;
     sampai: string;
+    campaign: string;
+    pic: string;
 }
 
 interface Props {
@@ -33,6 +35,8 @@ interface Props {
     summary: { unpaid: number; partially_paid: number; outstanding: number; overdue_terms: number };
     statuses: Option[];
     types: Option[];
+    campaigns: Option[];
+    pics: Option[];
 }
 
 const DUE_OPTIONS: Option[] = [
@@ -41,7 +45,7 @@ const DUE_OPTIONS: Option[] = [
 ];
 
 /** Daftar pengajuan pembayaran (FR-PAY-11). Pengajuan baru dibuat dari tab Pembayaran kerja sama. */
-export default function PaymentRequestIndex({ requests, filters, presetFilter, summary, statuses, types }: Props) {
+export default function PaymentRequestIndex({ requests, filters, presetFilter, summary, statuses, types, campaigns, pics }: Props) {
     const { form, setFilter, setFilters, setSearch, apply } = useListFilters<Filters>(route('internal.keuangan.pengajuan.index'), filters);
 
     const submitSearch: FormEventHandler = (e) => {
@@ -177,6 +181,22 @@ export default function PaymentRequestIndex({ requests, filters, presetFilter, s
                         value={form.jatuh_tempo}
                         options={DUE_OPTIONS}
                         onChange={(v) => setFilter('jatuh_tempo', v)}
+                    />
+                    <FilterSelect
+                        id="campaign"
+                        label="Campaign"
+                        placeholder="Semua campaign"
+                        value={form.campaign}
+                        options={campaigns}
+                        onChange={(v) => setFilter('campaign', v)}
+                    />
+                    <FilterSelect
+                        id="pic"
+                        label="PIC"
+                        placeholder="Semua PIC"
+                        value={form.pic}
+                        options={pics}
+                        onChange={(v) => setFilter('pic', v)}
                     />
                 </form>
 

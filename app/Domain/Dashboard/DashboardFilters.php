@@ -93,4 +93,46 @@ final readonly class DashboardFilters
             'pic' => $this->picId ? (string) $this->picId : '',
         ];
     }
+
+    /** Periode sampai sekian hari dikelompokkan per minggu; lebih panjang per bulan. */
+    public const WEEKLY_MAX_DAYS = 62;
+
+    /**
+     * @return 'week'|'month'
+     */
+    public function grouping(): string
+    {
+        return $this->from->diffInDays($this->to) <= self::WEEKLY_MAX_DAYS ? 'week' : 'month';
+    }
+
+    /**
+     * Rentang per minggu (Senin–Minggu) atau per bulan, dipotong ke batas periode.
+     *
+     * @return list<array{start: string, end: string}>
+     */
+    public function buckets(): array
+    {
+        $weekly = $this->grouping() === 'week';
+        $buckets = [];
+
+        $cursor = $this->from;
+        while ($cursor->lte($this->to) && count($buckets) < 60) {
+            $end = $weekly ? $cursor->endOfWeek(CarbonImmutable::SUNDAY)->startOfDay() : $cursor->endOfMonth()->startOfDay();
+            $end = $end->gt($this->to) ? $this->to : $end;
+            $buckets[] = ['start' => $cursor->toDateString(), 'end' => $end->toDateString()];
+            $cursor = $end->addDay();
+        }
+
+        return $buckets;
+    }
+
+    /**
+     * @param  array{start: string, end: string}  $bucket
+     */
+    public static function inBucket(mixed $date, array $bucket): bool
+    {
+        $day = CarbonImmutable::parse($date)->toDateString();
+
+        return $day >= $bucket['start'] && $day <= $bucket['end'];
+    }
 }

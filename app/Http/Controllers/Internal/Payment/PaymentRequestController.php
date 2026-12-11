@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Internal\Payment;
 
 use App\Domain\ActivityLog\ActivityHistory;
 use App\Domain\ActivityLog\ActivityRecorder;
+use App\Domain\Campaign\Models\Campaign;
 use App\Domain\Collaboration\Models\Collaboration;
 use App\Domain\Content\Enums\DeliverableStatus;
 use App\Domain\Content\Models\Deliverable;
@@ -25,6 +26,7 @@ use App\Domain\Shared\Support\PerPage;
 use App\Domain\Shared\Support\SearchTerm;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Internal\ActivityResource;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -54,6 +56,8 @@ class PaymentRequestController extends Controller
             'jenis' => ['nullable', 'integer'],
             'jatuh_tempo' => ['nullable', Rule::in(['lewat', '7hari'])],
             'catatan' => ['nullable', Rule::in(['finance'])],
+            'campaign' => ['nullable', 'integer'],
+            'pic' => ['nullable', 'integer'],
             'dari' => ['nullable', 'date'],
             'sampai' => ['nullable', 'date', 'after_or_equal:dari'],
         ]);
@@ -71,6 +75,8 @@ class PaymentRequestController extends Controller
                 ->when($due === 'lewat', fn (Builder $t) => $t->where('due_date', '<', $today))
                 ->when($due === '7hari', fn (Builder $t) => $t->whereBetween('due_date', [$today, PaymentRequest::today()->addDays(7)->toDateString()]))))
             ->when(($filters['catatan'] ?? null) === 'finance', fn (Builder $q) => $q->awaitingFinanceNoteReply())
+            ->when($filters['campaign'] ?? null, fn (Builder $q, int $id) => $q->whereHas('collaboration', fn (Builder $c) => $c->where('campaign_id', $id)))
+            ->when($filters['pic'] ?? null, fn (Builder $q, int $id) => $q->whereHas('collaboration', fn (Builder $c) => $c->where('pic_user_id', $id)))
             ->when($filters['dari'] ?? null, fn (Builder $q, string $date) => $q->where('created_at', '>=', $date))
             ->when($filters['sampai'] ?? null, fn (Builder $q, string $date) => $q->where('created_at', '<', CarbonImmutable::parse($date)->addDay()->toDateString()))
             // Yang belum lunas lebih dulu, lalu terbaru.
@@ -89,8 +95,14 @@ class PaymentRequestController extends Controller
                 'jatuh_tempo' => $filters['jatuh_tempo'] ?? '',
                 'dari' => $filters['dari'] ?? '',
                 'sampai' => $filters['sampai'] ?? '',
+                'campaign' => (string) ($filters['campaign'] ?? ''),
+                'pic' => (string) ($filters['pic'] ?? ''),
             ],
             'summary' => $this->summary($base),
+            'campaigns' => Campaign::query()->orderByDesc('start_date')->get(['id', 'code', 'name'])
+                ->map(fn (Campaign $c) => ['value' => (string) $c->id, 'label' => "{$c->code} · {$c->name}"])->all(),
+            'pics' => User::query()->internal()->orderBy('name')->get(['id', 'name'])
+                ->map(fn (User $u) => ['value' => (string) $u->id, 'label' => $u->name])->all(),
             'statuses' => PaymentRequestStatus::options(),
             'presetFilter' => ($filters['catatan'] ?? null) === 'finance' ? ['param' => 'catatan', 'label' => 'Ada catatan dari Finance'] : null,
             'types' => PaymentType::query()->orderBy('name')->get(['id', 'name'])

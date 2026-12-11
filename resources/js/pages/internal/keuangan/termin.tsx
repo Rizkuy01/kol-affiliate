@@ -19,6 +19,8 @@ interface Filters {
     cari: string;
     jenis: string;
     jatuh_tempo: string;
+    campaign: string;
+    pic: string;
 }
 
 interface Props {
@@ -26,6 +28,8 @@ interface Props {
     filters: Filters;
     summary: { count: number; amount: number; overdue_count: number; overdue_amount: number };
     types: Option[];
+    campaigns: Option[];
+    pics: Option[];
     canMarkPaid: boolean;
 }
 
@@ -36,7 +40,7 @@ const DUE_OPTIONS: Option[] = [
 ];
 
 /** Termin belum dibayar, jatuh tempo terdekat lebih dulu (FR-PAY-11). Finance dapat langsung menandai dibayar. */
-export default function UnpaidTerms({ terms, filters, summary, types, canMarkPaid }: Props) {
+export default function UnpaidTerms({ terms, filters, summary, types, campaigns, pics, canMarkPaid }: Props) {
     const { form, setFilter, setSearch, apply } = useListFilters<Filters>(route('internal.keuangan.termin'), filters);
     const [paying, setPaying] = useState<PaymentTermRow | null>(null);
 
@@ -109,6 +113,22 @@ export default function UnpaidTerms({ terms, filters, summary, types, canMarkPai
                         value={form.jatuh_tempo}
                         options={DUE_OPTIONS}
                         onChange={(v) => setFilter('jatuh_tempo', v)}
+                    />
+                    <FilterSelect
+                        id="campaign"
+                        label="Campaign"
+                        placeholder="Semua campaign"
+                        value={form.campaign}
+                        options={campaigns}
+                        onChange={(v) => setFilter('campaign', v)}
+                    />
+                    <FilterSelect
+                        id="pic"
+                        label="PIC"
+                        placeholder="Semua PIC"
+                        value={form.pic}
+                        options={pics}
+                        onChange={(v) => setFilter('pic', v)}
                     />
                 </form>
 

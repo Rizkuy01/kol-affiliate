@@ -66,3 +66,18 @@ it('menyaring konten yang produknya sudah diterima tetapi belum tayang', functio
         ->get('/app/konten?penanda=diterima')
         ->assertInertia(fn (Assert $page) => $page->has('deliverables.data', 1));
 });
+
+it('menyaring pengajuan, termin, dan riwayat pembayaran dengan campaign dan PIC', function () {
+    $pic = userWithRole(Role::Admin);
+    $mine = Collaboration::factory()->status(CollaborationStatus::InProgress)->create(['pic_user_id' => $pic->id]);
+    PaymentRequest::factory()->terms([100_000, 200_000], paid: 1)->create(['collaboration_id' => $mine->id]);
+    PaymentRequest::factory()->terms([300_000, 400_000], paid: 1)->create();
+    $finance = userWithRole(Role::Finance);
+
+    $this->actingAs($finance)->get("/app/keuangan/pengajuan?pic={$pic->id}")
+        ->assertInertia(fn (Assert $page) => $page->has('requests.data', 1)->where('filters.pic', (string) $pic->id)->has('pics'));
+    $this->actingAs($finance)->get("/app/keuangan/termin?pic={$pic->id}")
+        ->assertInertia(fn (Assert $page) => $page->has('terms.data', 1)->where('summary.amount', 200000)->has('campaigns'));
+    $this->actingAs($finance)->get("/app/keuangan/riwayat?pic={$pic->id}")
+        ->assertInertia(fn (Assert $page) => $page->has('terms.data', 1)->where('summary.amount', 100000));
+});

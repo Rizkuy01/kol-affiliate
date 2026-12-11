@@ -5,6 +5,7 @@ use App\Domain\Collaboration\Enums\CollaborationStatus;
 use App\Domain\Collaboration\Models\Collaboration;
 use App\Domain\Content\Enums\DeliverableStatus;
 use App\Domain\Content\Models\Deliverable;
+use App\Domain\Payment\Models\PaymentRequest;
 use App\Domain\Shipment\Enums\ShipmentStatus;
 use App\Domain\Shipment\Models\Shipment;
 use App\Domain\Talent\Enums\TalentStatus;
@@ -157,4 +158,45 @@ it('menampilkan kondisi sistem untuk Superadmin tanpa data operasional', functio
 it('dashboard sistem tidak diberikan ke role lain', function () {
     $this->actingAs(userWithRole(Role::Admin))->get('/app')->assertInertia(fn (Assert $page) => $page->where('system', null));
     $this->actingAs(userWithRole(Role::Management))->get('/app')->assertInertia(fn (Assert $page) => $page->where('system', null));
+});
+
+it('menampilkan dashboard Finance: pengajuan terbuka, termin terdekat, dan pembayaran terakhir', function () {
+    $campaign = Campaign::factory()->create();
+    $mine = Collaboration::factory()->status(CollaborationStatus::InProgress)->create(['campaign_id' => $campaign->id]);
+    $unpaid = PaymentRequest::factory()->terms([1_000_000])->create(['collaboration_id' => $mine->id]);
+    $partial = PaymentRequest::factory()->terms([500_000, 700_000], paid: 1)->create(['collaboration_id' => $mine->id]);
+    // Termin yang sudah lewat jatuh tempo tampil paling atas.
+    $unpaid->terms()->first()->forceFill(['due_date' => now()->subDays(3)->toDateString()])->save();
+    // Pengajuan campaign lain tidak ikut saat difilter.
+    PaymentRequest::factory()->terms([9_000_000])->create();
+
+    $period = '?dari='.now()->subDays(2)->toDateString().'&sampai='.now()->toDateString();
+
+    $this->actingAs(userWithRole(Role::Finance))
+        ->get("/app{$period}&campaign={$campaign->id}")
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('admin', null)
+            ->where('talentStats', null)
+            ->where('finance.stats.unpaid_count', 1)
+            ->where('finance.stats.unpaid_amount', 1_000_000)
+            ->where('finance.stats.partial_count', 1)
+            ->where('finance.stats.partial_amount', 700_000)
+            ->where('finance.stats.outstanding_amount', 1_700_000)
+            ->where('finance.stats.overdue_terms', 1)
+            ->where('finance.stats.overdue_amount', 1_000_000)
+            ->where('finance.stats.paid_amount', 500_000)
+            ->where('finance.stats.paid_terms', 1)
+            ->has('finance.upcoming_terms', 2)
+            ->where('finance.upcoming_terms.0.request.reference_no', $unpaid->reference_no)
+            ->where('finance.upcoming_terms.0.is_overdue', true)
+            ->has('finance.recent_payments', 1)
+            ->where('finance.recent_payments.0.request.reference_no', $partial->reference_no)
+            ->has('finance.due_ahead', 8)
+            ->where('finance.links.overdue', fn ($href) => str_contains($href, 'jatuh_tempo=lewat') && str_contains($href, "campaign={$campaign->id}"))
+        );
+});
+
+it('dashboard Finance tidak diberikan ke Admin', function () {
+    $this->actingAs(userWithRole(Role::Admin))->get('/app')->assertInertia(fn (Assert $page) => $page->where('finance', null));
 });

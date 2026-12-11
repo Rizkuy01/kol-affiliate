@@ -13,7 +13,6 @@ use App\Domain\Payment\Models\PaymentTerm;
 use App\Domain\Shipment\Enums\ShipmentStatus;
 use App\Domain\Shipment\Models\Shipment;
 use App\Domain\Talent\Models\Talent;
-use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
@@ -25,9 +24,6 @@ use Illuminate\Support\Facades\DB;
  */
 class AdminDashboard
 {
-    /** Periode sampai sekian hari dikelompokkan per minggu; lebih panjang per bulan. */
-    private const WEEKLY_MAX_DAYS = 62;
-
     public function __construct(private readonly DashboardFilters $filters) {}
 
     /**
@@ -142,7 +138,7 @@ class AdminDashboard
                 'label' => 'Pengajuan dengan catatan Finance',
                 'hint' => 'Catatan terakhir dari Finance belum dibalas',
                 'count' => $this->payments()->awaitingFinanceNoteReply()->count(),
-                'href' => $this->url('internal.keuangan.pengajuan.index', ['catatan' => 'finance']),
+                'href' => $this->url('internal.keuangan.pengajuan.index', ['catatan' => 'finance', ...$f->linkParams(['campaign', 'pic'])]),
                 'tone' => 'violet',
             ],
             [
@@ -200,7 +196,7 @@ class AdminDashboard
             'value' => $s->value,
             'label' => $s->label(),
             'count' => (int) ($counts[$s->value] ?? 0),
-            'href' => $this->url('internal.keuangan.pengajuan.index', ['status' => $s->value]),
+            'href' => $this->url('internal.keuangan.pengajuan.index', ['status' => $s->value, ...$this->filters->linkParams(['campaign', 'pic'])]),
         ], PaymentRequestStatus::cases());
     }
 
@@ -221,11 +217,11 @@ class AdminDashboard
         $publishedDates = (clone $published)->pluck('published_at');
         $onTime = (clone $published)->whereColumn('published_at', '<=', 'deadline')->count();
 
-        $buckets = $this->buckets();
+        $buckets = $this->filters->buckets();
         $series = array_map(fn (array $bucket) => [
             ...$bucket,
-            'delivered' => $delivered->filter(fn ($d) => $this->inBucket($d, $bucket))->count(),
-            'published' => $publishedDates->filter(fn ($d) => $this->inBucket($d, $bucket))->count(),
+            'delivered' => $delivered->filter(fn ($d) => DashboardFilters::inBucket($d, $bucket))->count(),
+            'published' => $publishedDates->filter(fn ($d) => DashboardFilters::inBucket($d, $bucket))->count(),
         ], $buckets);
 
         return [
@@ -233,7 +229,7 @@ class AdminDashboard
             'published' => $publishedDates->count(),
             'on_time' => $onTime,
             'on_time_rate' => $publishedDates->count() > 0 ? round($onTime / $publishedDates->count() * 100) : null,
-            'grouping' => $this->weekly() ? 'week' : 'month',
+            'grouping' => $this->filters->grouping(),
             'series' => $series,
         ];
     }
@@ -246,44 +242,6 @@ class AdminDashboard
     private function url(string $name, array $params = []): string
     {
         return route($name, $params, absolute: false);
-    }
-
-    private function weekly(): bool
-    {
-        return $this->filters->from->diffInDays($this->filters->to) <= self::WEEKLY_MAX_DAYS;
-    }
-
-    /**
-     * Rentang per minggu (Senin–Minggu) atau per bulan, dipotong ke batas periode.
-     *
-     * @return list<array{start: string, end: string}>
-     */
-    private function buckets(): array
-    {
-        $from = $this->filters->from;
-        $to = $this->filters->to;
-        $weekly = $this->weekly();
-        $buckets = [];
-
-        $cursor = $from;
-        while ($cursor->lte($to) && count($buckets) < 60) {
-            $end = $weekly ? $cursor->endOfWeek(CarbonImmutable::SUNDAY)->startOfDay() : $cursor->endOfMonth()->startOfDay();
-            $end = $end->gt($to) ? $to : $end;
-            $buckets[] = ['start' => $cursor->toDateString(), 'end' => $end->toDateString()];
-            $cursor = $end->addDay();
-        }
-
-        return $buckets;
-    }
-
-    /**
-     * @param  array{start: string, end: string}  $bucket
-     */
-    private function inBucket(mixed $date, array $bucket): bool
-    {
-        $day = CarbonImmutable::parse($date)->toDateString();
-
-        return $day >= $bucket['start'] && $day <= $bucket['end'];
     }
 
     /**

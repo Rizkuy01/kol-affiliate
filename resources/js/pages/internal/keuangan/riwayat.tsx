@@ -20,6 +20,8 @@ interface Filters {
     jenis: string;
     dari: string;
     sampai: string;
+    campaign: string;
+    pic: string;
 }
 
 interface Props {
@@ -27,10 +29,12 @@ interface Props {
     filters: Filters;
     summary: { count: number; amount: number };
     types: Option[];
+    campaigns: Option[];
+    pics: Option[];
 }
 
 /** Riwayat pembayaran: termin yang sudah dibayar beserta referensi dan bukti transfer. */
-export default function PaymentHistory({ terms, filters, summary, types }: Props) {
+export default function PaymentHistory({ terms, filters, summary, types, campaigns, pics }: Props) {
     const { form, setFilter, setFilters, setSearch, apply } = useListFilters<Filters>(route('internal.keuangan.riwayat'), filters);
 
     const submitSearch: FormEventHandler = (e) => {
@@ -112,6 +116,22 @@ export default function PaymentHistory({ terms, filters, summary, types }: Props
                         value={form.jenis}
                         options={types}
                         onChange={(v) => setFilter('jenis', v)}
+                    />
+                    <FilterSelect
+                        id="campaign"
+                        label="Campaign"
+                        placeholder="Semua campaign"
+                        value={form.campaign}
+                        options={campaigns}
+                        onChange={(v) => setFilter('campaign', v)}
+                    />
+                    <FilterSelect
+                        id="pic"
+                        label="PIC"
+                        placeholder="Semua PIC"
+                        value={form.pic}
+                        options={pics}
+                        onChange={(v) => setFilter('pic', v)}
                     />
                 </form>
 

@@ -1,5 +1,6 @@
 import { PeriodColumns, StatusBars, type StatusBarItem } from '@/components/internal/dashboard/charts';
 import DashboardFilterBar, { type DashboardFilterValues } from '@/components/internal/dashboard/dashboard-filter-bar';
+import FinanceSection, { type FinanceData } from '@/components/internal/dashboard/finance-section';
 import SystemSection, { type SystemData } from '@/components/internal/dashboard/system-section';
 import SectionCard, { SECTION_TONES } from '@/components/section-card';
 import StatCard from '@/components/stat-card';
@@ -69,6 +70,8 @@ interface Props {
     admin: AdminData | null;
     /** Hanya untuk Superadmin. */
     system: SystemData | null;
+    /** Hanya untuk Finance. */
+    finance: FinanceData | null;
     filters: DashboardFilterValues | null;
     filterOptions: { campaigns: Option[]; pics: Option[] } | null;
 }
@@ -77,7 +80,7 @@ interface Props {
  * Dashboard sesuai role (FR-DSH-01..05). Bagian Admin: kondisi saat ini,
  * daftar perlu tindakan, hasil periode, dan sebaran status.
  */
-export default function Dashboard({ talentStats, admin, system, filters, filterOptions }: Props) {
+export default function Dashboard({ talentStats, admin, system, finance, filters, filterOptions }: Props) {
     const { auth } = usePage<AuthenticatedSharedData>().props;
     const can = useCan();
     const today = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
@@ -119,6 +122,8 @@ export default function Dashboard({ talentStats, admin, system, filters, filterO
             )}
 
             {system && <SystemSection data={system} />}
+
+            {finance && filters && filterOptions && <FinanceSection data={finance} filters={filters} options={filterOptions} />}
 
             {admin && filters && filterOptions && <AdminSection data={admin} filters={filters} options={filterOptions} />}
 
@@ -229,7 +234,7 @@ function AdminSection({
                 <StatLink href={route('internal.konten.index', scope)}>
                     <StatCard icon={FileVideo} label="Konten berjalan" value={stats.deliverables_open} tone="violet" hint="Belum tayang" />
                 </StatLink>
-                <StatLink href={route('internal.keuangan.pengajuan.index')}>
+                <StatLink href={route('internal.keuangan.pengajuan.index', scope)}>
                     <StatCard
                         icon={Wallet}
                         label="Pengajuan belum lunas"

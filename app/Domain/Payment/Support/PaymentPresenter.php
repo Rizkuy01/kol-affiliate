@@ -192,4 +192,35 @@ final class PaymentPresenter
             ],
         ];
     }
+
+    /** Relasi yang dibutuhkan termRow(). */
+    public const TERM_ROW_RELATIONS = ['paymentRequest.paymentType', 'paymentRequest.collaboration.talent', 'paymentRequest.collaboration.pic', 'paymentRequest.collaboration.campaign', 'markedPaidBy', 'attachments.uploader'];
+
+    /**
+     * Baris termin beserta ringkasan pengajuan & kerja samanya (daftar termin, riwayat, dashboard Finance).
+     *
+     * @return array<string, mixed>
+     */
+    public static function termRow(PaymentTerm $term): array
+    {
+        $paymentRequest = $term->paymentRequest;
+        $collaboration = $paymentRequest->collaboration;
+
+        return [
+            ...self::term($term, $paymentRequest),
+            'request' => [
+                'ulid' => $paymentRequest->ulid,
+                'reference_no' => $paymentRequest->reference_no,
+                'type' => $paymentRequest->paymentType?->name,
+                'recipient_name' => $paymentRequest->recipient_name,
+                'status' => self::status($paymentRequest->status),
+                'collaboration' => [
+                    'ulid' => $collaboration->ulid,
+                    'reference_no' => $collaboration->reference_no,
+                    'talent' => $collaboration->talent->name,
+                    'campaign' => $collaboration->campaign?->name,
+                ],
+            ],
+        ];
+    }
 }
