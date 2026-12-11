@@ -325,8 +325,8 @@ describe('integrasi', function () {
 
     test('daftar termin belum dibayar diurutkan dari jatuh tempo terdekat', function () {
         $request = paymentFor($this->collaboration, [100000, 200000]);
-        $request->terms()->orderBy('sequence')->first()->update(['due_date' => now()->subDays(2)->toDateString()]);
-        $request->terms()->orderByDesc('sequence')->first()->update(['due_date' => null]);
+        $request->terms()->where('sequence', 1)->first()->update(['due_date' => now()->subDays(2)->toDateString()]);
+        $request->terms()->where('sequence', 2)->first()->update(['due_date' => null]);
         $soon = paymentFor($this->collaboration, [300000]);
 
         $this->actingAs($this->finance)->get('/app/keuangan/termin')->assertInertia(fn (Assert $page) => $page

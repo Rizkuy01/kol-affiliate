@@ -4,6 +4,7 @@ import InputError from '@/components/input-error';
 import ActivityTimeline from '@/components/internal/activity-timeline';
 import ProductsTab from '@/components/internal/collaboration/products-tab';
 import DeliverablesTab from '@/components/internal/content/deliverables-tab';
+import PaymentsTab from '@/components/internal/payment/payments-tab';
 import ShipmentsTab from '@/components/internal/shipment/shipments-tab';
 import SectionCard from '@/components/section-card';
 import SegmentedTabs from '@/components/segmented-tabs';
@@ -21,6 +22,7 @@ import { cn } from '@/lib/utils';
 import { type ActivityEntry, type Option } from '@/types';
 import { type Collaboration, type CollaborationDocument, type CollaborationStatusValue } from '@/types/collaboration';
 import { type DeliverableFormOptions, type DeliverableSummary } from '@/types/content';
+import { type PaymentFormOptions, type PaymentRequestSummary } from '@/types/payment';
 import { type ProductAllocation, type ProductOption } from '@/types/product';
 import { type ShipmentFormOptions, type ShipmentSummary } from '@/types/shipment';
 import { Head, Link, router, useForm } from '@inertiajs/react';
@@ -66,6 +68,9 @@ interface Props {
     /** null bila pengguna tidak berhak melihat konten (Finance). */
     deliverables: DeliverableSummary[] | null;
     deliverableForm: DeliverableFormOptions | null;
+    /** null bila pengguna tidak berhak melihat pembayaran. */
+    paymentRequests: PaymentRequestSummary[] | null;
+    paymentForm: PaymentFormOptions | null;
     activities: ActivityEntry[] | null;
     can: {
         update: boolean;
@@ -75,6 +80,7 @@ interface Props {
         manageProducts: boolean;
         createShipment: boolean;
         createDeliverable: boolean;
+        createPayment: boolean;
     };
 }
 
@@ -143,6 +149,8 @@ export default function CollaborationShow({
     shipmentForm,
     deliverables,
     deliverableForm,
+    paymentRequests,
+    paymentForm,
     activities,
     can,
 }: Props) {
@@ -203,7 +211,9 @@ export default function CollaborationShow({
         { value: 'produk', label: `Produk${allocations.length ? ` (${allocations.length})` : ''}` },
         ...(shipments ? [{ value: 'pengiriman' as Tab, label: `Pengiriman${shipments.length ? ` (${shipments.length})` : ''}` }] : []),
         ...(deliverables ? [{ value: 'konten' as Tab, label: `Konten${deliverables.length ? ` (${deliverables.length})` : ''}` }] : []),
-        { value: 'pembayaran', label: 'Pembayaran' },
+        ...(paymentRequests
+            ? [{ value: 'pembayaran' as Tab, label: `Pembayaran${paymentRequests.length ? ` (${paymentRequests.length})` : ''}` }]
+            : []),
         { value: 'dokumen', label: `Dokumen${documents.length ? ` (${documents.length})` : ''}` },
         ...(activities ? [{ value: 'riwayat' as Tab, label: 'Riwayat' }] : []),
     ];
@@ -335,6 +345,7 @@ export default function CollaborationShow({
                     allocations={allocations}
                     shipments={shipments}
                     deliverables={deliverables}
+                    paymentRequests={paymentRequests}
                     onOpen={setTab}
                 />
             )}
@@ -358,8 +369,8 @@ export default function CollaborationShow({
                     canCreate={can.createDeliverable}
                 />
             )}
-            {tab === 'pembayaran' && (
-                <UpcomingTab icon={Receipt} title="Pembayaran" text="Pengajuan dan bukti pembayaran ke talent akan tampil di sini." />
+            {tab === 'pembayaran' && paymentRequests && (
+                <PaymentsTab collaboration={collaboration} requests={paymentRequests} formOptions={paymentForm} canCreate={can.createPayment} />
             )}
             {tab === 'dokumen' && (
                 <DocumentsTab
@@ -416,12 +427,14 @@ function SummaryTab({
     allocations,
     shipments,
     deliverables,
+    paymentRequests,
     onOpen,
 }: {
     collaboration: Collaboration;
     allocations: ProductAllocation[];
     shipments: ShipmentSummary[] | null;
     deliverables: DeliverableSummary[] | null;
+    paymentRequests: PaymentRequestSummary[] | null;
     onOpen: (tab: Tab) => void;
 }) {
     const units = allocations.reduce((sum, a) => sum + a.quantity, 0);
@@ -456,7 +469,14 @@ function SummaryTab({
                         {deliverables && (
                             <ProcessTile icon={Video} label="Konten" value={deliverableSummary(deliverables)} onOpen={() => onOpen('konten')} />
                         )}
-                        <ProcessTile icon={Receipt} label="Pembayaran" value="Belum tersedia" onOpen={() => onOpen('pembayaran')} />
+                        {paymentRequests && (
+                            <ProcessTile
+                                icon={Receipt}
+                                label="Pembayaran"
+                                value={paymentSummary(paymentRequests)}
+                                onOpen={() => onOpen('pembayaran')}
+                            />
+                        )}
                     </div>
                 </SectionCard>
 
@@ -484,6 +504,18 @@ function SummaryTab({
             </SectionCard>
         </div>
     );
+}
+
+/** Ringkasan pembayaran untuk tile Status proses, mis. "Rp 2.000.000 dari Rp 5.000.000 dibayar · 1 termin lewat jatuh tempo". */
+function paymentSummary(requests: PaymentRequestSummary[]): string {
+    const active = requests.filter((r) => r.status.value !== 'cancelled');
+    if (active.length === 0) return 'Belum ada pengajuan';
+
+    const total = active.reduce((sum, r) => sum + r.total_amount, 0);
+    const paid = active.reduce((sum, r) => sum + r.paid_amount, 0);
+    if (paid >= total) return `Lunas · ${formatRupiah(total)}`;
+    const overdue = active.filter((r) => r.next_term?.is_overdue).length;
+    return `${formatRupiah(paid)} dari ${formatRupiah(total)} dibayar${overdue ? ` · ${overdue} termin lewat jatuh tempo` : ''}`;
 }
 
 /** Ringkasan konten untuk tile Status proses, mis. "2 dari 5 tayang · 1 menunggu review · 1 terlambat". */
@@ -563,17 +595,6 @@ function ProcessTile({
                 </Button>
             )}
         </div>
-    );
-}
-
-function UpcomingTab({ icon, title, text }: { icon: LucideIcon; title: string; text: string }) {
-    return (
-        <SectionCard title={title} icon={icon} tone="neutral">
-            <div className="border-outline-variant text-on-surface-variant rounded-xl border border-dashed px-4 py-10 text-center">
-                <p className="text-body-md">{text}</p>
-                <p className="text-body-sm mt-1">Bagian ini tersedia setelah modulnya dibuat.</p>
-            </div>
-        </SectionCard>
     );
 }
 

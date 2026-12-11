@@ -36,9 +36,9 @@ const ROADMAP = [
     { label: 'Campaign', done: true },
     { label: 'Kerja sama', done: true },
     { label: 'Produk & alokasi', done: true },
-    { label: 'Pengiriman produk', done: false },
-    { label: 'Konten', done: false },
-    { label: 'Pembayaran', done: false },
+    { label: 'Pengiriman produk', done: true },
+    { label: 'Konten', done: true },
+    { label: 'Pembayaran', done: true },
 ];
 
 /**
