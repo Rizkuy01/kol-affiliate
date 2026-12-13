@@ -1,3 +1,5 @@
+import BreakdownBars from '@/components/charts/breakdown-bars';
+import ChartPanel, { ChartTable } from '@/components/charts/chart-panel';
 import { FilterCard, FilterSelect } from '@/components/internal/list-filter-controls';
 import { MarkPaidDialog } from '@/components/internal/payment/payment-dialogs';
 import TermTable from '@/components/internal/payment/term-table';
@@ -9,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useListFilters } from '@/hooks/use-list-filters';
 import InternalLayout from '@/layouts/internal-layout';
+import { CHART_COLORS, type ChartTone, formatRupiahCompact, TONE_COLORS } from '@/lib/chart';
 import { formatNumber, formatRupiah } from '@/lib/format';
 import { type Option, type Paginated } from '@/types';
 import { type PaymentTermRow } from '@/types/payment';
@@ -28,6 +31,10 @@ interface Props {
     terms: Paginated<PaymentTermRow>;
     filters: Filters;
     summary: { count: number; amount: number; overdue_count: number; overdue_amount: number };
+    charts: {
+        aging: { key: string; label: string; tone: ChartTone; filter: string | null; count: number; amount: number }[];
+        byType: { id: number | null; label: string; count: number; amount: number }[];
+    };
     types: Option[];
     campaigns: Option[];
     pics: Option[];
@@ -41,7 +48,7 @@ const DUE_OPTIONS: Option[] = [
 ];
 
 /** Termin belum dibayar, jatuh tempo terdekat lebih dulu (FR-PAY-11). Finance dapat langsung menandai dibayar. */
-export default function UnpaidTerms({ terms, filters, summary, types, campaigns, pics, canMarkPaid }: Props) {
+export default function UnpaidTerms({ terms, filters, summary, charts, types, campaigns, pics, canMarkPaid }: Props) {
     const { form, setFilter, setSearch, apply } = useListFilters<Filters>(route('internal.keuangan.termin'), filters);
     const [paying, setPaying] = useState<PaymentTermRow | null>(null);
 
@@ -75,6 +82,61 @@ export default function UnpaidTerms({ terms, filters, summary, types, campaigns,
                         />
                     }
                 />
+            </div>
+
+            <div className="grid gap-4 lg:grid-cols-2">
+                <ChartPanel
+                    title="Umur termin"
+                    description="Nominal belum dibayar menurut jarak ke jatuh tempo. Klik baris untuk menyaring."
+                    empty={summary.count === 0 ? 'Tidak ada termin belum dibayar.' : null}
+                    table={
+                        <ChartTable
+                            head={['Kelompok', 'Termin', 'Nominal']}
+                            rows={charts.aging.map((a) => [a.label, formatNumber(a.count), formatRupiah(a.amount)])}
+                        />
+                    }
+                >
+                    <BreakdownBars
+                        label="Nominal termin belum dibayar per umur"
+                        items={charts.aging.map((a) => ({
+                            key: a.key,
+                            label: a.label,
+                            value: a.amount,
+                            display: formatRupiahCompact(a.amount),
+                            hint: `${formatNumber(a.count)} termin`,
+                            color: TONE_COLORS[a.tone],
+                            active: a.filter !== null && form.jatuh_tempo === a.filter,
+                            onSelect: a.filter
+                                ? () => setFilter('jatuh_tempo', form.jatuh_tempo === a.filter ? '' : (a.filter as string))
+                                : undefined,
+                        }))}
+                    />
+                </ChartPanel>
+                <ChartPanel
+                    title="Per jenis pembayaran"
+                    description="Nominal belum dibayar per jenis. Klik baris untuk menyaring."
+                    empty={charts.byType.length === 0 ? 'Tidak ada termin belum dibayar.' : null}
+                    table={
+                        <ChartTable
+                            head={['Jenis', 'Termin', 'Nominal']}
+                            rows={charts.byType.map((t) => [t.label, formatNumber(t.count), formatRupiah(t.amount)])}
+                        />
+                    }
+                >
+                    <BreakdownBars
+                        label="Nominal termin belum dibayar per jenis pembayaran"
+                        items={charts.byType.map((t) => ({
+                            key: String(t.id ?? 'lainnya'),
+                            label: t.label,
+                            value: t.amount,
+                            display: formatRupiahCompact(t.amount),
+                            hint: `${formatNumber(t.count)} termin`,
+                            color: CHART_COLORS.primary,
+                            active: t.id !== null && form.jenis === String(t.id),
+                            onSelect: t.id !== null ? () => setFilter('jenis', form.jenis === String(t.id) ? '' : String(t.id)) : undefined,
+                        }))}
+                    />
+                </ChartPanel>
             </div>
 
             <section className="panel overflow-hidden">

@@ -528,6 +528,16 @@ Menu: **Keuangan** dengan tiga halaman:
 - **Termin** (`/app/keuangan/termin`): antrean termin belum dibayar, untuk Finance.
 - **Riwayat** (`/app/keuangan/riwayat`): termin yang sudah dibayar.
 
+Di bawah kartu angka setiap halaman ada grafik. Setiap grafik punya tombol **Tabel** untuk melihat angka yang sama dalam bentuk tabel.
+
+| Halaman | Grafik | Cakupan |
+|---|---|---|
+| Pengajuan | **Nilai pengajuan per bulan**: total termin menurut bulan pengajuan dibuat (WIB), 6 bulan terakhir, dipecah sudah/belum dibayar. Pengajuan dibatalkan tidak dihitung. | Semua pengajuan, sama dengan kartu angka. |
+| Pengajuan | **Status pengajuan**: jumlah per status. Klik status untuk menyaring daftar. | Semua pengajuan. |
+| Termin | **Umur termin**: nominal belum dibayar per kelompok (lewat > 30 hari, lewat 1–30 hari, 0–7 hari lagi, 8–30 hari lagi, > 30 hari lagi, tanpa jatuh tempo). Klik kelompok untuk menyaring. | Mengikuti filter campaign dan PIC. |
+| Termin, Riwayat | **Per jenis pembayaran**: lima jenis terbesar, sisanya digabung "Lainnya". Klik jenis untuk menyaring. | Termin: campaign dan PIC. Riwayat: semua filter. |
+| Riwayat | **Dibayar per bulan** menurut tanggal bayar: 12 bulan terakhir, atau bulan-bulan dalam periode yang dipilih (paling banyak 24 bulan terakhir). | Semua filter. |
+
 ### 12.1 Membuat pengajuan (Admin)
 
 Dari tab *Pembayaran* di detail kerja sama (status Disepakati/Berjalan):

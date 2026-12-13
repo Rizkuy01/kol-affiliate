@@ -1,3 +1,6 @@
+import ChartPanel, { ChartTable } from '@/components/charts/chart-panel';
+import ColumnChart from '@/components/charts/column-chart';
+import SegmentedBar from '@/components/charts/segmented-bar';
 import { FilterCard, FilterSelect } from '@/components/internal/list-filter-controls';
 import PaymentRequestList from '@/components/internal/payment/payment-request-list';
 import PresetFilterChip, { type PresetFilter } from '@/components/internal/preset-filter-chip';
@@ -11,7 +14,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useListFilters } from '@/hooks/use-list-filters';
 import InternalLayout from '@/layouts/internal-layout';
-import { formatRupiah } from '@/lib/format';
+import { CHART_COLORS } from '@/lib/chart';
+import { formatNumber, formatRupiah } from '@/lib/format';
 import { type Option, type Paginated } from '@/types';
 import { type PaymentRequestSummary } from '@/types/payment';
 import { Head, Link } from '@inertiajs/react';
@@ -34,11 +38,27 @@ interface Props {
     requests: Paginated<PaymentRequestSummary>;
     filters: Filters;
     summary: { unpaid: number; partially_paid: number; outstanding: number; overdue_terms: number };
+    charts: {
+        monthly: { month: string; label: string; paid: number; unpaid: number }[];
+        statuses: { value: string; label: string; count: number }[];
+    };
     statuses: Option[];
     types: Option[];
     campaigns: Option[];
     pics: Option[];
 }
+
+const STATUS_COLORS: Record<string, string> = {
+    unpaid: CHART_COLORS.warning,
+    partially_paid: CHART_COLORS.primary,
+    paid: CHART_COLORS.success,
+    cancelled: CHART_COLORS.muted,
+};
+
+const MONTHLY_SERIES = [
+    { key: 'paid', label: 'Sudah dibayar', color: CHART_COLORS.primary },
+    { key: 'unpaid', label: 'Belum dibayar', color: CHART_COLORS.primaryLight },
+];
 
 const DUE_OPTIONS: Option[] = [
     { value: 'lewat', label: 'Lewat jatuh tempo' },
@@ -46,7 +66,7 @@ const DUE_OPTIONS: Option[] = [
 ];
 
 /** Daftar pengajuan pembayaran (FR-PAY-11). Pengajuan baru dibuat dari tab Pembayaran kerja sama. */
-export default function PaymentRequestIndex({ requests, filters, presetFilter, summary, statuses, types, campaigns, pics }: Props) {
+export default function PaymentRequestIndex({ requests, filters, presetFilter, summary, charts, statuses, types, campaigns, pics }: Props) {
     const { form, setFilter, setFilters, setSearch, apply } = useListFilters<Filters>(route('internal.keuangan.pengajuan.index'), filters);
 
     const submitSearch: FormEventHandler = (e) => {
@@ -84,6 +104,36 @@ export default function PaymentRequestIndex({ requests, filters, presetFilter, s
                     onClick={() => setFilter('jatuh_tempo', form.jatuh_tempo === 'lewat' ? '' : 'lewat')}
                     card={<StatCard label="Termin lewat jatuh tempo" value={summary.overdue_terms} hint="Perlu segera dibayar" />}
                 />
+            </div>
+
+            <div className="grid gap-4 lg:grid-cols-3">
+                <ChartPanel
+                    className="lg:col-span-2"
+                    title="Nilai pengajuan per bulan"
+                    description="Total termin menurut bulan pengajuan dibuat, 6 bulan terakhir. Pengajuan dibatalkan tidak dihitung."
+                    empty={charts.monthly.every((m) => m.paid + m.unpaid === 0) ? 'Belum ada pengajuan dalam 6 bulan terakhir.' : null}
+                    table={
+                        <ChartTable
+                            head={['Bulan', 'Sudah dibayar', 'Belum dibayar', 'Total']}
+                            rows={charts.monthly.map((m) => [m.label, formatRupiah(m.paid), formatRupiah(m.unpaid), formatRupiah(m.paid + m.unpaid)])}
+                        />
+                    }
+                >
+                    <ColumnChart data={charts.monthly} series={MONTHLY_SERIES} />
+                </ChartPanel>
+                <ChartPanel
+                    title="Status pengajuan"
+                    description="Semua pengajuan. Klik status untuk menyaring daftar."
+                    empty={charts.statuses.every((s) => s.count === 0) ? 'Belum ada pengajuan.' : null}
+                    table={<ChartTable head={['Status', 'Jumlah']} rows={charts.statuses.map((s) => [s.label, formatNumber(s.count)])} />}
+                >
+                    <SegmentedBar
+                        unit="pengajuan"
+                        segments={charts.statuses.map((s) => ({ key: s.value, label: s.label, value: s.count, color: STATUS_COLORS[s.value] }))}
+                        activeKey={form.status || undefined}
+                        onSelect={(key) => setFilter('status', key)}
+                    />
+                </ChartPanel>
             </div>
 
             <PresetFilterChip filter={presetFilter} />

@@ -21,6 +21,7 @@ use App\Domain\Payment\Enums\PaymentRequestStatus;
 use App\Domain\Payment\Enums\PaymentTermStatus;
 use App\Domain\Payment\Models\PaymentRequest;
 use App\Domain\Payment\Models\PaymentRequestNote;
+use App\Domain\Payment\Support\PaymentCharts;
 use App\Domain\Payment\Support\PaymentPresenter;
 use App\Domain\Shared\Actions\StoreAttachment;
 use App\Domain\Shared\Enums\DocumentCategory;
@@ -76,6 +77,10 @@ class PaymentRequestController extends Controller
                 'pic' => (string) ($filters['pic'] ?? ''),
             ],
             'summary' => $this->summary($base),
+            'charts' => [
+                'monthly' => PaymentCharts::requestsByMonth($base()),
+                'statuses' => PaymentCharts::requestStatusCounts($base()),
+            ],
             'campaigns' => Campaign::query()->orderByDesc('start_date')->get(['id', 'code', 'name'])
                 ->map(fn (Campaign $c) => ['value' => (string) $c->id, 'label' => "{$c->code} · {$c->name}"])->all(),
             'pics' => User::query()->internal()->orderBy('name')->get(['id', 'name'])

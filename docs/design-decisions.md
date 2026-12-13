@@ -66,6 +66,18 @@ Motif identitas: nomor referensi (`KS-2026-0001`, `ERR-3F9A21C0`) dalam huruf mo
 | Halaman error 403/404/429/500/503 bergaya aplikasi | Pengguna tahu apa yang terjadi dan ke mana harus pergi. Error 500 menampilkan kode `ERR-…` yang sama dengan catatan di Pengaturan → Sistem. |
 | Error server tercatat otomatis dan pemantau diberi penanda di header | Masalah ditemukan oleh tim sebelum dilaporkan pengguna. Penanda langsung membuka Pengaturan → Sistem. |
 
+## Grafik
+
+| Keputusan | Alasan |
+|---|---|
+| Recharts untuk grafik kolom; batang horizontal dan bar bertumpuk dibuat dengan HTML | Recharts menangani sumbu, ukuran responsif, dan tooltip. Rincian per kelompok lebih mudah dibaca dan diklik bila setiap baris adalah tombol biasa. |
+| Satu warna teal untuk data biasa; dua tingkat teal untuk pasangan "sudah/belum dibayar" | Warna lain hanya berarti kondisi. Tingkat terang lolos kontras 2:1 terhadap latar putih (dicek dengan validator palet). |
+| Merah/kuning hanya untuk termin lewat atau mendekati jatuh tempo; hijau untuk Lunas | Sama artinya dengan badge status di seluruh aplikasi. Abu-abu untuk Dibatalkan dan "Tanpa jatuh tempo" karena keduanya memang tidak perlu ditindaklanjuti. |
+| Batang maksimal 24px, ujung membulat 4px dan rata di garis dasar, celah 2px antar segmen | Batang tipis menyisakan ruang sehingga angka yang menonjol, bukan bloknya. |
+| Setiap grafik punya tombol **Tabel** | Angka tetap bisa dibaca tanpa hover dan tanpa membedakan warna. |
+| Baris rincian dan legenda status dapat diklik untuk menyaring daftar di bawahnya | Grafik menjadi jalan pintas ke data, bukan sekadar pajangan. |
+| Grafik mengikuti cakupan yang sama dengan kartu angka di atasnya | Angka di kartu, grafik, dan tabel selalu cocok satu sama lain. |
+
 ## Yang sengaja dipertahankan
 
 | Hal | Alasan |

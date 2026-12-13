@@ -1,3 +1,6 @@
+import BreakdownBars from '@/components/charts/breakdown-bars';
+import ChartPanel, { ChartTable } from '@/components/charts/chart-panel';
+import ColumnChart from '@/components/charts/column-chart';
 import { FilterSelect } from '@/components/internal/list-filter-controls';
 import TermTable from '@/components/internal/payment/term-table';
 import ExportMenu from '@/components/internal/report/export-menu';
@@ -9,6 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useListFilters } from '@/hooks/use-list-filters';
 import InternalLayout from '@/layouts/internal-layout';
+import { CHART_COLORS, formatRupiahCompact } from '@/lib/chart';
 import { formatNumber, formatRupiah } from '@/lib/format';
 import { type Option, type Paginated } from '@/types';
 import { type PaymentTermRow } from '@/types/payment';
@@ -29,13 +33,18 @@ interface Props {
     terms: Paginated<PaymentTermRow>;
     filters: Filters;
     summary: { count: number; amount: number };
+    charts: {
+        months: { month: string; label: string; amount: number; count: number }[];
+        truncated: boolean;
+        byType: { id: number | null; label: string; count: number; amount: number }[];
+    };
     types: Option[];
     campaigns: Option[];
     pics: Option[];
 }
 
 /** Riwayat pembayaran: termin yang sudah dibayar beserta referensi dan bukti transfer. */
-export default function PaymentHistory({ terms, filters, summary, types, campaigns, pics }: Props) {
+export default function PaymentHistory({ terms, filters, summary, charts, types, campaigns, pics }: Props) {
     const { form, setFilter, setFilters, setSearch, apply } = useListFilters<Filters>(route('internal.keuangan.riwayat'), filters);
 
     const submitSearch: FormEventHandler = (e) => {
@@ -62,6 +71,56 @@ export default function PaymentHistory({ terms, filters, summary, types, campaig
                     value={formatRupiah(summary.amount)}
                     hint={`${formatNumber(summary.count)} termin${hasFilters ? ' sesuai filter' : ''}`}
                 />
+            </div>
+
+            <div className="grid gap-4 lg:grid-cols-3">
+                <ChartPanel
+                    className="lg:col-span-2"
+                    title="Dibayar per bulan"
+                    description={
+                        hasPeriod
+                            ? `Menurut tanggal bayar dalam periode yang dipilih${charts.truncated ? ', 24 bulan terakhir saja' : ''}.`
+                            : 'Menurut tanggal bayar, 12 bulan terakhir.'
+                    }
+                    empty={charts.months.every((m) => m.amount === 0) ? 'Belum ada pembayaran pada rentang ini.' : null}
+                    table={
+                        <ChartTable
+                            head={['Bulan', 'Termin', 'Nominal']}
+                            rows={charts.months.map((m) => [m.label, formatNumber(m.count), formatRupiah(m.amount)])}
+                        />
+                    }
+                >
+                    <ColumnChart
+                        data={charts.months}
+                        series={[{ key: 'amount', label: 'Dibayar', color: CHART_COLORS.primary }]}
+                        detail={(d) => `${formatNumber(Number(d.count))} termin`}
+                    />
+                </ChartPanel>
+                <ChartPanel
+                    title="Per jenis pembayaran"
+                    description="Klik baris untuk menyaring."
+                    empty={charts.byType.length === 0 ? 'Belum ada pembayaran.' : null}
+                    table={
+                        <ChartTable
+                            head={['Jenis', 'Termin', 'Nominal']}
+                            rows={charts.byType.map((t) => [t.label, formatNumber(t.count), formatRupiah(t.amount)])}
+                        />
+                    }
+                >
+                    <BreakdownBars
+                        label="Nominal dibayar per jenis pembayaran"
+                        items={charts.byType.map((t) => ({
+                            key: String(t.id ?? 'lainnya'),
+                            label: t.label,
+                            value: t.amount,
+                            display: formatRupiahCompact(t.amount),
+                            hint: `${formatNumber(t.count)} termin`,
+                            color: CHART_COLORS.primary,
+                            active: t.id !== null && form.jenis === String(t.id),
+                            onSelect: t.id !== null ? () => setFilter('jenis', form.jenis === String(t.id) ? '' : String(t.id)) : undefined,
+                        }))}
+                    />
+                </ChartPanel>
             </div>
 
             <section className="panel overflow-hidden">

@@ -13,6 +13,7 @@ use App\Domain\Payment\Enums\PaymentRequestStatus;
 use App\Domain\Payment\Enums\PaymentTermStatus;
 use App\Domain\Payment\Models\PaymentRequest;
 use App\Domain\Payment\Models\PaymentTerm;
+use App\Domain\Payment\Support\PaymentCharts;
 use App\Domain\Payment\Support\PaymentPresenter;
 use App\Domain\Shared\Actions\StoreAttachment;
 use App\Domain\Shared\Support\PerPage;
@@ -70,6 +71,10 @@ class PaymentTermController extends Controller
                 'overdue_count' => $base()->where('due_date', '<', $today)->count(),
                 'overdue_amount' => $this->sumAmount($base()->where('due_date', '<', $today)),
             ],
+            'charts' => [
+                'aging' => PaymentCharts::termAging($base()),
+                'byType' => PaymentCharts::termsByType($base()),
+            ],
             'types' => $this->types(),
             ...$this->scopeOptions(),
             'canMarkPaid' => $request->user()->can('payments.mark_paid'),
@@ -102,6 +107,10 @@ class PaymentTermController extends Controller
             'summary' => [
                 'count' => $base()->count(),
                 'amount' => $this->sumAmount($base()),
+            ],
+            'charts' => [
+                ...PaymentCharts::paidByMonth($base(), $filters['dari'] ?? null, $filters['sampai'] ?? null),
+                'byType' => PaymentCharts::termsByType($base()),
             ],
             'types' => $this->types(),
             ...$this->scopeOptions(),
