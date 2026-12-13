@@ -6,7 +6,7 @@ import StatCard from '@/components/stat-card';
 import { Badge, type BadgeProps } from '@/components/ui/badge';
 import { formatDate, formatNumber } from '@/lib/format';
 import { Link } from '@inertiajs/react';
-import { ArrowRight, CalendarClock, ChartPie, CircleCheck, FileVideo, Gauge, MonitorSmartphone, TriangleAlert } from 'lucide-react';
+import { ArrowRightIcon, CalendarDotsIcon, DevicesIcon } from '@phosphor-icons/react';
 
 interface PlatformRow {
     key: string;
@@ -57,31 +57,27 @@ export default function ContentReport({ stats, statuses, byPlatform, late, ...pa
             basis="Periode memakai deadline konten; tepat waktu = tanggal tayang ≤ deadline"
         >
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                <StatCard icon={FileVideo} label="Konten dengan deadline" value={stats.total} hint={`${formatNumber(stats.open)} belum tayang`} />
-                <StatCard icon={CircleCheck} label="Sudah tayang" value={stats.published} tone="emerald" />
+                <StatCard label="Konten dengan deadline" value={stats.total} hint={`${formatNumber(stats.open)} belum tayang`} />
+                <StatCard label="Sudah tayang" value={stats.published} />
                 <StatCard
-                    icon={Gauge}
                     label="Tayang tepat waktu"
                     value={formatPercent(rate)}
-                    tone="sky"
                     hint={`${formatNumber(stats.on_time)} dari ${formatNumber(stats.published)} konten tayang`}
                 />
                 <StatCard
-                    icon={TriangleAlert}
                     label="Terlambat"
                     value={stats.late_published + stats.overdue}
-                    tone="rose"
                     hint={`${formatNumber(stats.late_published)} tayang telat · ${formatNumber(stats.overdue)} lewat deadline`}
                 />
             </div>
 
             <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-                <SectionCard title="Sebaran status" icon={ChartPie} description="Klik untuk membuka daftar konten">
+                <SectionCard title="Sebaran status" description="Klik untuk membuka daftar konten">
                     <StatusBars items={statuses} caption="Konten per status" />
                 </SectionCard>
                 <ReportTablePanel
                     title="Per platform"
-                    icon={MonitorSmartphone}
+                    icon={DevicesIcon}
                     description="Tidak termasuk konten dibatalkan"
                     rows={byPlatform}
                     rowKey={(r) => r.key}
@@ -103,7 +99,7 @@ export default function ContentReport({ stats, statuses, byPlatform, late, ...pa
 
             <ReportTablePanel
                 title="Konten terlambat"
-                icon={CalendarClock}
+                icon={CalendarDotsIcon}
                 description="Tayang melewati deadline, atau belum tayang padahal deadline sudah lewat"
                 rows={late.rows}
                 total={late.count}
@@ -114,7 +110,7 @@ export default function ContentReport({ stats, statuses, byPlatform, late, ...pa
                 action={
                     <Link href={late.overdue_href} className="text-label-md text-primary hover:text-primary-strong inline-flex items-center gap-1">
                         Yang lewat deadline
-                        <ArrowRight className="size-3.5" aria-hidden="true" />
+                        <ArrowRightIcon className="size-3.5" aria-hidden="true" />
                     </Link>
                 }
                 columns={[

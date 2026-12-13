@@ -5,7 +5,7 @@ import SectionCard from '@/components/section-card';
 import StatCard from '@/components/stat-card';
 import { formatDate, formatNumber, formatRupiah } from '@/lib/format';
 import { Link } from '@inertiajs/react';
-import { ArrowRight, Banknote, CalendarX, ChartPie, HandCoins, Receipt, TrendingUp, Wallet } from 'lucide-react';
+import { ArrowRightIcon, CalendarXIcon, MoneyIcon } from '@phosphor-icons/react';
 
 interface TypeRow {
     key: string;
@@ -56,39 +56,27 @@ export default function PaymentReport({ stats, statuses, byType, overdue, paidSe
         >
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <StatCard
-                    icon={Receipt}
                     label="Total diajukan"
                     value={formatRupiah(stats.submitted_amount)}
                     hint={`${formatNumber(stats.count)} pengajuan · ${formatNumber(stats.cancelled)} dibatalkan`}
                 />
-                <StatCard icon={HandCoins} label="Sudah dibayar" value={formatRupiah(stats.paid_amount)} tone="emerald" />
-                <StatCard icon={Wallet} label="Sisa belum dibayar" value={formatRupiah(stats.outstanding_amount)} tone="amber" />
-                <StatCard
-                    icon={CalendarX}
-                    label="Lewat jatuh tempo"
-                    value={formatRupiah(stats.overdue_amount)}
-                    tone="rose"
-                    hint={`${formatNumber(stats.overdue_terms)} termin`}
-                />
+                <StatCard label="Sudah dibayar" value={formatRupiah(stats.paid_amount)} />
+                <StatCard label="Sisa belum dibayar" value={formatRupiah(stats.outstanding_amount)} />
+                <StatCard label="Lewat jatuh tempo" value={formatRupiah(stats.overdue_amount)} hint={`${formatNumber(stats.overdue_terms)} termin`} />
             </div>
 
             <div className="grid gap-4 lg:grid-cols-2">
-                <SectionCard title="Sebaran status" icon={ChartPie} description="Jumlah pengajuan · klik untuk membuka daftar">
+                <SectionCard title="Sebaran status" description="Jumlah pengajuan · klik untuk membuka daftar">
                     <StatusBars items={statuses} caption="Pengajuan per status" />
                 </SectionCard>
-                <SectionCard
-                    title="Pembayaran per periode"
-                    icon={TrendingUp}
-                    tone="emerald"
-                    description="Termin yang dibayar dalam periode, menurut tanggal bayar"
-                >
+                <SectionCard title="Pembayaran per periode" description="Termin yang dibayar dalam periode, menurut tanggal bayar">
                     <PeriodColumns title="Dibayar" total={paidTotal} unit="" buckets={paidSeries} grouping={grouping} format={formatRupiah} />
                 </SectionCard>
             </div>
 
             <ReportTablePanel
                 title="Per jenis pembayaran"
-                icon={Banknote}
+                icon={MoneyIcon}
                 description="Tidak termasuk pengajuan dibatalkan"
                 rows={byType}
                 rowKey={(r) => r.key}
@@ -109,7 +97,7 @@ export default function PaymentReport({ stats, statuses, byType, overdue, paidSe
 
             <ReportTablePanel
                 title="Termin lewat jatuh tempo"
-                icon={CalendarX}
+                icon={CalendarXIcon}
                 description="Dari pengajuan dalam periode yang belum lunas"
                 rows={overdue.rows}
                 total={overdue.count}
@@ -120,7 +108,7 @@ export default function PaymentReport({ stats, statuses, byType, overdue, paidSe
                 action={
                     <Link href={overdue.href} className="text-label-md text-primary hover:text-primary-strong inline-flex items-center gap-1">
                         Buka daftar
-                        <ArrowRight className="size-3.5" aria-hidden="true" />
+                        <ArrowRightIcon className="size-3.5" aria-hidden="true" />
                     </Link>
                 }
                 columns={[

@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { type Option } from '@/types';
 import { useForm } from '@inertiajs/react';
-import { LoaderCircle } from 'lucide-react';
+import { CircleNotchIcon } from '@phosphor-icons/react';
 import { FormEventHandler, useEffect, useRef } from 'react';
 
 export interface MasterDataRow {
@@ -220,7 +220,7 @@ export default function MasterDataFormDialog({ jenis, row, open, onOpenChange, d
                         Batal
                     </Button>
                     <Button type="submit" form="master-data-form" disabled={processing}>
-                        {processing && <LoaderCircle className="animate-spin" />}
+                        {processing && <CircleNotchIcon className="animate-spin" />}
                         {isEdit ? 'Simpan perubahan' : 'Simpan'}
                     </Button>
                 </DialogFooter>

@@ -6,7 +6,7 @@ import { formatDate } from '@/lib/format';
 import { type Paginated } from '@/types';
 import { type AppNotification, type NotificationArea } from '@/types/notification';
 import { router } from '@inertiajs/react';
-import { BellOff, Check, CheckCheck } from 'lucide-react';
+import { BellSlashIcon, CheckIcon, ChecksIcon } from '@phosphor-icons/react';
 
 export interface NotificationFeedProps {
     notifications: Paginated<AppNotification>;
@@ -56,7 +56,7 @@ export default function NotificationFeed({ area, notifications, filters, unreadC
                 />
                 {unreadCount > 0 && (
                     <Button variant="outline" size="sm" onClick={markAll}>
-                        <CheckCheck />
+                        <ChecksIcon />
                         Tandai semua dibaca
                     </Button>
                 )}
@@ -68,7 +68,7 @@ export default function NotificationFeed({ area, notifications, filters, unreadC
                         className="bg-surface-container text-on-surface-variant flex size-12 items-center justify-center rounded-full"
                         aria-hidden="true"
                     >
-                        <BellOff className="size-5" />
+                        <BellSlashIcon className="size-5" />
                     </span>
                     <p className="text-title-md text-on-surface mt-3">{filters.status ? 'Semua notifikasi sudah dibaca' : 'Belum ada notifikasi'}</p>
                     <p className="text-body-md text-on-surface-variant mt-1">
@@ -95,7 +95,7 @@ export default function NotificationFeed({ area, notifications, filters, unreadC
                                                         aria-label={`Tandai "${item.title}" sudah dibaca`}
                                                         title="Tandai sudah dibaca"
                                                     >
-                                                        <Check />
+                                                        <CheckIcon />
                                                     </Button>
                                                 ) : undefined
                                             }

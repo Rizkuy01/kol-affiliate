@@ -4,7 +4,7 @@ import { formatDate, formatRupiah } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { type PaymentTermRow } from '@/types/payment';
 import { Link } from '@inertiajs/react';
-import { BadgeCheck, Paperclip } from 'lucide-react';
+import { PaperclipIcon, SealCheckIcon } from '@phosphor-icons/react';
 
 type Props = {
     terms: PaymentTermRow[];
@@ -33,7 +33,7 @@ export default function TermTable({ terms, mode, onMarkPaid }: Props) {
             <div className="hidden overflow-x-auto md:block">
                 <table className="w-full text-left">
                     <thead className="bg-surface-container-low/60 border-outline-variant border-y">
-                        <tr className="text-label-sm text-outline tracking-wider uppercase">
+                        <tr className="text-label-md text-on-surface-variant">
                             <th scope="col" className="px-5 py-3.5">
                                 Termin
                             </th>
@@ -99,7 +99,7 @@ export default function TermTable({ terms, mode, onMarkPaid }: Props) {
                                 <td className="px-5 py-3.5 text-right" data-row-ignore>
                                     {unpaid && onMarkPaid && (
                                         <Button size="sm" variant="outline" onClick={() => onMarkPaid(term)}>
-                                            <BadgeCheck />
+                                            <SealCheckIcon />
                                             Tandai dibayar
                                         </Button>
                                     )}
@@ -110,7 +110,7 @@ export default function TermTable({ terms, mode, onMarkPaid }: Props) {
                                                 href={proof.url}
                                                 className="text-primary text-body-sm inline-flex items-center gap-1 font-medium whitespace-nowrap hover:underline"
                                             >
-                                                <Paperclip className="size-3.5" aria-hidden="true" />
+                                                <PaperclipIcon className="size-3.5" aria-hidden="true" />
                                                 Bukti transfer
                                             </a>
                                         ))}
@@ -147,7 +147,7 @@ export default function TermTable({ terms, mode, onMarkPaid }: Props) {
                         </Link>
                         {unpaid && onMarkPaid && (
                             <Button size="sm" variant="outline" className="self-start" onClick={() => onMarkPaid(term)}>
-                                <BadgeCheck />
+                                <SealCheckIcon />
                                 Tandai dibayar
                             </Button>
                         )}

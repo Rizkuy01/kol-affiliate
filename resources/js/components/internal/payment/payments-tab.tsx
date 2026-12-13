@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { formatRupiah } from '@/lib/format';
 import { type Collaboration } from '@/types/collaboration';
 import { type PaymentFormOptions, type PaymentRequestSummary } from '@/types/payment';
-import { Plus, Receipt } from 'lucide-react';
+import { PlusIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 
 type Props = {
@@ -35,8 +35,6 @@ export default function PaymentsTab({ collaboration, requests, formOptions, canC
     return (
         <SectionCard
             title="Pembayaran"
-            icon={Receipt}
-            tone="emerald"
             description={
                 active.length > 0
                     ? `${formatRupiah(paid)} dari ${formatRupiah(total)} sudah dibayar Finance.`
@@ -45,7 +43,7 @@ export default function PaymentsTab({ collaboration, requests, formOptions, canC
             action={
                 canCreate && formOptions ? (
                     <Button size="sm" onClick={() => setCreating(true)}>
-                        <Plus />
+                        <PlusIcon />
                         Buat pengajuan
                     </Button>
                 ) : undefined

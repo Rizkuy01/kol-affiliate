@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Domain\Setting\SystemAlert;
 use App\Http\Resources\AuthUserResource;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -46,6 +47,8 @@ class HandleInertiaRequests extends Middleware
             // Jumlah notifikasi belum dibaca untuk lonceng (FR-NTF-01).
             // Nama berbeda dari prop halaman `notifications` agar tidak saling menimpa.
             'unreadNotifications' => fn () => $user?->unreadNotifications()->count(),
+            // Peringatan header untuk pemantau sistem: error belum ditangani dan job gagal 24 jam terakhir.
+            'systemAlert' => fn () => $user?->can('system.jobs.view') ? SystemAlert::forHeader() : null,
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),

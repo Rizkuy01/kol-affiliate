@@ -3,7 +3,7 @@ import { ReasonDialog } from '@/components/internal/payment/payment-dialogs';
 import { Button } from '@/components/ui/button';
 import { formatDate, formatDateTime } from '@/lib/format';
 import { router, usePage } from '@inertiajs/react';
-import { Check, ImageIcon, LoaderCircle, PackageCheck, X } from 'lucide-react';
+import { CheckIcon, CircleNotchIcon, ImageIcon, PackageIcon, XIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 
 export interface PendingReceiptConfirmation {
@@ -45,7 +45,7 @@ export default function ReceiptConfirmationCard({
         >
             <div className="flex items-start gap-3">
                 <span className="bg-primary text-on-primary flex size-10 shrink-0 items-center justify-center rounded-xl" aria-hidden="true">
-                    <PackageCheck className="size-5" />
+                    <PackageIcon className="size-5" />
                 </span>
                 <div className="min-w-0 flex-1">
                     <h2 id="receipt-confirmation-title" className="text-title-md text-on-surface">
@@ -100,12 +100,12 @@ export default function ReceiptConfirmationCard({
                 <div className="flex flex-col gap-2 sm:flex-row">
                     {confirmation.can_verify && (
                         <Button onClick={verify} disabled={verifying}>
-                            {verifying ? <LoaderCircle className="animate-spin" /> : <Check />}
+                            {verifying ? <CircleNotchIcon className="animate-spin" /> : <CheckIcon />}
                             Verifikasi, tandai Diterima
                         </Button>
                     )}
                     <Button variant="outline" onClick={() => setRejecting(true)} disabled={verifying}>
-                        <X />
+                        <XIcon />
                         Tolak
                     </Button>
                 </div>

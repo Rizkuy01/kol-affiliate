@@ -8,7 +8,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import { type DeliverableDetail, type DeliverableStatus, type DeliverableStatusValue } from '@/types/content';
 import { useForm } from '@inertiajs/react';
-import { LoaderCircle, TriangleAlert } from 'lucide-react';
+import { CircleNotchIcon, WarningIcon } from '@phosphor-icons/react';
 import { type FormEventHandler, useEffect } from 'react';
 
 type Props = {
@@ -96,7 +96,7 @@ export default function DeliverableStatusDialog({ open, onClose, deliverable, ne
 
                 {isFinal && (
                     <div className="bg-warning-container text-on-warning-container text-body-md flex gap-2.5 rounded-xl px-4 py-3">
-                        <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                        <WarningIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                         <p>Status ini sudah final. Koreksi hanya untuk memperbaiki kesalahan pencatatan dan wajib disertai alasan.</p>
                     </div>
                 )}
@@ -181,7 +181,7 @@ export default function DeliverableStatusDialog({ open, onClose, deliverable, ne
                         form="deliverable-status-form"
                         disabled={processing || target === '' || (noteRequired && data.note.trim() === '')}
                     >
-                        {processing && <LoaderCircle className="animate-spin" />}
+                        {processing && <CircleNotchIcon className="animate-spin" />}
                         Simpan status
                     </Button>
                 </DialogFooter>

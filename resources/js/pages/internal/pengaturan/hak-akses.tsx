@@ -8,7 +8,7 @@ import InternalLayout from '@/layouts/internal-layout';
 import { cn } from '@/lib/utils';
 import { type ActivityEntry } from '@/types';
 import { Head, router, usePage } from '@inertiajs/react';
-import { Ellipsis, Info, LoaderCircle, Lock, RotateCcw, Save } from 'lucide-react';
+import { ArrowCounterClockwiseIcon, CircleNotchIcon, DotsThreeIcon, FloppyDiskIcon, InfoIcon, LockIcon } from '@phosphor-icons/react';
 import { useEffect, useMemo, useState } from 'react';
 
 interface RoleColumn {
@@ -181,8 +181,8 @@ export default function HakAkses({ roles, groups, matrix, defaults, requires, co
                 description="Atur apa saja yang boleh dilihat dan dilakukan tiap role. Menu, halaman, dan tombol ikut menyesuaikan pada klik berikutnya."
             />
 
-            <div className="bg-sky-soft text-on-sky-soft text-body-md flex gap-3 rounded-xl px-4 py-3">
-                <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            <div className="bg-primary-soft text-on-primary-soft text-body-md flex gap-3 rounded-xl px-4 py-3">
+                <InfoIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                 <div className="space-y-1">
                     <p>
                         Hak yang wajib ikut dicentang otomatis (mis. <em>Kelola</em> membutuhkan <em>Lihat</em>). Hak bergembok tidak dapat diubah
@@ -229,12 +229,12 @@ export default function HakAkses({ roles, groups, matrix, defaults, requires, co
                                             <DropdownMenu>
                                                 <DropdownMenuTrigger asChild>
                                                     <Button variant="ghost" size="icon" className="size-7" aria-label={`Opsi ${role.label}`}>
-                                                        <Ellipsis />
+                                                        <DotsThreeIcon />
                                                     </Button>
                                                 </DropdownMenuTrigger>
                                                 <DropdownMenuContent align="end">
                                                     <DropdownMenuItem onSelect={() => setResetRole(role)}>
-                                                        <RotateCcw />
+                                                        <ArrowCounterClockwiseIcon />
                                                         Kembalikan ke default
                                                     </DropdownMenuItem>
                                                 </DropdownMenuContent>
@@ -251,7 +251,7 @@ export default function HakAkses({ roles, groups, matrix, defaults, requires, co
                                     <th
                                         scope="colgroup"
                                         colSpan={roles.length + 1}
-                                        className="bg-surface-container text-label-md text-on-surface-variant border-outline-variant sticky left-0 border-b px-4 py-2 text-left tracking-wide uppercase"
+                                        className="bg-surface-container text-label-md text-on-surface-variant border-outline-variant sticky left-0 border-b px-4 py-2 text-left"
                                     >
                                         {group.label}
                                     </th>
@@ -264,7 +264,7 @@ export default function HakAkses({ roles, groups, matrix, defaults, requires, co
                                         >
                                             <p className="text-title-sm text-on-surface">{permission.label}</p>
                                             <p className="text-body-sm text-on-surface-variant max-w-md">{permission.description}</p>
-                                            {permission.note && <p className="text-body-sm text-on-amber-soft mt-0.5">{permission.note}</p>}
+                                            {permission.note && <p className="text-body-sm text-on-warning-container mt-0.5">{permission.note}</p>}
                                         </th>
                                         {roles.map((role) => {
                                             const checked = has(draft, role.value, permission.name);
@@ -281,7 +281,7 @@ export default function HakAkses({ roles, groups, matrix, defaults, requires, co
                                                     key={role.value}
                                                     className={cn(
                                                         'border-outline-variant group-hover/row:bg-surface-container-low border-b px-2 py-2.5 text-center',
-                                                        changed && 'bg-amber-soft group-hover/row:bg-amber-soft',
+                                                        changed && 'bg-warning-container group-hover/row:bg-warning-container',
                                                     )}
                                                 >
                                                     <div className="flex items-center justify-center gap-1.5" title={lock ?? undefined}>
@@ -292,7 +292,7 @@ export default function HakAkses({ roles, groups, matrix, defaults, requires, co
                                                             onCheckedChange={(value) => toggle(role.value, permission.name, value === true)}
                                                             aria-label={`${permission.label} untuk ${role.label}${lock ? `. ${lock}` : ''}`}
                                                         />
-                                                        {lock && <Lock className="text-on-surface-variant size-3.5" aria-hidden="true" />}
+                                                        {lock && <LockIcon className="text-on-surface-variant size-3.5" aria-hidden="true" />}
                                                     </div>
                                                 </td>
                                             );
@@ -325,7 +325,7 @@ export default function HakAkses({ roles, groups, matrix, defaults, requires, co
                         Batal
                     </Button>
                     <Button type="button" size="sm" onClick={() => setConfirmOpen(true)} disabled={processing}>
-                        <Save />
+                        <FloppyDiskIcon />
                         Simpan
                     </Button>
                 </div>
@@ -355,7 +355,7 @@ export default function HakAkses({ roles, groups, matrix, defaults, requires, co
                                 </p>
                                 <ul className="text-body-md mt-1 space-y-0.5">
                                     {added.map((p) => (
-                                        <li key={p} className="text-on-emerald-soft">
+                                        <li key={p} className="text-on-success-container">
                                             + {labels[p]}
                                         </li>
                                     ))}
@@ -373,7 +373,7 @@ export default function HakAkses({ roles, groups, matrix, defaults, requires, co
                             Batal
                         </Button>
                         <Button onClick={save} disabled={processing}>
-                            {processing && <LoaderCircle className="animate-spin" />}
+                            {processing && <CircleNotchIcon className="animate-spin" />}
                             Simpan
                         </Button>
                     </DialogFooter>
@@ -402,7 +402,7 @@ export default function HakAkses({ roles, groups, matrix, defaults, requires, co
                             Batal
                         </Button>
                         <Button onClick={reset} disabled={processing}>
-                            {processing && <LoaderCircle className="animate-spin" />}
+                            {processing && <CircleNotchIcon className="animate-spin" />}
                             Kembalikan
                         </Button>
                     </DialogFooter>
@@ -423,7 +423,7 @@ function ResetPreview({ current, target, order, labels }: { current: string[]; t
     return (
         <ul className="border-outline-variant text-body-md max-h-64 space-y-0.5 overflow-y-auto rounded-xl border p-3">
             {added.map((p) => (
-                <li key={p} className="text-on-emerald-soft">
+                <li key={p} className="text-on-success-container">
                     + {labels[p]}
                 </li>
             ))}

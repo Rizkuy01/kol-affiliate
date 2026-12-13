@@ -4,7 +4,7 @@ import { formatDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { type DeliverableSummary } from '@/types/content';
 import { Link } from '@inertiajs/react';
-import { ChevronRight, ExternalLink } from 'lucide-react';
+import { ArrowSquareOutIcon, CaretRightIcon } from '@phosphor-icons/react';
 
 type Props = {
     deliverables: DeliverableSummary[];
@@ -20,7 +20,7 @@ export default function DeliverableTable({ deliverables, showCollaboration = fal
                 <div className="overflow-x-auto">
                     <table className="w-full text-left">
                         <thead className="bg-surface-container-low/60 border-outline-variant border-b">
-                            <tr className="text-label-sm text-outline tracking-wider uppercase">
+                            <tr className="text-label-md text-on-surface-variant">
                                 <th scope="col" className="px-4 py-3 font-semibold">
                                     Konten
                                 </th>
@@ -94,11 +94,11 @@ export default function DeliverableTable({ deliverables, showCollaboration = fal
                                                 className="text-primary text-body-sm inline-flex items-center gap-1 font-medium hover:underline"
                                             >
                                                 Lihat
-                                                <ExternalLink className="size-3.5" aria-hidden="true" />
+                                                <ArrowSquareOutIcon className="size-3.5" aria-hidden="true" />
                                                 <span className="sr-only">konten {deliverable.title} (tab baru)</span>
                                             </a>
                                         ) : (
-                                            <ChevronRight className="text-on-surface-variant ml-auto size-4" aria-hidden="true" />
+                                            <CaretRightIcon className="text-on-surface-variant ml-auto size-4" aria-hidden="true" />
                                         )}
                                     </td>
                                 </ClickableRow>
@@ -120,7 +120,7 @@ export default function DeliverableTable({ deliverables, showCollaboration = fal
                         >
                             <span className="flex items-center justify-between gap-2">
                                 <span className="text-title-sm text-on-surface">{deliverable.title}</span>
-                                <ChevronRight className="text-on-surface-variant size-4 shrink-0" aria-hidden="true" />
+                                <CaretRightIcon className="text-on-surface-variant size-4 shrink-0" aria-hidden="true" />
                             </span>
                             <span className="flex flex-wrap gap-1.5">
                                 <DeliverableBadges deliverable={deliverable} />

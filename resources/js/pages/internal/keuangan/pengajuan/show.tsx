@@ -22,25 +22,19 @@ import { type PaymentFile, type PaymentFormOptions, type PaymentRequestDetail, t
 import { type BadgeVariant } from '@/types/talent';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import {
-    BadgeCheck,
-    Ban,
-    CircleAlert,
-    CircleCheck,
-    Download,
-    FileText,
-    History,
-    IdCard,
-    Images,
-    Landmark,
-    ListOrdered,
-    LoaderCircle,
-    MessageSquareText,
-    Paperclip,
-    Pencil,
-    Trash2,
-    Undo2,
-    Upload,
-} from 'lucide-react';
+    ArrowUUpLeftIcon,
+    CheckCircleIcon,
+    CircleNotchIcon,
+    DownloadSimpleIcon,
+    FileTextIcon,
+    PaperclipIcon,
+    PencilSimpleIcon,
+    ProhibitIcon,
+    SealCheckIcon,
+    TrashIcon,
+    UploadSimpleIcon,
+    WarningCircleIcon,
+} from '@phosphor-icons/react';
 import { useState, type FormEventHandler, type ReactNode } from 'react';
 
 interface Props {
@@ -125,13 +119,13 @@ export default function PaymentRequestShow({
                         <div className="flex shrink-0 flex-wrap gap-2">
                             {can.update && formOptions && (
                                 <Button variant="outline" onClick={() => setEditing(true)}>
-                                    <Pencil />
+                                    <PencilSimpleIcon />
                                     Ubah
                                 </Button>
                             )}
                             {can.cancel && (
                                 <Button variant="outline" className="text-error hover:text-error" onClick={() => setCancelling(true)}>
-                                    <Ban />
+                                    <ProhibitIcon />
                                     Batalkan
                                 </Button>
                             )}
@@ -141,7 +135,7 @@ export default function PaymentRequestShow({
 
                 {cancelled && (
                     <div role="note" className="bg-surface-container-high text-on-surface text-body-md flex gap-2.5 rounded-xl px-4 py-3">
-                        <Ban className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                        <ProhibitIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                         <p>
                             Dibatalkan {request.cancelled_by ?? 'sistem'} · {formatDateTime(request.cancelled_at)}
                             {request.cancelled_reason && <span className="text-on-surface-variant block">Alasan: {request.cancelled_reason}</span>}
@@ -167,12 +161,7 @@ export default function PaymentRequestShow({
 
             <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
                 <div className="flex min-w-0 flex-col gap-6">
-                    <SectionCard
-                        title="Termin"
-                        icon={ListOrdered}
-                        tone="violet"
-                        description={`${request.terms_paid} dari ${request.terms_total} termin dibayar.`}
-                    >
+                    <SectionCard title="Termin" description={`${request.terms_paid} dari ${request.terms_total} termin dibayar.`}>
                         <ol className="flex flex-col gap-3">
                             {request.terms.map((term) => (
                                 <TermItem
@@ -205,7 +194,7 @@ export default function PaymentRequestShow({
             </div>
 
             {activities && (
-                <SectionCard title="Riwayat perubahan" icon={History} tone="sky">
+                <SectionCard title="Riwayat perubahan">
                     <ActivityTimeline activities={activities} />
                 </SectionCard>
             )}
@@ -282,7 +271,7 @@ function TermItem({
                 )}
                 aria-hidden="true"
             >
-                {paid ? <CircleCheck className="size-4" /> : term.sequence}
+                {paid ? <CheckCircleIcon className="size-4" /> : term.sequence}
             </span>
             <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
@@ -303,7 +292,7 @@ function TermItem({
                         )}
                         {term.proofs.map((proof) => (
                             <a key={proof.ulid} href={proof.url} className="text-primary inline-flex items-center gap-1 font-medium hover:underline">
-                                <Paperclip className="size-3.5" aria-hidden="true" />
+                                <PaperclipIcon className="size-3.5" aria-hidden="true" />
                                 {proof.original_name}
                             </a>
                         ))}
@@ -317,13 +306,13 @@ function TermItem({
             </div>
             {!paid && !cancelled && canMarkPaid && (
                 <Button size="sm" className="self-start" onClick={onMarkPaid}>
-                    <BadgeCheck />
+                    <SealCheckIcon />
                     Tandai dibayar
                 </Button>
             )}
             {paid && canRevert && (
                 <Button size="sm" variant="ghost" className="self-start" onClick={onRevert}>
-                    <Undo2 />
+                    <ArrowUUpLeftIcon />
                     Koreksi
                 </Button>
             )}
@@ -336,8 +325,6 @@ function BankCard({ request }: { request: PaymentRequestDetail }) {
     return (
         <SectionCard
             title="Rekening tujuan"
-            icon={Landmark}
-            tone="emerald"
             description={bank.masked ? 'Nomor rekening disamarkan untuk role Anda.' : 'Disimpan saat pengajuan dibuat.'}
         >
             <dl className="flex flex-col gap-3">
@@ -364,7 +351,7 @@ function BankField({ label, children }: { label: string; children: ReactNode }) 
 function FileRow({ file, label, action }: { file: PaymentFile; label?: string; action?: ReactNode }) {
     return (
         <li className="border-outline-variant flex items-center gap-3 rounded-xl border px-4 py-2.5">
-            <FileText className="text-on-surface-variant size-5 shrink-0" aria-hidden="true" />
+            <FileTextIcon className="text-on-surface-variant size-5 shrink-0" aria-hidden="true" />
             <div className="min-w-0 flex-1">
                 <p className="text-title-sm text-on-surface truncate">{file.original_name}</p>
                 <p className="text-body-sm text-on-surface-variant">
@@ -374,7 +361,7 @@ function FileRow({ file, label, action }: { file: PaymentFile; label?: string; a
             </div>
             <Button variant="ghost" size="icon" asChild>
                 <a href={file.url} aria-label={`Unduh ${file.original_name}`}>
-                    <Download />
+                    <DownloadSimpleIcon />
                 </a>
             </Button>
             {action}
@@ -430,12 +417,7 @@ function DocumentsCard({
     };
 
     return (
-        <SectionCard
-            title="Dokumen pendukung"
-            icon={FileText}
-            tone="amber"
-            description="Invoice, kontrak, atau bukti konten yang diunggah saat pengajuan."
-        >
+        <SectionCard title="Dokumen pendukung" description="Invoice, kontrak, atau bukti konten yang diunggah saat pengajuan.">
             <div className="flex flex-col gap-4">
                 {canManage && required.length > 0 && (
                     <ul className="flex flex-wrap gap-2" aria-label="Dokumen wajib">
@@ -450,9 +432,9 @@ function DocumentsCard({
                                     )}
                                 >
                                     {has ? (
-                                        <CircleCheck className="size-3.5" aria-hidden="true" />
+                                        <CheckCircleIcon className="size-3.5" aria-hidden="true" />
                                     ) : (
-                                        <CircleAlert className="size-3.5" aria-hidden="true" />
+                                        <WarningCircleIcon className="size-3.5" aria-hidden="true" />
                                     )}
                                     {doc.label} wajib
                                 </li>
@@ -478,7 +460,7 @@ function DocumentsCard({
                                             onClick={() => setDeleting(file)}
                                             aria-label={`Hapus ${file.original_name}`}
                                         >
-                                            <Trash2 />
+                                            <TrashIcon />
                                         </Button>
                                     ) : undefined
                                 }
@@ -516,7 +498,7 @@ function DocumentsCard({
                             <InputError message={errors.file} />
                         </div>
                         <Button type="submit" variant="outline" disabled={uploading || data.file === null}>
-                            {uploading ? <LoaderCircle className="animate-spin" /> : <Upload />}
+                            {uploading ? <CircleNotchIcon className="animate-spin" /> : <UploadSimpleIcon />}
                             Unggah
                         </Button>
                     </form>
@@ -552,7 +534,7 @@ function IdentityCard({
 }) {
     const missing = documents.filter((doc) => !doc.file);
     return (
-        <SectionCard title="Identitas talent" icon={IdCard} tone="rose" description="Diambil dari Data Sensitif profil talent.">
+        <SectionCard title="Identitas talent" description="Diambil dari Data Sensitif profil talent.">
             <div className="flex flex-col gap-3">
                 <ul className="flex flex-col gap-2">
                     {documents.map((doc) =>
@@ -563,7 +545,7 @@ function IdentityCard({
                                 key={doc.category.value}
                                 className="border-outline-variant text-body-md text-on-surface-variant flex items-center gap-3 rounded-xl border border-dashed px-4 py-2.5"
                             >
-                                <CircleAlert className="size-5 shrink-0" aria-hidden="true" />
+                                <WarningCircleIcon className="size-5 shrink-0" aria-hidden="true" />
                                 {doc.category.label} belum diunggah
                             </li>
                         ),
@@ -584,7 +566,7 @@ function IdentityCard({
 
 function PublishedContentCard({ deliverables, canOpen }: { deliverables: DeliverableSummary[]; canOpen: boolean }) {
     return (
-        <SectionCard title="Konten tayang" icon={Images} tone="sky" description="Bukti konten dari kerja sama ini untuk verifikasi pembayaran.">
+        <SectionCard title="Konten tayang" description="Bukti konten dari kerja sama ini untuk verifikasi pembayaran.">
             {deliverables.length === 0 ? (
                 <p className="text-body-md text-on-surface-variant">Belum ada konten yang tayang.</p>
             ) : (
@@ -630,7 +612,7 @@ function NotesCard({ requestUlid, notes, canAdd }: { requestUlid: string; notes:
     };
 
     return (
-        <SectionCard title="Catatan Finance" icon={MessageSquareText} tone="amber" description="Catatan internal tentang proses pembayaran.">
+        <SectionCard title="Catatan Finance" description="Catatan internal tentang proses pembayaran.">
             <div className="flex flex-col gap-4">
                 {canAdd && (
                     <form onSubmit={submit} className="flex flex-col gap-2">
@@ -647,7 +629,7 @@ function NotesCard({ requestUlid, notes, canAdd }: { requestUlid: string; notes:
                         />
                         <InputError message={errors.body} />
                         <Button type="submit" size="sm" className="self-end" disabled={processing || data.body.trim() === ''}>
-                            {processing && <LoaderCircle className="animate-spin" />}
+                            {processing && <CircleNotchIcon className="animate-spin" />}
                             Tambah catatan
                         </Button>
                     </form>

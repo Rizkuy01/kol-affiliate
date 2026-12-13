@@ -641,6 +641,8 @@ Notifikasi tampil di ikon lonceng (aplikasi internal dan portal). Notifikasi leb
 | N-13 | Talent mengubah profil/alamat/sosmed | PIC kerja sama aktif, atau semua Admin | Portal talent |
 | N-14 | Konfirmasi terima ditolak | Talent | Tim menolak konfirmasi |
 | N-15 | Link tayang ditolak | Talent | Tim menolak kiriman tayang |
+| N-16 | Error aplikasi baru (atau muncul lagi setelah ditandai selesai) | Pemilik *Pantau sistem* | Otomatis saat error server terjadi |
+| N-17 | Job antrean gagal setelah semua percobaan | Pemilik *Pantau sistem* | Otomatis, paling banyak sekali per jam per jenis job |
 
 Catatan:
 
@@ -655,6 +657,7 @@ Jadwal otomatis (perlu **scheduler** berjalan di server):
 | Setiap hari 07.00 WIB | `app:kirim-pengingat` | N-06, N-07, N-08 |
 | Setiap hari 02.30 WIB | `app:hapus-notifikasi-lama` | Hapus notifikasi > 90 hari |
 | Setiap Minggu 03.00 WIB | `queue:prune-failed --hours=720` | Hapus job gagal > 30 hari (SCH-08) |
+| Setiap Minggu 03.15 WIB | `model:prune` (SystemError) | Hapus error yang selesai > 30 hari atau tidak muncul lagi > 90 hari |
 
 ---
 
@@ -805,6 +808,11 @@ Mengubah batas tidak mengirim ulang pengingat yang sudah terkirim. Pengingat bar
 - **Antrean:** jumlah job yang menunggu dan umur job tertua. Bila ada job menunggu lebih dari 10 menit, muncul peringatan bahwa *queue worker* kemungkinan mati (email dan notifikasi tertunda).
 - **Job gagal:** job yang tetap gagal setelah dicoba ulang otomatis (biasanya email gagal terkirim). Klik untuk melihat error lengkap; tombol *Salin detail* untuk diteruskan ke developer. Halaman ini hanya untuk melihat: coba ulang dilakukan developer di server. Entri lebih dari 30 hari dihapus otomatis.
 - **Info server:** lingkungan, mode debug (peringatan merah bila aktif di production), zona waktu, driver email dan antrean, versi PHP/Laravel.
+- **Error aplikasi:** setiap error server tercatat otomatis, dikelompokkan per sumber, lengkap dengan jumlah kejadian, alamat halaman, pengguna, dan stack trace. Panel ini tampil paling atas bila ada error yang belum ditangani. Setelah developer memperbaiki, klik **Tandai selesai**; bila error yang sama muncul lagi, error dibuka kembali dan pemantau diberi tahu lagi.
+
+**Peringatan masalah sistem.** Pemilik *Pantau sistem* melihat penanda merah "N masalah sistem" di header setiap halaman selama ada error yang belum ditangani atau job gagal dalam 24 jam terakhir. Penanda itu, notifikasi N-16/N-17 di lonceng, dan kartu "Error & job gagal" di dashboard Superadmin semuanya membuka halaman ini (langsung ke detailnya untuk notifikasi).
+
+**Halaman error untuk pengguna.** Bila pengguna membuka halaman tanpa akses (403), alamat yang salah (404), terlalu sering mengirim (429), atau terjadi kesalahan server (500/503), tampil halaman error bergaya aplikasi dengan tombol kembali. Error 500 menampilkan **kode error** (`ERR-…`) yang bisa disalin; kode yang sama tercatat di panel Error aplikasi, sehingga laporan pengguna mudah dicocokkan. Saat mode debug aktif (lingkungan developer), error 500 tetap memakai halaman debug Laravel.
 
 ---
 

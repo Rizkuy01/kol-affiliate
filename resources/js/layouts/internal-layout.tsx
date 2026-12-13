@@ -1,5 +1,5 @@
 import AppLogo from '@/components/app-logo';
-import FlashMessage from '@/components/flash-message';
+import AppToaster from '@/components/app-toaster';
 import InitialsAvatar from '@/components/initials-avatar';
 import { mainNavigation, settingsNavigation } from '@/components/internal/navigation';
 import NotificationBell from '@/components/notifications/notification-bell';
@@ -16,9 +16,9 @@ import {
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { useCan } from '@/hooks/use-can';
 import { cn } from '@/lib/utils';
-import { type AuthenticatedSharedData, type BreadcrumbItem, type NavItem } from '@/types';
+import { type AuthenticatedSharedData, type BreadcrumbItem, type NavItem, type SharedData } from '@/types';
 import { Link, router, usePage } from '@inertiajs/react';
-import { ChevronDown, ChevronRight, LogOut, Menu, UserRound } from 'lucide-react';
+import { CaretDownIcon, CaretRightIcon, ListIcon, SignOutIcon, UserIcon, WarningIcon } from '@phosphor-icons/react';
 import { useEffect, useState, type ReactNode } from 'react';
 
 interface InternalLayoutProps {
@@ -46,7 +46,7 @@ export default function InternalLayout({ children, breadcrumbs = [] }: InternalL
                     <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
                         <SheetTrigger asChild>
                             <Button variant="ghost" size="icon-sm" className="lg:hidden" aria-label="Buka menu">
-                                <Menu className="size-5" />
+                                <ListIcon className="size-5" />
                             </Button>
                         </SheetTrigger>
                         <SheetContent side="left" className="bg-surface flex w-72 flex-col px-3 py-5">
@@ -59,13 +59,14 @@ export default function InternalLayout({ children, breadcrumbs = [] }: InternalL
                     <Breadcrumbs items={breadcrumbs} />
 
                     <div className="ml-auto flex items-center gap-1">
+                        <SystemAlertLink />
                         <NotificationBell area="internal" />
                         <UserMenu />
                     </div>
                 </header>
 
                 <main className="mx-auto flex w-full max-w-[1320px] flex-1 flex-col gap-6 px-4 pt-2 pb-10 md:px-8 lg:pl-2">
-                    <FlashMessage />
+                    <AppToaster />
                     {children}
                 </main>
             </div>
@@ -112,8 +113,36 @@ function SidebarContent() {
     );
 }
 
+/**
+ * Penanda masalah sistem untuk pemantau (`system.jobs.view`): langsung menuju Pengaturan → Sistem.
+ * Tampil hanya bila ada error belum ditangani atau job gagal dalam 24 jam.
+ */
+function SystemAlertLink() {
+    const { systemAlert } = usePage<SharedData>().props;
+    if (!systemAlert) return null;
+
+    const total = systemAlert.errors + systemAlert.failedJobs;
+    const parts = [
+        systemAlert.errors > 0 && `${systemAlert.errors} error belum ditangani`,
+        systemAlert.failedJobs > 0 && `${systemAlert.failedJobs} job gagal (24 jam)`,
+    ].filter(Boolean);
+
+    return (
+        <Link
+            href={route('internal.pengaturan.sistem')}
+            title={parts.join(', ')}
+            aria-label={`Masalah sistem: ${parts.join(', ')}`}
+            className="bg-error-container text-on-error-container text-label-md hover:bg-error-container/80 focus-visible:ring-ring mr-1 inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 transition-colors focus-visible:ring-2 focus-visible:outline-none"
+        >
+            <WarningIcon weight="fill" className="size-4" aria-hidden="true" />
+            <span className="tabular">{total}</span>
+            <span className="hidden sm:inline">masalah sistem</span>
+        </Link>
+    );
+}
+
 function SectionLabel({ children }: { children: ReactNode }) {
-    return <p className="text-label-sm text-outline px-2.5 pb-1.5 tracking-wider uppercase">{children}</p>;
+    return <p className="text-label-md text-on-surface-variant px-2.5 pb-1.5">{children}</p>;
 }
 
 /** Gaya item menu: aktif tampil sebagai "kartu" putih di atas latar abu. */
@@ -138,9 +167,9 @@ function NavGroup({ item }: { item: NavItem }) {
     return (
         <Collapsible open={open} onOpenChange={setOpen}>
             <CollapsibleTrigger className={navItemClass(false)}>
-                <Icon className={cn('size-[18px]', isActive && 'text-primary')} aria-hidden="true" />
+                <Icon weight={isActive ? 'fill' : 'regular'} className={cn('size-[18px]', isActive && 'text-primary')} aria-hidden="true" />
                 <span className={cn('flex-1 text-left', isActive && 'text-on-surface')}>{item.title}</span>
-                <ChevronDown className={cn('size-4 transition-transform duration-200', open && 'rotate-180')} aria-hidden="true" />
+                <CaretDownIcon className={cn('size-4 transition-transform duration-200', open && 'rotate-180')} aria-hidden="true" />
             </CollapsibleTrigger>
             <CollapsibleContent className="overflow-hidden">
                 <ul className="border-outline-variant mt-0.5 mb-1 ml-[19px] flex flex-col gap-0.5 border-l pl-2.5">
@@ -178,7 +207,7 @@ function NavSingle({ item }: { item: NavItem }) {
 
     return (
         <Link href={route(item.routeName)} aria-current={isActive ? 'page' : undefined} className={navItemClass(isActive)}>
-            <Icon className={cn('size-[18px]', isActive && 'text-primary')} aria-hidden="true" />
+            <Icon weight={isActive ? 'fill' : 'regular'} className={cn('size-[18px]', isActive && 'text-primary')} aria-hidden="true" />
             {item.title}
         </Link>
     );
@@ -203,7 +232,7 @@ function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
                                     {item.title}
                                 </span>
                             )}
-                            {!last && <ChevronRight className="size-4 shrink-0" aria-hidden="true" />}
+                            {!last && <CaretRightIcon className="size-4 shrink-0" aria-hidden="true" />}
                         </li>
                     );
                 })}
@@ -227,7 +256,7 @@ function UserMenu() {
                         <span className="text-title-sm text-on-surface block leading-none">{auth.user.name}</span>
                         <span className="text-body-sm text-on-surface-variant mt-0.5 block">{auth.user.role_label}</span>
                     </span>
-                    <ChevronDown className="text-on-surface-variant size-4" aria-hidden="true" />
+                    <CaretDownIcon className="text-on-surface-variant size-4" aria-hidden="true" />
                 </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-60">
@@ -238,14 +267,14 @@ function UserMenu() {
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
                     <Link href={route('internal.akun.edit')} className="w-full cursor-pointer">
-                        <UserRound className="mr-2 size-4" />
+                        <UserIcon className="mr-2 size-4" />
                         Akun saya
                     </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
                     <Link href={route('logout')} method="post" as="button" className="w-full cursor-pointer">
-                        <LogOut className="mr-2 size-4" />
+                        <SignOutIcon className="mr-2 size-4" />
                         Keluar
                     </Link>
                 </DropdownMenuItem>

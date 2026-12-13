@@ -3,7 +3,7 @@ import { formatPercent, NameCell, ReportTablePanel } from '@/components/internal
 import StatCard from '@/components/stat-card';
 import { Badge, type BadgeProps } from '@/components/ui/badge';
 import { formatDate, formatNumber, formatRupiah } from '@/lib/format';
-import { FileVideo, HandCoins, Megaphone, Wallet } from 'lucide-react';
+import { MegaphoneIcon } from '@phosphor-icons/react';
 
 interface Row {
     ulid: string;
@@ -66,31 +66,26 @@ export default function CampaignReport({ stats, rows, ...page }: Props) {
         >
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <StatCard
-                    icon={Megaphone}
                     label="Campaign"
                     value={stats.campaigns}
                     hint={`${formatNumber(stats.active)} aktif · ${formatNumber(stats.collaborations)} kerja sama`}
                 />
-                <StatCard icon={Wallet} label="Nilai barter" value={formatRupiah(stats.barter_value)} tone="emerald" />
+                <StatCard label="Nilai barter" value={formatRupiah(stats.barter_value)} />
                 <StatCard
-                    icon={HandCoins}
                     label="Pembayaran diajukan"
                     value={formatRupiah(stats.payment_amount)}
-                    tone="amber"
                     hint={`${formatRupiah(stats.paid_amount)} sudah dibayar`}
                 />
                 <StatCard
-                    icon={FileVideo}
                     label="Progres konten"
                     value={formatPercent(stats.progress)}
-                    tone="sky"
                     hint={`${formatNumber(stats.published)} dari ${formatNumber(stats.deliverables)} konten tayang`}
                 />
             </div>
 
             <ReportTablePanel
                 title="Per campaign"
-                icon={Megaphone}
+                icon={MegaphoneIcon}
                 rows={rows}
                 rowKey={(r) => r.ulid}
                 rowHref={(r) => r.href}

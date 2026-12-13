@@ -1,5 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
-import { LinkIcon } from 'lucide-react';
+import { LinkIcon } from '@phosphor-icons/react';
 
 import { Button } from '@/components/ui/button';
 import GuestLayout from '@/layouts/guest-layout';

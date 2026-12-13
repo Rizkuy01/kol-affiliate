@@ -2,7 +2,7 @@ import { useCopy } from '@/components/internal/shipment/awb-link';
 import SectionCard from '@/components/section-card';
 import { Button } from '@/components/ui/button';
 import { type ShipmentTracking } from '@/types/shipment';
-import { Check, Copy, ExternalLink, PackageSearch } from 'lucide-react';
+import { ArrowSquareOutIcon, CheckIcon, CopyIcon } from '@phosphor-icons/react';
 
 type Props = {
     courier: string | null;
@@ -19,7 +19,7 @@ export default function TrackingCard({ courier, awb, tracking }: Props) {
     const site = courier ?? 'ekspedisi';
 
     return (
-        <SectionCard title="Cek resi" icon={PackageSearch} tone="primary" description="Perjalanan paket dilihat langsung di situs resmi ekspedisi.">
+        <SectionCard title="Cek resi" description="Perjalanan paket dilihat langsung di situs resmi ekspedisi.">
             {!awb ? (
                 <p className="border-outline-variant text-body-md text-on-surface-variant rounded-xl border border-dashed px-4 py-6 text-center">
                     Nomor resi belum diisi. Resi wajib diisi saat status diubah ke Dalam pengiriman.
@@ -32,7 +32,7 @@ export default function TrackingCard({ courier, awb, tracking }: Props) {
                             <p className="text-title-md text-on-surface font-mono break-all">{awb}</p>
                         </div>
                         <Button type="button" variant="outline" size="sm" onClick={copy} aria-label={`Salin nomor resi ${awb}`}>
-                            {copied ? <Check className="text-success" /> : <Copy />}
+                            {copied ? <CheckIcon className="text-success" /> : <CopyIcon />}
                             {copied ? 'Disalin' : 'Salin'}
                         </Button>
                     </div>
@@ -41,7 +41,7 @@ export default function TrackingCard({ courier, awb, tracking }: Props) {
                         <>
                             <Button asChild size="lg" className="w-full">
                                 <a href={tracking.url} target="_blank" rel="noopener noreferrer" onClick={tracking.direct ? undefined : copy}>
-                                    <ExternalLink />
+                                    <ArrowSquareOutIcon />
                                     Buka situs {site}
                                     <span className="sr-only">(tab baru)</span>
                                 </a>

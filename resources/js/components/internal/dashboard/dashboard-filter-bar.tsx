@@ -4,7 +4,7 @@ import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { type Option } from '@/types';
 import { router } from '@inertiajs/react';
-import { RotateCcw } from 'lucide-react';
+import { ArrowCounterClockwiseIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 
 export interface DashboardFilterValues {
@@ -148,7 +148,7 @@ export default function DashboardFilterBar({
                     }}
                     className="text-label-md text-primary hover:text-primary-strong inline-flex items-center gap-1.5 self-start md:self-center"
                 >
-                    <RotateCcw className="size-3.5" aria-hidden="true" />
+                    <ArrowCounterClockwiseIcon className="size-3.5" aria-hidden="true" />
                     Atur ulang
                 </button>
             )}

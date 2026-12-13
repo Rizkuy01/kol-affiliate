@@ -2,23 +2,23 @@ import { formatDateTime } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { type ActivityEntry } from '@/types';
 import {
-    ArrowRight,
-    ChevronRight,
-    FileDown,
-    FileUp,
-    FileX,
-    History,
-    KeyRound,
-    LockKeyhole,
-    LogIn,
-    LogOut,
-    PencilLine,
-    Plus,
-    Send,
-    ShieldAlert,
-    Trash2,
-    UserCheck,
-} from 'lucide-react';
+    ArrowRightIcon,
+    CaretRightIcon,
+    ClockCounterClockwiseIcon,
+    FileArrowDownIcon,
+    FileArrowUpIcon,
+    FileXIcon,
+    KeyIcon,
+    LockKeyIcon,
+    PaperPlaneTiltIcon,
+    PencilSimpleLineIcon,
+    PlusIcon,
+    ShieldWarningIcon,
+    SignInIcon,
+    SignOutIcon,
+    TrashIcon,
+    UserCheckIcon,
+} from '@phosphor-icons/react';
 
 interface ActivityTimelineProps {
     activities: ActivityEntry[];
@@ -26,31 +26,31 @@ interface ActivityTimelineProps {
 }
 
 const ICONS = {
-    created: Plus,
-    updated: PencilLine,
-    deleted: Trash2,
-    login: LogIn,
-    logout: LogOut,
-    login_failed: ShieldAlert,
-    password_changed: KeyRound,
-    password_reset: KeyRound,
-    invitation_sent: Send,
-    portal_activated: UserCheck,
-    document_uploaded: FileUp,
-    document_downloaded: FileDown,
-    document_deleted: FileX,
+    created: PlusIcon,
+    updated: PencilSimpleLineIcon,
+    deleted: TrashIcon,
+    login: SignInIcon,
+    logout: SignOutIcon,
+    login_failed: ShieldWarningIcon,
+    password_changed: KeyIcon,
+    password_reset: KeyIcon,
+    invitation_sent: PaperPlaneTiltIcon,
+    portal_activated: UserCheckIcon,
+    document_uploaded: FileArrowUpIcon,
+    document_downloaded: FileArrowDownIcon,
+    document_deleted: FileXIcon,
 } as const;
 
 const TONES: Record<string, string> = {
-    created: 'bg-emerald-soft text-on-emerald-soft',
-    updated: 'bg-sky-soft text-on-sky-soft',
+    created: 'bg-success-container text-on-success-container',
+    updated: 'bg-primary-soft text-on-primary-soft',
     deleted: 'bg-error-container text-on-error-container',
     login_failed: 'bg-error-container text-on-error-container',
     login: 'bg-primary-soft text-on-primary-soft',
-    invitation_sent: 'bg-violet-soft text-on-violet-soft',
-    portal_activated: 'bg-violet-soft text-on-violet-soft',
-    password_changed: 'bg-amber-soft text-on-amber-soft',
-    password_reset: 'bg-amber-soft text-on-amber-soft',
+    invitation_sent: 'bg-surface-container text-on-surface-variant',
+    portal_activated: 'bg-surface-container text-on-surface-variant',
+    password_changed: 'bg-warning-container text-on-warning-container',
+    password_reset: 'bg-warning-container text-on-warning-container',
 };
 
 /**
@@ -61,7 +61,7 @@ export default function ActivityTimeline({ activities, emptyText = 'Belum ada ri
     if (activities.length === 0) {
         return (
             <div className="text-on-surface-variant flex flex-col items-center gap-2 py-10 text-center">
-                <History className="size-6" aria-hidden="true" />
+                <ClockCounterClockwiseIcon className="size-6" aria-hidden="true" />
                 <p className="text-body-md">{emptyText}</p>
             </div>
         );
@@ -70,7 +70,7 @@ export default function ActivityTimeline({ activities, emptyText = 'Belum ada ri
     return (
         <ol className="flex flex-col">
             {activities.map((activity, index) => {
-                const Icon = ICONS[activity.event as keyof typeof ICONS] ?? History;
+                const Icon = ICONS[activity.event as keyof typeof ICONS] ?? ClockCounterClockwiseIcon;
                 const isLast = index === activities.length - 1;
                 const hasDetails = activity.changes.length > 0 || activity.sensitive.length > 0;
 
@@ -110,7 +110,7 @@ export default function ActivityTimeline({ activities, emptyText = 'Belum ada ri
                                 (activity.event === 'created' ? (
                                     <details className="group mt-1.5">
                                         <summary className="text-label-md text-primary inline-flex cursor-pointer list-none items-center gap-1 select-none hover:underline [&::-webkit-details-marker]:hidden">
-                                            <ChevronRight className="size-3.5 transition-transform group-open:rotate-90" aria-hidden="true" />
+                                            <CaretRightIcon className="size-3.5 transition-transform group-open:rotate-90" aria-hidden="true" />
                                             Lihat data awal
                                         </summary>
                                         <ChangeList activity={activity} />
@@ -136,7 +136,7 @@ function ChangeList({ activity }: { activity: ActivityEntry }) {
                         {activity.event === 'updated' && (
                             <>
                                 <span className="text-on-surface-variant line-through">{change.old ?? '—'}</span>
-                                <ArrowRight className="text-on-surface-variant size-3.5 shrink-0" aria-label="menjadi" />
+                                <ArrowRightIcon className="text-on-surface-variant size-3.5 shrink-0" aria-label="menjadi" />
                             </>
                         )}
                         <span>{change.new ?? '—'}</span>
@@ -145,7 +145,7 @@ function ChangeList({ activity }: { activity: ActivityEntry }) {
             ))}
             {activity.sensitive.map((group) => (
                 <div key={group} className="text-on-surface-variant flex items-center gap-1.5">
-                    <LockKeyhole className="size-3.5 shrink-0" aria-hidden="true" />
+                    <LockKeyIcon className="size-3.5 shrink-0" aria-hidden="true" />
                     <span>{group} diubah (nilai tidak dicatat)</span>
                 </div>
             ))}

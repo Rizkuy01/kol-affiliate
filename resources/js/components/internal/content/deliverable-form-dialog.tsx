@@ -7,7 +7,7 @@ import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
 import { type DeliverableDetail, type DeliverableFormOptions } from '@/types/content';
 import { useForm } from '@inertiajs/react';
-import { LoaderCircle } from 'lucide-react';
+import { CircleNotchIcon } from '@phosphor-icons/react';
 import { type FormEventHandler, useEffect, useMemo } from 'react';
 
 type Props = {
@@ -252,7 +252,7 @@ export default function DeliverableFormDialog({ open, onClose, options, collabor
                         Batal
                     </Button>
                     <Button type="submit" form="deliverable-form" disabled={processing}>
-                        {processing && <LoaderCircle className="animate-spin" />}
+                        {processing && <CircleNotchIcon className="animate-spin" />}
                         {isEdit ? 'Simpan perubahan' : quantity > 1 ? `Tambah ${quantity} konten` : 'Tambah konten'}
                     </Button>
                 </DialogFooter>

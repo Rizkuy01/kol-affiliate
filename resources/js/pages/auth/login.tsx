@@ -1,5 +1,5 @@
 import { Head, useForm } from '@inertiajs/react';
-import { LoaderCircle } from 'lucide-react';
+import { CircleNotchIcon } from '@phosphor-icons/react';
 import { FormEventHandler } from 'react';
 
 import InputError from '@/components/input-error';
@@ -93,7 +93,7 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                 </div>
 
                 <Button type="submit" className="mt-2 w-full" disabled={processing}>
-                    {processing && <LoaderCircle className="animate-spin" />}
+                    {processing && <CircleNotchIcon className="animate-spin" />}
                     Masuk
                 </Button>
             </form>

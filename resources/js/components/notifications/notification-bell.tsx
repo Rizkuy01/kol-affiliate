@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 import { type SharedData } from '@/types';
 import { type AppNotification, type NotificationArea } from '@/types/notification';
 import { Link, router, usePage } from '@inertiajs/react';
-import { Bell, CheckCheck, LoaderCircle } from 'lucide-react';
+import { BellIcon, ChecksIcon, CircleNotchIcon } from '@phosphor-icons/react';
 import { useCallback, useEffect, useState } from 'react';
 
 /** FR-NTF-02: polling 60 detik, hanya saat tab browser aktif. */
@@ -74,7 +74,7 @@ export default function NotificationBell({ area, className }: { area: Notificati
         <DropdownMenu open={open} onOpenChange={onOpenChange}>
             <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon" className={cn('text-on-surface-variant relative', className)} aria-label={label}>
-                    <Bell className="size-5" />
+                    <BellIcon className="size-5" />
                     {unread > 0 && (
                         <span className="bg-error ring-surface absolute top-0.5 right-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[10px] leading-none font-semibold text-white tabular-nums ring-2">
                             {unread > 99 ? '99+' : unread}
@@ -92,7 +92,7 @@ export default function NotificationBell({ area, className }: { area: Notificati
                     </p>
                     {unread > 0 && (
                         <Button variant="ghost" size="sm" className="text-primary h-8 px-2" onClick={markAll}>
-                            <CheckCheck />
+                            <ChecksIcon />
                             Tandai semua dibaca
                         </Button>
                     )}
@@ -100,7 +100,7 @@ export default function NotificationBell({ area, className }: { area: Notificati
                 <div className="max-h-[min(28rem,70vh)] overflow-y-auto p-1.5">
                     {loading ? (
                         <div className="text-on-surface-variant flex justify-center py-8">
-                            <LoaderCircle className="size-5 animate-spin" aria-label="Memuat notifikasi" />
+                            <CircleNotchIcon className="size-5 animate-spin" aria-label="Memuat notifikasi" />
                         </div>
                     ) : items && items.length > 0 ? (
                         <ul className="flex flex-col gap-1">

@@ -3,7 +3,7 @@ import { ReasonDialog } from '@/components/internal/payment/payment-dialogs';
 import { Button } from '@/components/ui/button';
 import { formatDate, formatDateTime } from '@/lib/format';
 import { router, usePage } from '@inertiajs/react';
-import { Check, ExternalLink, FileVideo, Link2, LoaderCircle, X } from 'lucide-react';
+import { ArrowSquareOutIcon, CheckIcon, CircleNotchIcon, FileVideoIcon, LinkSimpleIcon, XIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 
 export interface PendingSubmission {
@@ -57,7 +57,7 @@ export default function SubmissionCard({
     const [rejecting, setRejecting] = useState(false);
     const error = usePage().props.errors?.submission as string | undefined;
     const params = [deliverableUlid, submission.id];
-    const Icon = submission.type === 'draft' ? FileVideo : Link2;
+    const Icon = submission.type === 'draft' ? FileVideoIcon : LinkSimpleIcon;
 
     const accept = () => {
         setAccepting(true);
@@ -95,7 +95,7 @@ export default function SubmissionCard({
                             className="text-body-md text-primary inline-flex max-w-full items-center gap-1.5 underline-offset-2 hover:underline"
                         >
                             <span className="truncate">{submission.url}</span>
-                            <ExternalLink className="size-3.5 shrink-0" aria-hidden="true" />
+                            <ArrowSquareOutIcon className="size-3.5 shrink-0" aria-hidden="true" />
                         </a>
                     </dd>
                 </div>
@@ -120,12 +120,12 @@ export default function SubmissionCard({
                 <div className="flex flex-col gap-2 sm:flex-row">
                     {submission.can_accept && (
                         <Button onClick={accept} disabled={accepting}>
-                            {accepting ? <LoaderCircle className="animate-spin" /> : <Check />}
+                            {accepting ? <CircleNotchIcon className="animate-spin" /> : <CheckIcon />}
                             {copy.accept}
                         </Button>
                     )}
                     <Button variant="outline" onClick={() => setRejecting(true)} disabled={accepting}>
-                        <X />
+                        <XIcon />
                         {copy.reject}
                     </Button>
                 </div>

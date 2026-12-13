@@ -14,7 +14,7 @@ import { formatNumber, formatRupiah } from '@/lib/format';
 import { type Collaboration } from '@/types/collaboration';
 import { type ProductAllocation, type ProductOption } from '@/types/product';
 import { Link, router, useForm } from '@inertiajs/react';
-import { LoaderCircle, Package, Pencil, Plus, Trash2 } from 'lucide-react';
+import { CircleNotchIcon, PencilSimpleIcon, PlusIcon, TrashIcon } from '@phosphor-icons/react';
 import { type FormEventHandler, useEffect, useState } from 'react';
 
 interface Props {
@@ -48,13 +48,11 @@ export default function ProductsTab({ collaboration, allocations, productOptions
     return (
         <SectionCard
             title="Produk"
-            icon={Package}
-            tone="primary"
             description="Produk barter untuk talent. Nilai per unit tersimpan saat dialokasikan dan tidak ikut berubah bila harga produk berubah."
             action={
                 canManage && (
                     <Button size="sm" onClick={() => setDialog({ allocation: null })} disabled={productOptions.length === 0}>
-                        <Plus />
+                        <PlusIcon />
                         Tambah produk
                     </Button>
                 )
@@ -78,7 +76,7 @@ export default function ProductsTab({ collaboration, allocations, productOptions
                     <div className="overflow-x-auto">
                         <table className="w-full min-w-[620px] text-left">
                             <thead className="bg-surface-container-low/60 border-outline-variant border-b">
-                                <tr className="text-label-sm text-outline tracking-wider uppercase">
+                                <tr className="text-label-md text-on-surface-variant">
                                     <th scope="col" className="px-4 py-3">
                                         Produk
                                     </th>
@@ -152,7 +150,7 @@ export default function ProductsTab({ collaboration, allocations, productOptions
                                                     aria-label={`Ubah ${allocation.product.name}`}
                                                     onClick={() => setDialog({ allocation })}
                                                 >
-                                                    <Pencil />
+                                                    <PencilSimpleIcon />
                                                 </Button>
                                                 <Button
                                                     variant="ghost"
@@ -163,7 +161,7 @@ export default function ProductsTab({ collaboration, allocations, productOptions
                                                     title={allocation.shipped_quantity > 0 ? 'Sudah masuk pengiriman' : undefined}
                                                     onClick={() => setDeleting(allocation)}
                                                 >
-                                                    <Trash2 />
+                                                    <TrashIcon />
                                                 </Button>
                                             </td>
                                         )}
@@ -376,7 +374,7 @@ function AllocationDialog({
                         Batal
                     </Button>
                     <Button type="submit" form="allocation-form" disabled={processing || (!isEdit && data.product_id === '')}>
-                        {processing && <LoaderCircle className="animate-spin" />}
+                        {processing && <CircleNotchIcon className="animate-spin" />}
                         {isEdit ? 'Simpan perubahan' : 'Tambah produk'}
                     </Button>
                 </DialogFooter>

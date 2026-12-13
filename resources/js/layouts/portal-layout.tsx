@@ -1,5 +1,5 @@
 import AppLogoIcon from '@/components/app-logo-icon';
-import FlashMessage from '@/components/flash-message';
+import AppToaster from '@/components/app-toaster';
 import InitialsAvatar from '@/components/initials-avatar';
 import NotificationBell from '@/components/notifications/notification-bell';
 import {
@@ -13,23 +13,23 @@ import {
 import { cn } from '@/lib/utils';
 import { type AuthenticatedSharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-import { ArrowLeft, Handshake, House, LogOut, UserRound, Video, Wallet, type LucideIcon } from 'lucide-react';
+import { ArrowLeftIcon, HandshakeIcon, HouseIcon, type Icon, SignOutIcon, UserIcon, VideoCameraIcon, WalletIcon } from '@phosphor-icons/react';
 import { type ReactNode } from 'react';
 
 interface PortalNavItem {
     title: string;
     routeName: string;
     active: string;
-    icon: LucideIcon;
+    icon: Icon;
 }
 
 /** Navigasi bawah Portal Talent (FR-PTL-02, SRS §6.2). */
 const portalNavigation: PortalNavItem[] = [
-    { title: 'Beranda', routeName: 'portal.home', active: 'portal.home', icon: House },
-    { title: 'Kerja Sama', routeName: 'portal.kerja-sama', active: 'portal.kerja-sama*', icon: Handshake },
-    { title: 'Konten', routeName: 'portal.konten', active: 'portal.konten*', icon: Video },
-    { title: 'Pembayaran', routeName: 'portal.pembayaran', active: 'portal.pembayaran*', icon: Wallet },
-    { title: 'Profil', routeName: 'portal.profil', active: 'portal.profil*', icon: UserRound },
+    { title: 'Beranda', routeName: 'portal.home', active: 'portal.home', icon: HouseIcon },
+    { title: 'Kerja Sama', routeName: 'portal.kerja-sama', active: 'portal.kerja-sama*', icon: HandshakeIcon },
+    { title: 'Konten', routeName: 'portal.konten', active: 'portal.konten*', icon: VideoCameraIcon },
+    { title: 'Pembayaran', routeName: 'portal.pembayaran', active: 'portal.pembayaran*', icon: WalletIcon },
+    { title: 'Profil', routeName: 'portal.profil', active: 'portal.profil*', icon: UserIcon },
 ];
 
 /** Layout Portal Talent (`/portal`), mobile-first (SRS §3.3, BR-TPL-10). */
@@ -45,7 +45,7 @@ export default function PortalLayout({ children, title, back }: { children: Reac
                             className="text-on-surface hover:bg-surface-container -ml-2 flex size-11 items-center justify-center rounded-full"
                             aria-label="Kembali"
                         >
-                            <ArrowLeft className="size-5" aria-hidden="true" />
+                            <ArrowLeftIcon className="size-5" aria-hidden="true" />
                         </Link>
                     ) : (
                         <Link href={route('portal.home')} className="flex items-center gap-2.5" aria-label="Beranda">
@@ -59,13 +59,13 @@ export default function PortalLayout({ children, title, back }: { children: Reac
             </header>
 
             <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 px-4 pt-4 pb-24">
-                <FlashMessage />
+                <AppToaster position="top-center" />
                 {children}
             </main>
 
             <nav
                 aria-label="Navigasi portal"
-                className="bg-surface-container-lowest/90 border-outline-variant/70 fixed inset-x-0 bottom-0 z-20 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur-md"
+                className="bg-surface-container-lowest border-outline-variant fixed inset-x-0 bottom-0 z-20 border-t pb-[env(safe-area-inset-bottom)]"
             >
                 <ul className="mx-auto flex max-w-2xl">
                     {portalNavigation.map((item) => {
@@ -87,7 +87,7 @@ export default function PortalLayout({ children, title, back }: { children: Reac
                                             isActive && 'bg-primary-soft text-on-primary-soft',
                                         )}
                                     >
-                                        <Icon className="size-5" aria-hidden="true" />
+                                        <Icon weight={isActive ? 'fill' : 'regular'} className="size-5" aria-hidden="true" />
                                     </span>
                                     {item.title}
                                 </Link>
@@ -122,7 +122,7 @@ function PortalUserMenu() {
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
                     <Link href={route('logout')} method="post" as="button" className="min-h-11 w-full cursor-pointer">
-                        <LogOut className="mr-2 size-4" />
+                        <SignOutIcon className="mr-2 size-4" />
                         Keluar
                     </Link>
                 </DropdownMenuItem>

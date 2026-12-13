@@ -224,6 +224,9 @@ Route::prefix('app')
             Route::put('sistem', [SystemController::class, 'update'])
                 ->middleware(['permission:settings.manage', 'throttle:20,1'])
                 ->name('sistem.update');
+            Route::patch('sistem/error/{error}/selesai', [SystemController::class, 'resolveError'])
+                ->middleware(['permission:system.jobs.view', 'throttle:60,1'])
+                ->name('sistem.error.selesai');
 
             // Master data (FR-SET-02): dibaca `master.view`, diubah `settings.manage`
             Route::prefix('master')->name('master.')->group(function () {

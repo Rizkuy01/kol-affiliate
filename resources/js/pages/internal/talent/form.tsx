@@ -13,7 +13,7 @@ import { cn } from '@/lib/utils';
 import { type Option } from '@/types';
 import { type TalentDetail } from '@/types/talent';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { AtSign, LoaderCircle, Lock, MapPin, NotebookPen, Plus, Trash2, TriangleAlert, UserRound } from 'lucide-react';
+import { CircleNotchIcon, LockIcon, MapPinIcon, PlusIcon, TrashIcon, WarningIcon } from '@phosphor-icons/react';
 import { FormEventHandler, type ComponentProps } from 'react';
 
 interface Props {
@@ -185,7 +185,7 @@ export default function TalentFormPage({ talent, statuses, niches, platforms }: 
                         role="alert"
                         className="bg-warning-container text-on-warning-container flex flex-col gap-3 rounded-lg p-4 sm:flex-row sm:items-start"
                     >
-                        <TriangleAlert className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+                        <WarningIcon className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
                         <div className="flex-1">
                             <p className="text-title-sm">Periksa kemungkinan data ganda</p>
                             <p className="text-body-md mt-1">{fieldError('duplicate')}</p>
@@ -197,7 +197,7 @@ export default function TalentFormPage({ talent, statuses, niches, platforms }: 
                     </div>
                 )}
 
-                <FormSection title="Data dasar" icon={UserRound} description="Identitas, kontak, dan kategori talent.">
+                <FormSection title="Data dasar" description="Identitas, kontak, dan kategori talent.">
                     <FormField id="name" label="Nama" error={fieldError('name')}>
                         <Input
                             id="name"
@@ -296,8 +296,6 @@ export default function TalentFormPage({ talent, statuses, niches, platforms }: 
 
                 <FormSection
                     title="Akun sosial media"
-                    icon={AtSign}
-                    tone="violet"
                     action={
                         <Button
                             type="button"
@@ -305,7 +303,7 @@ export default function TalentFormPage({ talent, statuses, niches, platforms }: 
                             size="sm"
                             onClick={() => setData('social_accounts', [...data.social_accounts, emptyAccount()])}
                         >
-                            <Plus />
+                            <PlusIcon />
                             Tambah akun
                         </Button>
                     }
@@ -392,7 +390,7 @@ export default function TalentFormPage({ talent, statuses, niches, platforms }: 
                                                     )
                                                 }
                                             >
-                                                <Trash2 />
+                                                <TrashIcon />
                                                 Hapus
                                             </Button>
                                         </div>
@@ -405,8 +403,6 @@ export default function TalentFormPage({ talent, statuses, niches, platforms }: 
 
                 <FormSection
                     title="Alamat pengiriman"
-                    icon={MapPin}
-                    tone="amber"
                     action={
                         <Button
                             type="button"
@@ -414,7 +410,7 @@ export default function TalentFormPage({ talent, statuses, niches, platforms }: 
                             size="sm"
                             onClick={() => setData('addresses', [...data.addresses, emptyAddress(data.addresses.length === 0)])}
                         >
-                            <Plus />
+                            <PlusIcon />
                             Tambah alamat
                         </Button>
                     }
@@ -439,7 +435,7 @@ export default function TalentFormPage({ talent, statuses, niches, platforms }: 
                                                     checked={address.is_primary}
                                                     onChange={() => setPrimaryAddress(index)}
                                                 />
-                                                <MapPin className="text-on-surface-variant size-4" aria-hidden="true" />
+                                                <MapPinIcon className="text-on-surface-variant size-4" aria-hidden="true" />
                                                 {address.is_primary ? 'Alamat utama' : 'Jadikan alamat utama'}
                                             </label>
                                             <Button
@@ -449,7 +445,7 @@ export default function TalentFormPage({ talent, statuses, niches, platforms }: 
                                                 className="text-error hover:text-error"
                                                 onClick={() => removeAddress(index)}
                                             >
-                                                <Trash2 />
+                                                <TrashIcon />
                                                 Hapus
                                             </Button>
                                         </div>
@@ -543,7 +539,7 @@ export default function TalentFormPage({ talent, statuses, niches, platforms }: 
                     )}
                 </FormSection>
 
-                <FormSection title="Catatan internal" icon={NotebookPen} tone="neutral">
+                <FormSection title="Catatan internal">
                     <FormField
                         id="internal_notes"
                         label="Catatan"
@@ -551,7 +547,7 @@ export default function TalentFormPage({ talent, statuses, niches, platforms }: 
                         error={fieldError('internal_notes')}
                         hint={
                             <span className="inline-flex items-center gap-1">
-                                <Lock className="size-3.5" aria-hidden="true" />
+                                <LockIcon className="size-3.5" aria-hidden="true" />
                                 Hanya untuk tim internal; tidak pernah tampil di Portal Talent.
                             </span>
                         }
@@ -562,7 +558,7 @@ export default function TalentFormPage({ talent, statuses, niches, platforms }: 
 
                 <div className="flex flex-wrap gap-2">
                     <Button type="submit" disabled={processing}>
-                        {processing && <LoaderCircle className="animate-spin" />}
+                        {processing && <CircleNotchIcon className="animate-spin" />}
                         {isEdit ? 'Simpan perubahan' : 'Simpan talent'}
                     </Button>
                     <Button variant="outline" asChild>

@@ -4,7 +4,7 @@ import { formatDate, formatRupiah } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { type PaymentRequestSummary } from '@/types/payment';
 import { Link } from '@inertiajs/react';
-import { ChevronRight } from 'lucide-react';
+import { CaretRightIcon } from '@phosphor-icons/react';
 
 type Props = {
     requests: PaymentRequestSummary[];
@@ -46,7 +46,7 @@ export default function PaymentRequestList({ requests, showCollaboration = false
             <div className="hidden overflow-x-auto md:block">
                 <table className="w-full text-left">
                     <thead className="bg-surface-container-low/60 border-outline-variant border-y">
-                        <tr className="text-label-sm text-outline tracking-wider uppercase">
+                        <tr className="text-label-md text-on-surface-variant">
                             <th scope="col" className="px-5 py-3.5">
                                 Pengajuan
                             </th>
@@ -112,7 +112,7 @@ export default function PaymentRequestList({ requests, showCollaboration = false
                                     <NextTerm request={request} />
                                 </td>
                                 <td className="text-on-surface-variant px-5 py-3.5">
-                                    <ChevronRight className="size-4" aria-hidden="true" />
+                                    <CaretRightIcon className="size-4" aria-hidden="true" />
                                 </td>
                             </ClickableRow>
                         ))}

@@ -9,7 +9,7 @@ import { formatDate, formatNumber, formatRupiah } from '@/lib/format';
 import { type Option } from '@/types';
 import { type PaymentTermRow } from '@/types/payment';
 import { Link } from '@inertiajs/react';
-import { ArrowRight, CalendarClock, ChartColumn, CircleDollarSign, FileClock, HandCoins, Receipt, Wallet, type LucideIcon } from 'lucide-react';
+import { ArrowRightIcon, CalendarDotsIcon, CurrencyCircleDollarIcon, type Icon } from '@phosphor-icons/react';
 import { useState, type ReactNode } from 'react';
 
 export interface FinanceData {
@@ -55,28 +55,22 @@ export default function FinanceSection({
             <div className="grid gap-3 sm:grid-cols-2 md:gap-4 xl:grid-cols-4">
                 <StatLink href={links.unpaid}>
                     <StatCard
-                        icon={FileClock}
                         label="Pengajuan belum dibayar"
                         value={stats.unpaid_count}
-                        tone="amber"
                         hint={<span className="tabular">{formatRupiah(stats.unpaid_amount)}</span>}
                     />
                 </StatLink>
                 <StatLink href={links.partial}>
                     <StatCard
-                        icon={HandCoins}
                         label="Dibayar sebagian"
                         value={stats.partial_count}
-                        tone="sky"
                         hint={<span className="tabular">Sisa {formatRupiah(stats.partial_amount)}</span>}
                     />
                 </StatLink>
                 <StatLink href={stats.overdue_terms > 0 ? links.overdue : links.terms}>
                     <StatCard
-                        icon={Wallet}
                         label="Sisa tagihan"
                         value={formatRupiah(stats.outstanding_amount)}
-                        tone={stats.overdue_terms > 0 ? 'rose' : 'violet'}
                         hint={
                             stats.overdue_terms > 0 ? (
                                 <span className="text-error tabular font-medium">
@@ -90,10 +84,8 @@ export default function FinanceSection({
                 </StatLink>
                 <StatLink href={links.history_period}>
                     <StatCard
-                        icon={CircleDollarSign}
                         label="Dibayar dalam periode"
                         value={formatRupiah(stats.paid_amount)}
-                        tone="emerald"
                         hint={`${formatNumber(stats.paid_terms)} termin · ${formatDate(filters.dari)} – ${formatDate(filters.sampai)}`}
                     />
                 </StatLink>
@@ -101,7 +93,7 @@ export default function FinanceSection({
 
             <TablePanel
                 title="Termin jatuh tempo terdekat"
-                icon={CalendarClock}
+                icon={CalendarDotsIcon}
                 description="Belum dibayar, yang lewat jatuh tempo paling atas."
                 href={links.terms}
                 linkLabel="Semua termin"
@@ -114,7 +106,7 @@ export default function FinanceSection({
             </TablePanel>
 
             <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-                <SectionCard title="Arus pembayaran" icon={ChartColumn} tone="emerald" description="Nominal per minggu atau bulan.">
+                <SectionCard title="Arus pembayaran" description="Nominal per minggu atau bulan.">
                     <div className="flex flex-col gap-6">
                         <PeriodColumns
                             title="Dibayar dalam periode"
@@ -135,14 +127,14 @@ export default function FinanceSection({
                     </div>
                 </SectionCard>
 
-                <SectionCard title="Status pengajuan" icon={Receipt} tone="amber" description="Semua pengajuan, tanpa batas periode.">
+                <SectionCard title="Status pengajuan" description="Semua pengajuan, tanpa batas periode.">
                     <StatusBars items={data.statuses} caption="Jumlah pengajuan pembayaran per status" />
                 </SectionCard>
             </div>
 
             <TablePanel
                 title="Pembayaran terakhir"
-                icon={CircleDollarSign}
+                icon={CurrencyCircleDollarIcon}
                 description="Termin yang sudah ditandai dibayar, terbaru di atas."
                 href={links.history}
                 linkLabel="Riwayat pembayaran"
@@ -173,7 +165,7 @@ function TablePanel({
     children,
 }: {
     title: string;
-    icon: LucideIcon;
+    icon: Icon;
     description: string;
     href: string;
     linkLabel: string;
@@ -196,7 +188,7 @@ function TablePanel({
                 </div>
                 <Link href={href} className="text-label-md text-primary hover:text-primary-strong inline-flex shrink-0 items-center gap-1 pt-1">
                     {linkLabel}
-                    <ArrowRight className="size-3.5" aria-hidden="true" />
+                    <ArrowRightIcon className="size-3.5" aria-hidden="true" />
                 </Link>
             </div>
             {children}

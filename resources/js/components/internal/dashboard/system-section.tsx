@@ -3,20 +3,7 @@ import SectionCard from '@/components/section-card';
 import StatCard from '@/components/stat-card';
 import { formatDateTime, formatNumber, formatRelativeTime } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import { Link } from '@inertiajs/react';
-import {
-    CircleAlert,
-    CircleCheck,
-    DatabaseBackup,
-    KeyRound,
-    ListChecks,
-    Server,
-    ShieldAlert,
-    UserRoundCheck,
-    UserRoundX,
-    Users,
-    type LucideIcon,
-} from 'lucide-react';
+import { BugIcon, CheckCircleIcon, DatabaseIcon, HardDrivesIcon, type Icon, ListChecksIcon, WarningCircleIcon } from '@phosphor-icons/react';
 import { type ReactNode } from 'react';
 
 export interface SystemData {
@@ -36,6 +23,7 @@ export interface SystemData {
         stale: boolean;
         sync_in_production: boolean;
         failed_total: number;
+        errors_unresolved: number;
         failed_recent: { uuid: string; queue: string; job: string; error: string; failed_at: string }[];
     };
     backup: { configured: boolean; last_at: string | null };
@@ -57,57 +45,43 @@ export default function SystemSection({ data }: { data: SystemData }) {
         environment.filter((e) => e.warning).length +
         (queue.stale || queue.sync_in_production ? 1 : 0) +
         (queue.failed_total > 0 ? 1 : 0) +
+        (queue.errors_unresolved > 0 ? 1 : 0) +
         (backup.configured ? 0 : 1);
 
     return (
         <>
             <div className="grid gap-3 sm:grid-cols-2 md:gap-4 xl:grid-cols-4">
-                <StatLink href={route('internal.pengaturan.pengguna.index')}>
-                    <StatCard
-                        icon={Users}
-                        label="Pengguna internal aktif"
-                        value={users.internal_active}
-                        tone="primary"
-                        hint="Superadmin, Admin, Finance, Management"
-                    />
-                </StatLink>
-                <StatLink href={users.inactive_href}>
-                    <StatCard
-                        icon={UserRoundX}
-                        label="Akun nonaktif"
-                        value={inactive}
-                        tone={inactive > 0 ? 'amber' : 'violet'}
-                        hint={`${formatNumber(users.internal_inactive)} internal · ${formatNumber(users.talent_inactive)} talent`}
-                    />
-                </StatLink>
-                <StatLink href={route('internal.talent.index', { portal: 'belum' })}>
-                    <StatCard
-                        icon={UserRoundCheck}
-                        label="Akun portal talent aktif"
-                        value={users.talent_active}
-                        tone="emerald"
-                        hint={`${formatNumber(users.talent_pending)} undangan belum dipakai`}
-                    />
-                </StatLink>
                 <StatCard
-                    icon={queue.failed_total > 0 ? CircleAlert : ListChecks}
-                    label="Job antrean gagal"
-                    value={queue.failed_total}
-                    tone={queue.failed_total > 0 ? 'rose' : 'emerald'}
-                    hint={queue.failed_total > 0 ? 'Periksa detail di bawah' : 'Tidak ada kegagalan'}
+                    href={route('internal.pengaturan.pengguna.index')}
+                    label="Pengguna internal aktif"
+                    value={users.internal_active}
+                    hint="Superadmin, Admin, Finance, Management"
+                />
+                <StatCard
+                    href={users.inactive_href}
+                    label="Akun nonaktif"
+                    value={inactive}
+                    hint={`${formatNumber(users.internal_inactive)} internal · ${formatNumber(users.talent_inactive)} talent`}
+                />
+                <StatCard
+                    href={route('internal.talent.index', { portal: 'belum' })}
+                    label="Akun portal talent aktif"
+                    value={users.talent_active}
+                    hint={`${formatNumber(users.talent_pending)} undangan belum dipakai`}
+                />
+                <StatCard
+                    href={route('internal.pengaturan.sistem')}
+                    label="Error & job gagal"
+                    value={queue.errors_unresolved + queue.failed_total}
+                    hint={`${formatNumber(queue.errors_unresolved)} error belum ditangani · ${formatNumber(queue.failed_total)} job gagal`}
                 />
             </div>
 
             <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-                <SectionCard
-                    title="Kesehatan sistem"
-                    icon={Server}
-                    tone={warnings > 0 ? 'amber' : 'emerald'}
-                    description={warnings > 0 ? `${warnings} hal perlu diperhatikan.` : 'Tidak ada peringatan.'}
-                >
+                <SectionCard title="Kesehatan sistem" description={warnings > 0 ? `${warnings} hal perlu diperhatikan.` : 'Tidak ada peringatan.'}>
                     <ul className="divide-outline-variant -my-1 flex flex-col divide-y">
                         <HealthRow
-                            icon={ListChecks}
+                            icon={ListChecksIcon}
                             label="Antrean job"
                             value={queue.connection}
                             status={queue.stale || queue.sync_in_production ? 'warning' : 'ok'}
@@ -121,7 +95,14 @@ export default function SystemSection({ data }: { data: SystemData }) {
                             }
                         />
                         <HealthRow
-                            icon={DatabaseBackup}
+                            icon={BugIcon}
+                            label="Error aplikasi"
+                            value={queue.errors_unresolved > 0 ? `${formatNumber(queue.errors_unresolved)} belum ditangani` : 'Tidak ada'}
+                            status={queue.errors_unresolved > 0 ? 'warning' : 'ok'}
+                            detail={queue.errors_unresolved > 0 ? 'Detail dan kode error ada di Pengaturan → Sistem.' : null}
+                        />
+                        <HealthRow
+                            icon={DatabaseIcon}
                             label="Backup terakhir"
                             value={backup.configured ? formatDateTime(backup.last_at) : 'Belum dikonfigurasi'}
                             status={backup.configured ? 'ok' : 'warning'}
@@ -130,7 +111,7 @@ export default function SystemSection({ data }: { data: SystemData }) {
                         {environment.map((item) => (
                             <HealthRow
                                 key={item.label}
-                                icon={Server}
+                                icon={HardDrivesIcon}
                                 label={item.label}
                                 value={item.value}
                                 status={item.warning ? 'warning' : 'ok'}
@@ -140,7 +121,7 @@ export default function SystemSection({ data }: { data: SystemData }) {
                     </ul>
                 </SectionCard>
 
-                <SectionCard title="Pengguna per role" icon={Users} tone="primary" description="Akun aktif; klik untuk melihat daftarnya.">
+                <SectionCard title="Pengguna per role" description="Akun aktif; klik untuk melihat daftarnya.">
                     <StatusBars
                         items={users.roles.map((role) => ({ value: role.value, label: role.label, count: role.active, href: role.href }))}
                         caption="Jumlah akun aktif per role"
@@ -159,12 +140,7 @@ export default function SystemSection({ data }: { data: SystemData }) {
             </div>
 
             <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-                <SectionCard
-                    title="Aktivitas login"
-                    icon={KeyRound}
-                    tone="sky"
-                    description={`${logins.days} hari terakhir · ${formatNumber(logins.failed)} percobaan gagal`}
-                >
+                <SectionCard title="Aktivitas login" description={`${logins.days} hari terakhir · ${formatNumber(logins.failed)} percobaan gagal`}>
                     <PeriodColumns
                         title="Login berhasil"
                         unit="login"
@@ -194,15 +170,10 @@ export default function SystemSection({ data }: { data: SystemData }) {
                     </div>
                 </SectionCard>
 
-                <SectionCard
-                    title="Job gagal terbaru"
-                    icon={ShieldAlert}
-                    tone={queue.failed_total > 0 ? 'rose' : 'neutral'}
-                    description="Email dan notifikasi dikirim lewat antrean."
-                >
+                <SectionCard title="Job gagal terbaru" description="Email dan notifikasi dikirim lewat antrean.">
                     {queue.failed_recent.length === 0 ? (
-                        <div className="bg-emerald-soft/50 text-on-emerald-soft flex items-center gap-3 rounded-xl p-4">
-                            <CircleCheck className="size-5 shrink-0" aria-hidden="true" />
+                        <div className="bg-success-container/50 text-on-success-container flex items-center gap-3 rounded-xl p-4">
+                            <CheckCircleIcon className="size-5 shrink-0" aria-hidden="true" />
                             <p className="text-body-md">Tidak ada job yang gagal.</p>
                         </div>
                     ) : (
@@ -233,17 +204,6 @@ export default function SystemSection({ data }: { data: SystemData }) {
     );
 }
 
-function StatLink({ href, children }: { href: string; children: ReactNode }) {
-    return (
-        <Link
-            href={href}
-            className="focus-visible:ring-ring rounded-lg transition-shadow hover:shadow-[var(--shadow-raised)] focus-visible:ring-2 focus-visible:outline-none [&>*]:h-full"
-        >
-            {children}
-        </Link>
-    );
-}
-
 function HealthRow({
     icon: Icon,
     label,
@@ -251,7 +211,7 @@ function HealthRow({
     status,
     detail,
 }: {
-    icon: LucideIcon;
+    icon: Icon;
     label: string;
     value: string;
     status: 'ok' | 'warning';
@@ -263,7 +223,9 @@ function HealthRow({
             <div className="min-w-0 flex-1">
                 <div className="flex items-baseline justify-between gap-3">
                     <span className="text-body-md text-on-surface">{label}</span>
-                    <span className={cn('text-label-md text-right', status === 'warning' ? 'text-on-amber-soft' : 'text-on-surface')}>{value}</span>
+                    <span className={cn('text-label-md text-right', status === 'warning' ? 'text-on-warning-container' : 'text-on-surface')}>
+                        {value}
+                    </span>
                 </div>
                 {detail && <p className="text-body-sm text-on-surface-variant mt-0.5">{detail}</p>}
             </div>
@@ -274,8 +236,8 @@ function HealthRow({
 
 function StatusDot({ status }: { status: 'ok' | 'warning' }): ReactNode {
     return status === 'ok' ? (
-        <CircleCheck className="text-on-emerald-soft mt-0.5 size-4 shrink-0" aria-label="Baik" />
+        <CheckCircleIcon className="text-on-success-container mt-0.5 size-4 shrink-0" aria-label="Baik" />
     ) : (
-        <CircleAlert className="text-on-amber-soft mt-0.5 size-4 shrink-0" aria-label="Perlu perhatian" />
+        <WarningCircleIcon className="text-on-warning-container mt-0.5 size-4 shrink-0" aria-label="Perlu perhatian" />
     );
 }

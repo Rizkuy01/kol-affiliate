@@ -2,7 +2,7 @@ import { Badge } from '@/components/ui/badge';
 import { formatDate } from '@/lib/format';
 import { type Collaboration } from '@/types/collaboration';
 import { Link } from '@inertiajs/react';
-import { ChevronRight } from 'lucide-react';
+import { CaretRightIcon } from '@phosphor-icons/react';
 
 interface Props {
     collaborations: Collaboration[];
@@ -45,7 +45,7 @@ export default function CollaborationList({ collaborations, show, emptyText }: P
                         <Badge variant={collaboration.status.badge} dot className="shrink-0">
                             {collaboration.status.label}
                         </Badge>
-                        <ChevronRight className="text-outline group-hover:text-primary size-4 shrink-0" aria-hidden="true" />
+                        <CaretRightIcon className="text-outline group-hover:text-primary size-4 shrink-0" aria-hidden="true" />
                     </Link>
                 </li>
             ))}

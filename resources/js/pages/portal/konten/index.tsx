@@ -4,7 +4,7 @@ import PortalLayout from '@/layouts/portal-layout';
 import { cn } from '@/lib/utils';
 import { type PortalDeliverable, type PortalDeliverableGroup } from '@/types/portal';
 import { Head } from '@inertiajs/react';
-import { Video } from 'lucide-react';
+import { VideoCameraIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 
 const GROUPS: { value: PortalDeliverableGroup; label: string; empty: string }[] = [
@@ -29,13 +29,13 @@ export default function PortalDeliverables({ deliverables }: { deliverables: Por
 
             {deliverables.length === 0 ? (
                 <PortalEmpty
-                    icon={Video}
+                    icon={VideoCameraIcon}
                     title="Belum ada konten"
                     text="Konten yang perlu Anda buat akan tampil di sini beserta brief dan deadline-nya."
                 />
             ) : (
                 <>
-                    <div className="bg-surface/95 sticky top-14 z-10 -mx-4 px-4 py-2 backdrop-blur-md">
+                    <div className="bg-surface sticky top-14 z-10 -mx-4 px-4 py-2">
                         <div role="tablist" aria-label="Kelompok konten" className="bg-surface-container grid grid-cols-3 gap-1 rounded-xl p-1">
                             {GROUPS.map((item) => {
                                 const active = item.value === group;

@@ -18,7 +18,7 @@ import { formatNumber, formatRupiah } from '@/lib/format';
 import { type Paginated } from '@/types';
 import { type ProductRow } from '@/types/product';
 import { Head, Link, router } from '@inertiajs/react';
-import { CircleCheck, Ellipsis, Images, Package, PackageCheck, Pencil, Plus, Power, Search, Trash2 } from 'lucide-react';
+import { DotsThreeIcon, ImagesIcon, MagnifyingGlassIcon, PencilSimpleIcon, PlusIcon, PowerIcon, TrashIcon } from '@phosphor-icons/react';
 import { type FormEventHandler, useState } from 'react';
 
 interface Filters {
@@ -81,7 +81,7 @@ export default function ProductIndex({ products, filters, categories, summary, c
                         {canManage && (
                             <Button asChild>
                                 <Link href={route('internal.produk.create')}>
-                                    <Plus />
+                                    <PlusIcon />
                                     Tambah Produk
                                 </Link>
                             </Button>
@@ -91,9 +91,9 @@ export default function ProductIndex({ products, filters, categories, summary, c
             />
 
             <div className="grid gap-4 sm:grid-cols-3">
-                <StatCard icon={Package} label="Total produk" value={summary.total} tone="primary" />
-                <StatCard icon={CircleCheck} label="Aktif" value={summary.active} tone="emerald" hint="Dapat dipilih untuk alokasi" />
-                <StatCard icon={PackageCheck} label="Pernah dialokasikan" value={summary.allocated} tone="violet" />
+                <StatCard label="Total produk" value={summary.total} />
+                <StatCard label="Aktif" value={summary.active} hint="Dapat dipilih untuk alokasi" />
+                <StatCard label="Pernah dialokasikan" value={summary.allocated} />
             </div>
 
             <section className="panel overflow-hidden">
@@ -117,7 +117,10 @@ export default function ProductIndex({ products, filters, categories, summary, c
                             Cari produk
                         </Label>
                         <div className="relative">
-                            <Search className="text-on-surface-variant absolute top-1/2 left-3 size-4 -translate-y-1/2" aria-hidden="true" />
+                            <MagnifyingGlassIcon
+                                className="text-on-surface-variant absolute top-1/2 left-3 size-4 -translate-y-1/2"
+                                aria-hidden="true"
+                            />
                             <Input
                                 id="cari"
                                 type="search"
@@ -159,7 +162,7 @@ export default function ProductIndex({ products, filters, categories, summary, c
                         <div className="hidden overflow-x-auto md:block">
                             <table className="w-full text-left">
                                 <thead className="bg-surface-container-low/60 border-outline-variant border-y">
-                                    <tr className="text-label-sm text-outline tracking-wider uppercase">
+                                    <tr className="text-label-md text-on-surface-variant">
                                         <th scope="col" className="px-5 py-3.5">
                                             Produk
                                         </th>
@@ -275,7 +278,7 @@ function ProductIdentity({ product }: { product: ProductRow }) {
                     <span className="font-mono">{product.sku}</span>
                     {product.image_count > 1 && (
                         <span className="ml-1.5 inline-flex items-center gap-0.5 align-middle">
-                            <Images className="size-3.5" aria-hidden="true" />
+                            <ImagesIcon className="size-3.5" aria-hidden="true" />
                             {product.image_count}
                             <span className="sr-only"> gambar</span>
                         </span>
@@ -291,23 +294,23 @@ function RowActions({ product, onAction }: { product: ProductRow; onAction: (act
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon" aria-label={`Aksi untuk ${product.name}`}>
-                    <Ellipsis />
+                    <DotsThreeIcon />
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
                 <DropdownMenuItem className="cursor-pointer" asChild>
                     <Link href={route('internal.produk.edit', product.ulid)}>
-                        <Pencil className="mr-2 size-4" />
+                        <PencilSimpleIcon className="mr-2 size-4" />
                         Ubah
                     </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem className="cursor-pointer" onSelect={() => onAction({ type: 'toggle', product })}>
-                    <Power className="mr-2 size-4" />
+                    <PowerIcon className="mr-2 size-4" />
                     {product.is_active ? 'Nonaktifkan' : 'Aktifkan'}
                 </DropdownMenuItem>
                 {product.can_delete && (
                     <DropdownMenuItem className="text-error focus:text-error cursor-pointer" onSelect={() => onAction({ type: 'delete', product })}>
-                        <Trash2 className="mr-2 size-4" />
+                        <TrashIcon className="mr-2 size-4" />
                         Hapus
                     </DropdownMenuItem>
                 )}

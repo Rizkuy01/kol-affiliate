@@ -1,5 +1,5 @@
 import { cn } from '@/lib/utils';
-import { ChevronDown } from 'lucide-react';
+import { CaretDownIcon } from '@phosphor-icons/react';
 import * as React from 'react';
 
 /** Select bawaan browser bergaya design system — ringan dan nyaman di mobile. */
@@ -17,7 +17,7 @@ const NativeSelect = React.forwardRef<HTMLSelectElement, React.ComponentProps<'s
         >
             {children}
         </select>
-        <ChevronDown className="text-on-surface-variant pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2" aria-hidden="true" />
+        <CaretDownIcon className="text-on-surface-variant pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2" aria-hidden="true" />
     </div>
 ));
 NativeSelect.displayName = 'NativeSelect';

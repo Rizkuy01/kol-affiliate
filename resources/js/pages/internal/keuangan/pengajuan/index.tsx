@@ -15,7 +15,7 @@ import { formatRupiah } from '@/lib/format';
 import { type Option, type Paginated } from '@/types';
 import { type PaymentRequestSummary } from '@/types/payment';
 import { Head, Link } from '@inertiajs/react';
-import { CalendarX2, Clock, HandCoins, Search, WalletCards, X } from 'lucide-react';
+import { MagnifyingGlassIcon, XIcon } from '@phosphor-icons/react';
 import { type FormEventHandler } from 'react';
 
 interface Filters {
@@ -71,40 +71,18 @@ export default function PaymentRequestIndex({ requests, filters, presetFilter, s
                 <FilterCard
                     active={form.status === 'unpaid'}
                     onClick={() => setFilter('status', form.status === 'unpaid' ? '' : 'unpaid')}
-                    card={<StatCard icon={Clock} label="Belum dibayar" value={summary.unpaid} tone="amber" hint="Pengajuan tanpa termin dibayar" />}
+                    card={<StatCard label="Belum dibayar" value={summary.unpaid} hint="Pengajuan tanpa termin dibayar" />}
                 />
                 <FilterCard
                     active={form.status === 'partially_paid'}
                     onClick={() => setFilter('status', form.status === 'partially_paid' ? '' : 'partially_paid')}
-                    card={
-                        <StatCard
-                            icon={HandCoins}
-                            label="Dibayar sebagian"
-                            value={summary.partially_paid}
-                            tone="primary"
-                            hint="Masih ada termin tersisa"
-                        />
-                    }
+                    card={<StatCard label="Dibayar sebagian" value={summary.partially_paid} hint="Masih ada termin tersisa" />}
                 />
-                <StatCard
-                    icon={WalletCards}
-                    label="Sisa belum dibayar"
-                    value={formatRupiah(summary.outstanding)}
-                    tone="violet"
-                    hint="Total termin belum dibayar"
-                />
+                <StatCard label="Sisa belum dibayar" value={formatRupiah(summary.outstanding)} hint="Total termin belum dibayar" />
                 <FilterCard
                     active={form.jatuh_tempo === 'lewat'}
                     onClick={() => setFilter('jatuh_tempo', form.jatuh_tempo === 'lewat' ? '' : 'lewat')}
-                    card={
-                        <StatCard
-                            icon={CalendarX2}
-                            label="Termin lewat jatuh tempo"
-                            value={summary.overdue_terms}
-                            tone="rose"
-                            hint="Perlu segera dibayar"
-                        />
-                    }
+                    card={<StatCard label="Termin lewat jatuh tempo" value={summary.overdue_terms} hint="Perlu segera dibayar" />}
                 />
             </div>
 
@@ -127,7 +105,10 @@ export default function PaymentRequestIndex({ requests, filters, presetFilter, s
                             Cari pengajuan
                         </Label>
                         <div className="relative">
-                            <Search className="text-on-surface-variant absolute top-1/2 left-3 size-4 -translate-y-1/2" aria-hidden="true" />
+                            <MagnifyingGlassIcon
+                                className="text-on-surface-variant absolute top-1/2 left-3 size-4 -translate-y-1/2"
+                                aria-hidden="true"
+                            />
                             <Input
                                 id="cari"
                                 type="search"
@@ -164,7 +145,7 @@ export default function PaymentRequestIndex({ requests, filters, presetFilter, s
                                 aria-label="Hapus filter tanggal"
                                 onClick={() => setFilters({ dari: '', sampai: '' })}
                             >
-                                <X />
+                                <XIcon />
                             </Button>
                         )}
                     </fieldset>

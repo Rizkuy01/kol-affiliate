@@ -2,7 +2,7 @@ import ClickableRow from '@/components/internal/clickable-row';
 import { formatNumber } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { Link } from '@inertiajs/react';
-import { type LucideIcon } from 'lucide-react';
+import { type Icon } from '@phosphor-icons/react';
 import { type ReactNode } from 'react';
 
 export interface ReportColumn<T> {
@@ -29,7 +29,7 @@ export function ReportTablePanel<T>({
     footer,
 }: {
     title: string;
-    icon: LucideIcon;
+    icon: Icon;
     description?: ReactNode;
     action?: ReactNode;
     columns: ReportColumn<T>[];
@@ -68,7 +68,7 @@ export function ReportTablePanel<T>({
                 <div className="overflow-x-auto">
                     <table className="w-full text-left" style={{ minWidth }}>
                         <thead className="bg-surface-container-low/60 border-outline-variant border-y">
-                            <tr className="text-label-sm text-outline tracking-wider uppercase">
+                            <tr className="text-label-md text-on-surface-variant">
                                 {columns.map((col) => (
                                     <th
                                         key={col.key}

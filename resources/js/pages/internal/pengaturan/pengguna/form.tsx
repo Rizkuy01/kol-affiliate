@@ -8,7 +8,7 @@ import { NativeSelect } from '@/components/ui/native-select';
 import InternalLayout from '@/layouts/internal-layout';
 import { type ActivityEntry, type Option } from '@/types';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { Info, LoaderCircle } from 'lucide-react';
+import { CircleNotchIcon, InfoIcon } from '@phosphor-icons/react';
 import { FormEventHandler } from 'react';
 import { type InternalUser } from './index';
 
@@ -112,14 +112,14 @@ export default function PenggunaForm({ user, roles, activities }: Props) {
 
                     {!isEdit && (
                         <div className="bg-primary-soft text-on-primary-soft text-body-md flex items-start gap-2.5 rounded px-4 py-3">
-                            <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                            <InfoIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                             <p>Setelah disimpan, pengguna menerima email berisi tautan untuk mengatur password sendiri.</p>
                         </div>
                     )}
 
                     <div className="flex flex-wrap gap-2">
                         <Button type="submit" disabled={processing}>
-                            {processing && <LoaderCircle className="animate-spin" />}
+                            {processing && <CircleNotchIcon className="animate-spin" />}
                             {isEdit ? 'Simpan perubahan' : 'Buat akun'}
                         </Button>
                         <Button variant="outline" asChild>

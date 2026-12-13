@@ -3,7 +3,7 @@ import { formatDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { type PortalCollaboration } from '@/types/portal';
 import { Link } from '@inertiajs/react';
-import { ChevronRight, Package, Truck, Video } from 'lucide-react';
+import { CaretRightIcon, PackageIcon, TruckIcon, VideoCameraIcon } from '@phosphor-icons/react';
 
 /** Kartu kerja sama di daftar portal. */
 export default function CollaborationCard({ collaboration }: { collaboration: PortalCollaboration }) {
@@ -31,25 +31,25 @@ export default function CollaborationCard({ collaboration }: { collaboration: Po
             </div>
             <ul className="text-body-sm text-on-surface-variant flex flex-wrap gap-x-4 gap-y-1">
                 <li className="inline-flex items-center gap-1.5">
-                    <Package className="size-4" aria-hidden="true" />
+                    <PackageIcon className="size-4" aria-hidden="true" />
                     {counts.products} produk
                 </li>
                 {counts.shipments_in_transit > 0 && (
-                    <li className="text-on-sky-soft inline-flex items-center gap-1.5 font-medium">
-                        <Truck className="size-4" aria-hidden="true" />
+                    <li className="text-on-primary-soft inline-flex items-center gap-1.5 font-medium">
+                        <TruckIcon className="size-4" aria-hidden="true" />
                         {counts.shipments_in_transit} dalam pengiriman
                     </li>
                 )}
                 {counts.deliverables > 0 && (
                     <li className="inline-flex items-center gap-1.5">
-                        <Video className="size-4" aria-hidden="true" />
+                        <VideoCameraIcon className="size-4" aria-hidden="true" />
                         {counts.deliverables_published}/{counts.deliverables} konten tayang
                     </li>
                 )}
             </ul>
             <span className="text-label-lg text-primary flex items-center justify-between">
                 Lihat detail
-                <ChevronRight className="size-4" aria-hidden="true" />
+                <CaretRightIcon className="size-4" aria-hidden="true" />
             </span>
         </Link>
     );

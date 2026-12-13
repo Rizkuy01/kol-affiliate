@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { LoaderCircle } from 'lucide-react';
+import { CircleNotchIcon } from '@phosphor-icons/react';
 import { type ReactNode } from 'react';
 
 interface ConfirmDialogProps {
@@ -37,7 +37,7 @@ export default function ConfirmDialog({
                         Batal
                     </Button>
                     <Button variant={destructive ? 'destructive' : 'default'} onClick={onConfirm} disabled={processing}>
-                        {processing && <LoaderCircle className="animate-spin" />}
+                        {processing && <CircleNotchIcon className="animate-spin" />}
                         {confirmLabel}
                     </Button>
                 </DialogFooter>

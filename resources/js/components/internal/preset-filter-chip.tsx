@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { Filter, X } from 'lucide-react';
+import { FunnelSimpleIcon, XIcon } from '@phosphor-icons/react';
 
 export interface PresetFilter {
     param: string;
@@ -19,7 +19,7 @@ export default function PresetFilterChip({ filter }: { filter: PresetFilter | nu
 
     return (
         <div className="bg-primary-soft text-on-primary-soft text-label-lg inline-flex items-center gap-2 self-start rounded-full py-1 pr-1 pl-3">
-            <Filter className="size-3.5" aria-hidden="true" />
+            <FunnelSimpleIcon className="size-3.5" aria-hidden="true" />
             {filter.label}
             <Link
                 href={url.pathname + url.search}
@@ -27,7 +27,7 @@ export default function PresetFilterChip({ filter }: { filter: PresetFilter | nu
                 className="hover:bg-primary/10 inline-flex size-7 items-center justify-center rounded-full"
                 aria-label={`Hapus filter ${filter.label}`}
             >
-                <X className="size-4" />
+                <XIcon className="size-4" />
             </Link>
         </div>
     );

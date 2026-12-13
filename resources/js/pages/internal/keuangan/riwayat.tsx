@@ -13,7 +13,7 @@ import { formatNumber, formatRupiah } from '@/lib/format';
 import { type Option, type Paginated } from '@/types';
 import { type PaymentTermRow } from '@/types/payment';
 import { Head } from '@inertiajs/react';
-import { BadgeCheck, Search, X } from 'lucide-react';
+import { MagnifyingGlassIcon, XIcon } from '@phosphor-icons/react';
 import { type FormEventHandler } from 'react';
 
 interface Filters {
@@ -58,10 +58,8 @@ export default function PaymentHistory({ terms, filters, summary, types, campaig
 
             <div className="grid gap-4 sm:grid-cols-2">
                 <StatCard
-                    icon={BadgeCheck}
                     label={hasPeriod ? 'Dibayar pada periode ini' : 'Total dibayar'}
                     value={formatRupiah(summary.amount)}
-                    tone="emerald"
                     hint={`${formatNumber(summary.count)} termin${hasFilters ? ' sesuai filter' : ''}`}
                 />
             </div>
@@ -73,7 +71,10 @@ export default function PaymentHistory({ terms, filters, summary, types, campaig
                             Cari pembayaran
                         </Label>
                         <div className="relative">
-                            <Search className="text-on-surface-variant absolute top-1/2 left-3 size-4 -translate-y-1/2" aria-hidden="true" />
+                            <MagnifyingGlassIcon
+                                className="text-on-surface-variant absolute top-1/2 left-3 size-4 -translate-y-1/2"
+                                aria-hidden="true"
+                            />
                             <Input
                                 id="cari"
                                 type="search"
@@ -110,7 +111,7 @@ export default function PaymentHistory({ terms, filters, summary, types, campaig
                                 aria-label="Hapus filter tanggal"
                                 onClick={() => setFilters({ dari: '', sampai: '' })}
                             >
-                                <X />
+                                <XIcon />
                             </Button>
                         )}
                     </fieldset>

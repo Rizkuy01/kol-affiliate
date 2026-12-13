@@ -133,18 +133,6 @@
     --color-inverse-surface: #2c3133;
     --color-inverse-on-surface: #edf1f4;
 
-    /* Aksen pendukung: avatar, ikon ringkasan, badge tipe (agar tidak monoton teal). */
-    --color-violet-soft: #f0ecff;
-    --color-on-violet-soft: #5b3fc4;
-    --color-amber-soft: #fff3df;
-    --color-on-amber-soft: #a45200;
-    --color-emerald-soft: #def7ec;
-    --color-on-emerald-soft: #047857;
-    --color-sky-soft: #e2f0ff;
-    --color-on-sky-soft: #1d5fa8;
-    --color-rose-soft: #ffe8ee;
-    --color-on-rose-soft: #be123c;
-
     /* ---------- Alias shadcn/ui → token design system ---------- */
     --color-background: var(--background);
     --color-foreground: var(--foreground);
@@ -237,13 +225,6 @@
     border: 1px solid var(--color-outline-variant);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-card);
-}
-
-/* Ikon lucide lebih ramping di seluruh aplikasi. */
-@layer base {
-    svg.lucide {
-        stroke-width: 1.75;
-    }
 }
 
 @media (prefers-reduced-motion: reduce) {

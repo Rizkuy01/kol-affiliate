@@ -1,7 +1,7 @@
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
-import { LoaderCircle } from 'lucide-react';
+import { CircleNotchIcon } from '@phosphor-icons/react';
 import { type ReactNode } from 'react';
 
 /** Lembar bawah portal berisi formulir; tombol kirim memakai `formId`. Ramah ponsel. */
@@ -37,7 +37,7 @@ export default function PortalSheet({
                 {children}
                 <div className="flex flex-col gap-2">
                     <Button type="submit" form={formId} className="h-12 text-base" disabled={processing}>
-                        {processing && <LoaderCircle className="animate-spin" />}
+                        {processing && <CircleNotchIcon className="animate-spin" />}
                         {submitLabel}
                     </Button>
                     <Button type="button" variant="ghost" className="h-11" onClick={onClose} disabled={processing}>

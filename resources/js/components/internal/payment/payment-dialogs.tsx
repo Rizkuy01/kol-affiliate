@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { formatDate, formatRupiah } from '@/lib/format';
 import { useForm } from '@inertiajs/react';
-import { LoaderCircle, TriangleAlert } from 'lucide-react';
+import { CircleNotchIcon, WarningIcon } from '@phosphor-icons/react';
 import { type FormEventHandler, useEffect } from 'react';
 
 const today = () => new Date().toLocaleDateString('en-CA');
@@ -113,7 +113,7 @@ export function MarkPaidDialog({ term, onClose }: { term: TermTarget | null; onC
                         Batal
                     </Button>
                     <Button type="submit" form="mark-paid-form" disabled={processing || data.payment_reference.trim() === '' || data.paid_at === ''}>
-                        {processing && <LoaderCircle className="animate-spin" />}
+                        {processing && <CircleNotchIcon className="animate-spin" />}
                         Tandai dibayar
                     </Button>
                 </DialogFooter>
@@ -166,7 +166,7 @@ export function ReasonDialog({
                     <DialogDescription className="text-body-md text-on-surface-variant">{description}</DialogDescription>
                 </DialogHeader>
                 <div className="bg-warning-container text-on-warning-container text-body-md flex gap-2.5 rounded-xl px-4 py-3">
-                    <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                    <WarningIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                     <p>{warning}</p>
                 </div>
                 <form id="reason-form" onSubmit={submit} className="flex flex-col gap-1.5" noValidate>
@@ -188,7 +188,7 @@ export function ReasonDialog({
                         Kembali
                     </Button>
                     <Button type="submit" form="reason-form" variant="destructive" disabled={processing || data.reason.trim() === ''}>
-                        {processing && <LoaderCircle className="animate-spin" />}
+                        {processing && <CircleNotchIcon className="animate-spin" />}
                         {confirmLabel}
                     </Button>
                 </DialogFooter>

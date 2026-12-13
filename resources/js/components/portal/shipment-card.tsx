@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { formatDate } from '@/lib/format';
 import { type PortalShipment } from '@/types/portal';
-import { Check, CircleAlert, Copy, ExternalLink, Hourglass, Package, PackageCheck } from 'lucide-react';
+import { ArrowSquareOutIcon, CheckIcon, CopyIcon, HourglassMediumIcon, PackageIcon, WarningCircleIcon } from '@phosphor-icons/react';
 import { useState, type ReactNode } from 'react';
 
 /** Kartu pengiriman di portal (FR-PTL-04): ekspedisi, resi + lacak, status, tanggal. */
@@ -26,8 +26,11 @@ export default function ShipmentCard({
     return (
         <article className="panel flex flex-col gap-3.5 p-4">
             <div className="flex items-start gap-3">
-                <span className="bg-sky-soft text-on-sky-soft flex size-10 shrink-0 items-center justify-center rounded-xl" aria-hidden="true">
-                    <Package className="size-5" />
+                <span
+                    className="bg-primary-soft text-on-primary-soft flex size-10 shrink-0 items-center justify-center rounded-xl"
+                    aria-hidden="true"
+                >
+                    <PackageIcon className="size-5" />
                 </span>
                 <div className="min-w-0 flex-1">
                     <p className="text-title-sm text-on-surface">
@@ -70,7 +73,7 @@ export default function ShipmentCard({
             {shipment.awb_number && (
                 <div className="grid grid-cols-2 gap-2">
                     <Button variant="outline" className="h-11" onClick={copy}>
-                        {copied ? <Check className="text-success" /> : <Copy />}
+                        {copied ? <CheckIcon className="text-success" /> : <CopyIcon />}
                         {copied ? 'Resi disalin' : 'Salin resi'}
                     </Button>
                     {shipment.tracking ? (
@@ -81,7 +84,7 @@ export default function ShipmentCard({
                                 rel="noopener noreferrer"
                                 onClick={shipment.tracking.direct ? undefined : copy}
                             >
-                                <ExternalLink />
+                                <ArrowSquareOutIcon />
                                 Lacak paket
                             </a>
                         </Button>
@@ -98,13 +101,13 @@ export default function ShipmentCard({
 
             {confirmation?.status === 'pending' && (
                 <div className="bg-primary-soft text-on-primary-soft flex gap-2.5 rounded-xl px-3.5 py-3" role="status">
-                    <Hourglass className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                    <HourglassMediumIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                     <p className="text-body-md">Konfirmasi terkirim (diterima {formatDate(confirmation.received_at)}). Menunggu dicek tim.</p>
                 </div>
             )}
             {confirmation?.status === 'rejected' && shipment.can_confirm && (
                 <div className="bg-warning-container text-on-warning-container flex gap-2.5 rounded-xl px-3.5 py-3">
-                    <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                    <WarningCircleIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                     <div className="text-body-md min-w-0">
                         <p className="font-medium">Konfirmasi sebelumnya belum bisa diterima tim</p>
                         {confirmation.review_note && <p className="whitespace-pre-line">{confirmation.review_note}</p>}
@@ -114,7 +117,7 @@ export default function ShipmentCard({
             {shipment.can_confirm && (
                 <>
                     <Button className="h-12 text-base" onClick={() => setConfirming(true)}>
-                        <PackageCheck />
+                        <PackageIcon />
                         {confirmation?.status === 'rejected' ? 'Konfirmasi ulang' : 'Paket sudah diterima'}
                     </Button>
                     <ReceiptConfirmSheet shipment={shipment} open={confirming} onClose={() => setConfirming(false)} />

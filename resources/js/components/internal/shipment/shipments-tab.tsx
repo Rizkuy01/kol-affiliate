@@ -9,7 +9,7 @@ import { type Collaboration } from '@/types/collaboration';
 import { type ProductAllocation } from '@/types/product';
 import { type ShipmentFormOptions, type ShipmentSummary } from '@/types/shipment';
 import { Link } from '@inertiajs/react';
-import { ChevronRight, Info, Plus, Truck } from 'lucide-react';
+import { CaretRightIcon, InfoIcon, PlusIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 
 type Props = {
@@ -39,8 +39,6 @@ export default function ShipmentsTab({ collaboration, shipments, allocations, fo
     return (
         <SectionCard
             title="Pengiriman"
-            icon={Truck}
-            tone="sky"
             description={
                 allocated > 0
                     ? `${formatNumber(shipped)} dari ${formatNumber(allocated)} unit sudah masuk pengiriman${remaining > 0 ? ` · ${formatNumber(remaining)} belum dikirim` : ''}.`
@@ -49,7 +47,7 @@ export default function ShipmentsTab({ collaboration, shipments, allocations, fo
             action={
                 canCreate && formOptions ? (
                     <Button size="sm" onClick={() => setCreating(true)} disabled={remaining <= 0}>
-                        <Plus />
+                        <PlusIcon />
                         Buat pengiriman
                     </Button>
                 ) : undefined
@@ -58,7 +56,7 @@ export default function ShipmentsTab({ collaboration, shipments, allocations, fo
             <div className="flex flex-col gap-4">
                 {suggestStart && (
                     <p className="bg-primary-soft/60 text-on-surface text-body-md flex gap-2.5 rounded-xl px-4 py-3">
-                        <Info className="text-primary mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                        <InfoIcon className="text-primary mt-0.5 size-4 shrink-0" aria-hidden="true" />
                         Barang sudah dikirim, tetapi kerja sama masih berstatus Disepakati. Ubah ke Berjalan melalui tombol status di atas bila kerja
                         sama sudah dimulai.
                     </p>
@@ -80,7 +78,7 @@ export default function ShipmentsTab({ collaboration, shipments, allocations, fo
                             <div className="overflow-x-auto">
                                 <table className="w-full text-left">
                                     <thead className="bg-surface-container-low/60 border-outline-variant border-b">
-                                        <tr className="text-label-sm text-outline tracking-wider uppercase">
+                                        <tr className="text-label-md text-on-surface-variant">
                                             <th scope="col" className="px-4 py-3 font-semibold">
                                                 Pengiriman
                                             </th>
@@ -137,7 +135,7 @@ export default function ShipmentsTab({ collaboration, shipments, allocations, fo
                                                     )}
                                                 </td>
                                                 <td className="px-4 py-3 text-right">
-                                                    <ChevronRight className="text-on-surface-variant ml-auto size-4" aria-hidden="true" />
+                                                    <CaretRightIcon className="text-on-surface-variant ml-auto size-4" aria-hidden="true" />
                                                 </td>
                                             </ClickableRow>
                                         ))}
@@ -155,7 +153,7 @@ export default function ShipmentsTab({ collaboration, shipments, allocations, fo
                                     >
                                         <span className="flex items-center justify-between gap-2">
                                             <span className="text-title-sm text-on-surface font-mono">{shipment.reference_no}</span>
-                                            <ChevronRight className="text-on-surface-variant size-4" aria-hidden="true" />
+                                            <CaretRightIcon className="text-on-surface-variant size-4" aria-hidden="true" />
                                         </span>
                                         <span className="flex flex-wrap gap-1.5">
                                             <StatusBadges shipment={shipment} />

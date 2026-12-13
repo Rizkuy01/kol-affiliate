@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { formatDate } from '@/lib/format';
 import { type DeliverableSummary } from '@/types/content';
 import { Link } from '@inertiajs/react';
-import { Images } from 'lucide-react';
+import { ImagesIcon } from '@phosphor-icons/react';
 import { useMemo, useState } from 'react';
 
 type CardDeliverable = Pick<
@@ -66,7 +66,7 @@ export function PublishedGallery({
         <section aria-label={heading ? undefined : 'Galeri konten tayang'} className="flex flex-col gap-3">
             {heading && (
                 <h3 className="text-title-sm text-on-surface flex items-center gap-2">
-                    <Images className="text-on-surface-variant size-4" aria-hidden="true" />
+                    <ImagesIcon className="text-on-surface-variant size-4" aria-hidden="true" />
                     Galeri konten tayang · {published.length}
                 </h3>
             )}

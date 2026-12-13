@@ -5,7 +5,7 @@ import { formatFileSize } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { type ImageRules, type ProductImage } from '@/types/product';
 import { router, usePage } from '@inertiajs/react';
-import { ChevronLeft, ChevronRight, ImagePlus, LoaderCircle, Star, Trash2 } from 'lucide-react';
+import { CaretLeftIcon, CaretRightIcon, CircleNotchIcon, ImageSquareIcon, StarIcon, TrashIcon } from '@phosphor-icons/react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import ProductImageFrame from './product-image-frame';
 
@@ -64,7 +64,7 @@ function ImageTile({
                 <ProductImageFrame src={src} alt={name} className="size-full" />
                 {isCover && (
                     <span className="bg-primary text-label-sm absolute top-2 left-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-white">
-                        <Star className="size-3 fill-current" aria-hidden="true" />
+                        <StarIcon weight="fill" className="size-3" aria-hidden="true" />
                         Utama
                     </span>
                 )}
@@ -83,7 +83,7 @@ function ImageTile({
                         disabled={disabled || index === 0}
                         onClick={() => onMove(index, index - 1)}
                     >
-                        <ChevronLeft />
+                        <CaretLeftIcon />
                     </Button>
                     <Button
                         type="button"
@@ -93,7 +93,7 @@ function ImageTile({
                         disabled={disabled || index === total - 1}
                         onClick={() => onMove(index, index + 1)}
                     >
-                        <ChevronRight />
+                        <CaretRightIcon />
                     </Button>
                     {!isCover && (
                         <Button
@@ -105,7 +105,7 @@ function ImageTile({
                             disabled={disabled}
                             onClick={() => onMove(index, 0)}
                         >
-                            <Star />
+                            <StarIcon />
                         </Button>
                     )}
                     <Button
@@ -117,7 +117,7 @@ function ImageTile({
                         disabled={disabled}
                         onClick={onRemove}
                     >
-                        <Trash2 />
+                        <TrashIcon />
                     </Button>
                 </div>
             </div>
@@ -200,7 +200,7 @@ export function NewImagePicker({
                 ))}
                 {files.length < rules.max_images && (
                     <AddTile onFiles={add} accept={rules.accept}>
-                        <ImagePlus className="size-6" aria-hidden="true" />
+                        <ImageSquareIcon className="size-6" aria-hidden="true" />
                         <span className="text-label-md">Pilih gambar</span>
                     </AddTile>
                 )}
@@ -265,9 +265,9 @@ export function ImageManager({ productUlid, images, rules }: { productUlid: stri
                 {images.length < rules.max_images && (
                     <AddTile onFiles={upload} accept={rules.accept} disabled={busy}>
                         {busy ? (
-                            <LoaderCircle className="size-6 animate-spin" aria-hidden="true" />
+                            <CircleNotchIcon className="size-6 animate-spin" aria-hidden="true" />
                         ) : (
-                            <ImagePlus className="size-6" aria-hidden="true" />
+                            <ImageSquareIcon className="size-6" aria-hidden="true" />
                         )}
                         <span className="text-label-md">{busy ? 'Menyimpan…' : 'Unggah gambar'}</span>
                     </AddTile>

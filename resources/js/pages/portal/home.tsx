@@ -5,7 +5,7 @@ import PortalLayout from '@/layouts/portal-layout';
 import { formatDate, formatRupiah } from '@/lib/format';
 import { type PortalDeliverable, type PortalShipment } from '@/types/portal';
 import { Head, Link } from '@inertiajs/react';
-import { ChevronRight, Handshake, ShieldCheck, Video, Wallet } from 'lucide-react';
+import { CaretRightIcon, HandshakeIcon, ShieldCheckIcon, VideoCameraIcon, WalletIcon } from '@phosphor-icons/react';
 
 interface Props {
     talentName: string;
@@ -27,11 +27,9 @@ export default function PortalHome({ talentName, activeCollaborations, shipments
         <PortalLayout title="Beranda">
             <Head title="Beranda" />
 
-            <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0a8fb0] via-[#00708c] to-[#00536a] p-5 text-white shadow-[var(--shadow-raised)]">
-                <div className="pointer-events-none absolute -top-16 -right-12 size-48 rounded-full bg-white/10 blur-2xl" aria-hidden="true" />
-                <p className="text-label-md relative text-white/75">Portal Talent</p>
-                <h1 className="text-headline-md relative mt-1">Halo, {firstName}</h1>
-                <p className="text-body-md relative mt-1 text-white/85">
+            <section>
+                <h1 className="text-headline-md text-on-surface">Halo, {firstName}</h1>
+                <p className="text-body-md text-on-surface-variant mt-1">
                     {deliverableCounts.todo > 0
                         ? `Ada ${deliverableCounts.todo} konten yang perlu Anda kerjakan.`
                         : activeCollaborations > 0
@@ -41,17 +39,17 @@ export default function PortalHome({ talentName, activeCollaborations, shipments
             </section>
 
             <div className="grid grid-cols-3 gap-2.5">
-                <QuickStat href={route('portal.kerja-sama')} icon={Handshake} value={activeCollaborations} label="Kerja sama aktif" />
+                <QuickStat href={route('portal.kerja-sama')} icon={HandshakeIcon} value={activeCollaborations} label="Kerja sama aktif" />
                 <QuickStat
                     href={route('portal.konten')}
-                    icon={Video}
+                    icon={VideoCameraIcon}
                     value={deliverableCounts.todo}
                     label={deliverableCounts.overdue > 0 ? `${deliverableCounts.overdue} terlambat` : 'Konten dikerjakan'}
                     alert={deliverableCounts.overdue > 0}
                 />
                 <QuickStat
                     href={route('portal.pembayaran')}
-                    icon={Wallet}
+                    icon={WalletIcon}
                     value={payment.outstanding > 0 ? compactRupiah(payment.outstanding) : '—'}
                     label="Belum dibayar"
                 />
@@ -83,10 +81,10 @@ export default function PortalHome({ talentName, activeCollaborations, shipments
                 {payment.last_paid ? (
                     <Link href={route('portal.pembayaran')} className="panel active:bg-surface-container-low flex items-center gap-3 p-4">
                         <span
-                            className="bg-emerald-soft text-on-emerald-soft flex size-10 shrink-0 items-center justify-center rounded-xl"
+                            className="bg-success-container text-on-success-container flex size-10 shrink-0 items-center justify-center rounded-xl"
                             aria-hidden="true"
                         >
-                            <Wallet className="size-5" />
+                            <WalletIcon className="size-5" />
                         </span>
                         <div className="min-w-0 flex-1">
                             <p className="text-title-sm text-on-surface tabular">{formatRupiah(payment.last_paid.amount)}</p>
@@ -95,7 +93,7 @@ export default function PortalHome({ talentName, activeCollaborations, shipments
                             </p>
                             <p className="text-body-sm text-success">Dibayar {formatDate(payment.last_paid.paid_at)}</p>
                         </div>
-                        <ChevronRight className="text-on-surface-variant size-5 shrink-0" aria-hidden="true" />
+                        <CaretRightIcon className="text-on-surface-variant size-5 shrink-0" aria-hidden="true" />
                     </Link>
                 ) : (
                     <p className="panel text-body-md text-on-surface-variant px-4 py-6 text-center">Belum ada pembayaran.</p>
@@ -104,7 +102,7 @@ export default function PortalHome({ talentName, activeCollaborations, shipments
 
             {/* FR-PTL-10: Pemberitahuan Privasi dapat dibuka kapan saja. */}
             <a href={route('privacy')} className="text-body-md text-primary inline-flex min-h-11 items-center gap-1.5 self-start px-1">
-                <ShieldCheck className="size-4" aria-hidden="true" />
+                <ShieldCheckIcon className="size-4" aria-hidden="true" />
                 Pemberitahuan Privasi
             </a>
         </PortalLayout>
@@ -126,7 +124,7 @@ function QuickStat({
     alert = false,
 }: {
     href: string;
-    icon: typeof Handshake;
+    icon: typeof HandshakeIcon;
     value: number | string;
     label: string;
     alert?: boolean;

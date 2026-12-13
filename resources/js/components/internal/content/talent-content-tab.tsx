@@ -3,7 +3,7 @@ import DeliverableTable from '@/components/internal/content/deliverable-table';
 import SectionCard from '@/components/section-card';
 import { cn } from '@/lib/utils';
 import { type DeliverableCounts, type DeliverableSummary } from '@/types/content';
-import { Video } from 'lucide-react';
+
 import { useMemo, useState } from 'react';
 
 type Props = {
@@ -37,8 +37,6 @@ export default function TalentContentTab({ deliverables, counts }: Props) {
     return (
         <SectionCard
             title="Konten"
-            icon={Video}
-            tone="violet"
             description={
                 counts.active > 0
                     ? `${counts.published} dari ${counts.active} konten sudah tayang di semua kerja sama.`
@@ -53,7 +51,7 @@ export default function TalentContentTab({ deliverables, counts }: Props) {
                 <div className="flex flex-col gap-4">
                     <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
                         <Stat label="Belum mulai" value={counts.not_started} tone={counts.not_started > 0 ? 'neutral' : 'muted'} />
-                        <Stat label="Dikerjakan" value={counts.in_progress} tone={counts.in_progress > 0 ? 'violet' : 'muted'} />
+                        <Stat label="Dikerjakan" value={counts.in_progress} tone={counts.in_progress > 0 ? 'info' : 'muted'} />
                         <Stat label="Menunggu review" value={counts.in_review} tone={counts.in_review > 0 ? 'warning' : 'muted'} />
                         <Stat label="Perlu revisi" value={counts.revision_required} tone={counts.revision_required > 0 ? 'error' : 'muted'} />
                         <Stat label="Terlambat" value={counts.overdue} tone={counts.overdue > 0 ? 'error' : 'muted'} />
@@ -91,7 +89,7 @@ export default function TalentContentTab({ deliverables, counts }: Props) {
 const TONES = {
     muted: 'bg-surface-container-low/70 text-on-surface-variant',
     neutral: 'bg-surface-container text-on-surface',
-    violet: 'bg-violet-soft text-on-violet-soft',
+    info: 'bg-primary-soft text-on-primary-soft',
     warning: 'bg-warning-container text-on-warning-container',
     error: 'bg-error-container text-on-error-container',
     success: 'bg-success-container text-on-success-container',

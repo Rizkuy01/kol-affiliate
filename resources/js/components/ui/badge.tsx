@@ -13,7 +13,7 @@ const badgeVariants = cva('inline-flex items-center gap-1.5 rounded-full px-2.5 
         variant: {
             default: 'bg-primary text-primary-foreground',
             primary: 'bg-primary-soft text-on-primary-soft',
-            secondary: 'bg-violet-soft text-on-violet-soft',
+            secondary: 'bg-surface-container text-on-surface-variant',
             neutral: 'bg-surface-container text-on-surface-variant',
             success: 'bg-success-container text-on-success-container',
             warning: 'bg-warning-container text-on-warning-container',
@@ -29,7 +29,7 @@ const badgeVariants = cva('inline-flex items-center gap-1.5 rounded-full px-2.5 
 
 const dotColors: Record<string, string> = {
     primary: 'bg-primary',
-    secondary: 'bg-on-violet-soft',
+    secondary: 'bg-on-surface-variant',
     neutral: 'bg-outline',
     success: 'bg-success',
     warning: 'bg-warning',

@@ -8,7 +8,7 @@ import { Textarea } from '@/components/ui/textarea';
 import InternalLayout from '@/layouts/internal-layout';
 import { type ImageRules, type ProductDetail } from '@/types/product';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { FileText, Images, LoaderCircle, Package } from 'lucide-react';
+import { CircleNotchIcon } from '@phosphor-icons/react';
 import { type FormEventHandler } from 'react';
 
 interface Props {
@@ -70,7 +70,7 @@ export default function ProductFormPage({ product, categories, imageRules }: Pro
             />
 
             <form onSubmit={submit} className="flex max-w-4xl flex-col gap-6" noValidate>
-                <SectionCard title="Informasi produk" icon={Package} description="SKU, nama, kategori, dan harga.">
+                <SectionCard title="Informasi produk" description="SKU, nama, kategori, dan harga.">
                     <div className="grid gap-5 sm:grid-cols-[200px_1fr]">
                         <FormField id="sku" label="SKU" error={errors.sku} hint="Huruf, angka, dan - _ . /">
                             <Input
@@ -133,12 +133,7 @@ export default function ProductFormPage({ product, categories, imageRules }: Pro
                     </div>
                 </SectionCard>
 
-                <SectionCard
-                    title="Deskripsi & komposisi"
-                    icon={FileText}
-                    tone="violet"
-                    description="Baris baru tetap dipertahankan saat ditampilkan."
-                >
+                <SectionCard title="Deskripsi & komposisi" description="Baris baru tetap dipertahankan saat ditampilkan.">
                     <div className="flex flex-col gap-5">
                         <FormField id="description" label="Deskripsi" optional error={errors.description}>
                             <Textarea
@@ -165,12 +160,7 @@ export default function ProductFormPage({ product, categories, imageRules }: Pro
                     </div>
                 </SectionCard>
 
-                <SectionCard
-                    title="Gambar"
-                    icon={Images}
-                    tone="sky"
-                    description={isEdit ? 'Perubahan gambar langsung tersimpan.' : 'Gambar diunggah saat produk disimpan.'}
-                >
+                <SectionCard title="Gambar" description={isEdit ? 'Perubahan gambar langsung tersimpan.' : 'Gambar diunggah saat produk disimpan.'}>
                     {product ? (
                         <ImageManager productUlid={product.ulid} images={product.images} rules={imageRules} />
                     ) : (
@@ -185,7 +175,7 @@ export default function ProductFormPage({ product, categories, imageRules }: Pro
 
                 <div className="flex flex-wrap gap-2">
                     <Button type="submit" disabled={processing}>
-                        {processing && <LoaderCircle className="animate-spin" />}
+                        {processing && <CircleNotchIcon className="animate-spin" />}
                         {isEdit ? 'Simpan perubahan' : 'Simpan produk'}
                     </Button>
                     <Button variant="outline" asChild>

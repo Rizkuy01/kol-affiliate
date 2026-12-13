@@ -1,6 +1,6 @@
 import { cn } from '@/lib/utils';
 import { type ShipmentTracking } from '@/types/shipment';
-import { Check, Copy, ExternalLink } from 'lucide-react';
+import { ArrowSquareOutIcon, CheckIcon, CopyIcon } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
 
 type Props = {
@@ -53,7 +53,7 @@ export default function AwbLink({ awb, tracking, courier, className }: Props) {
                     title={tracking.direct ? `Lacak resi di ${site}` : `Buka halaman lacak ${site}; resi disalin untuk ditempel`}
                 >
                     {awb}
-                    <ExternalLink className="size-3.5 shrink-0" aria-hidden="true" />
+                    <ArrowSquareOutIcon className="size-3.5 shrink-0" aria-hidden="true" />
                     <span className="sr-only">(lacak di {site}, buka tab baru)</span>
                 </a>
             ) : (
@@ -65,7 +65,7 @@ export default function AwbLink({ awb, tracking, courier, className }: Props) {
                 className="text-on-surface-variant hover:text-on-surface hover:bg-surface-container focus-visible:ring-ring rounded p-0.5 focus-visible:ring-2 focus-visible:outline-none"
                 aria-label={`Salin nomor resi ${awb}`}
             >
-                {copied ? <Check className="text-success size-3.5" aria-hidden="true" /> : <Copy className="size-3.5" aria-hidden="true" />}
+                {copied ? <CheckIcon className="text-success size-3.5" aria-hidden="true" /> : <CopyIcon className="size-3.5" aria-hidden="true" />}
             </button>
             <span role="status" className={cn('text-label-sm text-success', !copied && 'sr-only')}>
                 {copied ? 'Resi disalin' : ''}

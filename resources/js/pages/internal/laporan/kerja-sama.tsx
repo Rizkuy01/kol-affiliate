@@ -4,7 +4,7 @@ import { NameCell, ReportTablePanel, type ReportColumn } from '@/components/inte
 import SectionCard from '@/components/section-card';
 import StatCard from '@/components/stat-card';
 import { formatNumber } from '@/lib/format';
-import { ChartPie, CircleCheck, CircleX, Handshake, Megaphone, Timer, TrendingUp, UserRound } from 'lucide-react';
+import { MegaphoneIcon, UserIcon } from '@phosphor-icons/react';
 
 interface GroupRow {
     key: string;
@@ -43,21 +43,20 @@ export default function CollaborationReport({ stats, statuses, byCampaign, byPic
         >
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <StatCard
-                    icon={Handshake}
                     label="Total kerja sama"
                     value={stats.total}
                     hint={`${formatNumber(stats.kol)} KOL · ${formatNumber(stats.affiliate)} affiliate`}
                 />
-                <StatCard icon={Timer} label="Masih berjalan" value={stats.open} tone="sky" hint="Disepakati, berjalan, atau ditunda" />
-                <StatCard icon={CircleCheck} label="Selesai" value={stats.completed} tone="emerald" />
-                <StatCard icon={CircleX} label="Dibatalkan" value={stats.cancelled} tone="rose" />
+                <StatCard label="Masih berjalan" value={stats.open} hint="Disepakati, berjalan, atau ditunda" />
+                <StatCard label="Selesai" value={stats.completed} />
+                <StatCard label="Dibatalkan" value={stats.cancelled} />
             </div>
 
             <div className="grid gap-4 lg:grid-cols-2">
-                <SectionCard title="Sebaran status" icon={ChartPie} description="Klik untuk membuka daftar kerja sama">
+                <SectionCard title="Sebaran status" description="Klik untuk membuka daftar kerja sama">
                     <StatusBars items={statuses} caption="Kerja sama per status" />
                 </SectionCard>
-                <SectionCard title="Kerja sama baru" icon={TrendingUp} tone="violet">
+                <SectionCard title="Kerja sama baru">
                     <PeriodColumns title="Kerja sama dalam periode" total={stats.total} unit="kerja sama" buckets={series} grouping={grouping} />
                 </SectionCard>
             </div>
@@ -65,7 +64,7 @@ export default function CollaborationReport({ stats, statuses, byCampaign, byPic
             <div className="grid gap-4 xl:grid-cols-2">
                 <ReportTablePanel
                     title="Per campaign"
-                    icon={Megaphone}
+                    icon={MegaphoneIcon}
                     rows={byCampaign}
                     rowKey={(r) => r.key}
                     rowHref={(r) => r.href}
@@ -77,7 +76,7 @@ export default function CollaborationReport({ stats, statuses, byCampaign, byPic
                 />
                 <ReportTablePanel
                     title="Per PIC"
-                    icon={UserRound}
+                    icon={UserIcon}
                     rows={byPic}
                     rowKey={(r) => r.key}
                     rowHref={(r) => r.href}

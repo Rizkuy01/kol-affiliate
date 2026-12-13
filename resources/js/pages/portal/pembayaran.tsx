@@ -4,7 +4,7 @@ import PortalLayout from '@/layouts/portal-layout';
 import { formatRupiah } from '@/lib/format';
 import { type PortalPayment } from '@/types/portal';
 import { Head } from '@inertiajs/react';
-import { Wallet } from 'lucide-react';
+import { WalletIcon } from '@phosphor-icons/react';
 
 /** Pembayaran talent (FR-PTL-08): status per pengajuan dan termin. */
 export default function PortalPayments({ payments, summary }: { payments: PortalPayment[]; summary: { total: number; paid: number } }) {
@@ -16,7 +16,7 @@ export default function PortalPayments({ payments, summary }: { payments: Portal
 
             {payments.length === 0 ? (
                 <PortalEmpty
-                    icon={Wallet}
+                    icon={WalletIcon}
                     title="Belum ada pembayaran"
                     text="Pengajuan pembayaran dari tim untuk kerja sama Anda akan tampil di sini."
                 />

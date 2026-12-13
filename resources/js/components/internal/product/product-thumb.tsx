@@ -1,5 +1,5 @@
 import { cn } from '@/lib/utils';
-import { Boxes } from 'lucide-react';
+import { PackageIcon } from '@phosphor-icons/react';
 import ProductImageFrame from './product-image-frame';
 
 const SIZES = {
@@ -21,7 +21,7 @@ export default function ProductThumb({ url, size = 'md', className }: { url: str
             className={cn('bg-primary-soft text-on-primary-soft inline-flex shrink-0 items-center justify-center', SIZES[size], className)}
             aria-hidden="true"
         >
-            <Boxes className="size-4" />
+            <PackageIcon className="size-4" />
         </span>
     );
 }

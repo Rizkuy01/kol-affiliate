@@ -17,7 +17,7 @@ import { formatDate } from '@/lib/format';
 import { type Option, type Paginated } from '@/types';
 import { type Collaboration } from '@/types/collaboration';
 import { Head, Link } from '@inertiajs/react';
-import { ChevronRight, CircleCheckBig, FilePen, Handshake, Info, Plus, Rocket, Search } from 'lucide-react';
+import { CaretRightIcon, InfoIcon, MagnifyingGlassIcon, PlusIcon } from '@phosphor-icons/react';
 import { type FormEventHandler } from 'react';
 
 interface Filters {
@@ -75,7 +75,7 @@ export default function CollaborationIndex({
                         {canCreate && (
                             <Button asChild>
                                 <Link href={route('internal.collaboration.create')}>
-                                    <Plus />
+                                    <PlusIcon />
                                     Buat Kerja Sama
                                 </Link>
                             </Button>
@@ -85,17 +85,17 @@ export default function CollaborationIndex({
             />
 
             {limitedToPayments && (
-                <div className="bg-sky-soft text-on-sky-soft flex items-start gap-2.5 rounded-xl px-4 py-3" role="note">
-                    <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                <div className="bg-primary-soft text-on-primary-soft flex items-start gap-2.5 rounded-xl px-4 py-3" role="note">
+                    <InfoIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                     <p className="text-body-md">Sebagai Finance, Anda hanya melihat kerja sama yang memiliki pengajuan pembayaran.</p>
                 </div>
             )}
 
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                <StatCard icon={Handshake} label="Total kerja sama" value={summary.total} tone="primary" />
-                <StatCard icon={Rocket} label="Aktif" value={summary.open} tone="emerald" hint="Disepakati, berjalan, atau ditunda" />
-                <StatCard icon={FilePen} label="Draft" value={summary.draft} tone="amber" />
-                <StatCard icon={CircleCheckBig} label="Selesai" value={summary.completed} tone="sky" />
+                <StatCard label="Total kerja sama" value={summary.total} />
+                <StatCard label="Aktif" value={summary.open} hint="Disepakati, berjalan, atau ditunda" />
+                <StatCard label="Draft" value={summary.draft} />
+                <StatCard label="Selesai" value={summary.completed} />
             </div>
 
             <PresetFilterChip filter={presetFilter} />
@@ -117,7 +117,10 @@ export default function CollaborationIndex({
                             Cari kerja sama
                         </Label>
                         <div className="relative">
-                            <Search className="text-on-surface-variant absolute top-1/2 left-3 size-4 -translate-y-1/2" aria-hidden="true" />
+                            <MagnifyingGlassIcon
+                                className="text-on-surface-variant absolute top-1/2 left-3 size-4 -translate-y-1/2"
+                                aria-hidden="true"
+                            />
                             <Input
                                 id="cari"
                                 type="search"
@@ -170,7 +173,7 @@ export default function CollaborationIndex({
                         <div className="hidden overflow-x-auto md:block">
                             <table className="w-full text-left">
                                 <thead className="bg-surface-container-low/60 border-outline-variant border-y">
-                                    <tr className="text-label-sm text-outline tracking-wider uppercase">
+                                    <tr className="text-label-md text-on-surface-variant">
                                         <th scope="col" className="px-5 py-3.5">
                                             Kerja sama
                                         </th>
@@ -230,7 +233,7 @@ export default function CollaborationIndex({
                                                 <Button variant="ghost" size="sm" className="text-primary" asChild>
                                                     <Link href={route('internal.collaboration.show', collaboration.ulid)}>
                                                         Detail
-                                                        <ChevronRight />
+                                                        <CaretRightIcon />
                                                     </Link>
                                                 </Button>
                                             </td>

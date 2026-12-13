@@ -5,7 +5,7 @@ import SectionCard from '@/components/section-card';
 import { Button } from '@/components/ui/button';
 import { type Collaboration } from '@/types/collaboration';
 import { type DeliverableFormOptions, type DeliverableSummary } from '@/types/content';
-import { Plus, Video } from 'lucide-react';
+import { PlusIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 
 type Props = {
@@ -32,8 +32,6 @@ export default function DeliverablesTab({ collaboration, deliverables, formOptio
     return (
         <SectionCard
             title="Konten"
-            icon={Video}
-            tone="violet"
             description={
                 active.length > 0
                     ? `${published} dari ${active.length} konten sudah tayang. Konten wajib disetujui sebelum tayang.`
@@ -42,7 +40,7 @@ export default function DeliverablesTab({ collaboration, deliverables, formOptio
             action={
                 canCreate && formOptions ? (
                     <Button size="sm" onClick={() => setCreating(true)}>
-                        <Plus />
+                        <PlusIcon />
                         Tambah konten
                     </Button>
                 ) : undefined

@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { requestJson, ValidationError } from '@/lib/http';
 import { type TalentOption } from '@/types/collaboration';
-import { LoaderCircle, TriangleAlert } from 'lucide-react';
+import { CircleNotchIcon, WarningIcon } from '@phosphor-icons/react';
 import { useEffect, useState, type FormEvent } from 'react';
 
 interface Props {
@@ -67,7 +67,7 @@ export default function QuickTalentDialog({ open, onOpenChange, initialName, onC
                     {errors.duplicate && (
                         <div className="bg-warning-container text-on-warning-container flex flex-col gap-3 rounded-xl p-3" role="alert">
                             <p className="text-body-md flex gap-2">
-                                <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                                <WarningIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                                 {errors.duplicate}
                             </p>
                             <Button
@@ -141,7 +141,7 @@ export default function QuickTalentDialog({ open, onOpenChange, initialName, onC
                             Batal
                         </Button>
                         <Button type="submit" disabled={processing}>
-                            {processing && <LoaderCircle className="animate-spin" />}
+                            {processing && <CircleNotchIcon className="animate-spin" />}
                             Simpan & pilih
                         </Button>
                     </DialogFooter>

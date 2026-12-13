@@ -10,7 +10,7 @@ import { formatPhone } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { type ShipmentDetail, type ShipmentFormOptions, type ShipmentStatusValue } from '@/types/shipment';
 import { useForm } from '@inertiajs/react';
-import { LoaderCircle } from 'lucide-react';
+import { CircleNotchIcon } from '@phosphor-icons/react';
 import { type FormEventHandler, useEffect, useMemo } from 'react';
 
 type Props = {
@@ -331,7 +331,7 @@ export default function ShipmentFormDialog({ open, onClose, options, collaborati
                         Batal
                     </Button>
                     <Button type="submit" form="shipment-form" disabled={processing || (editItems && totalQuantity === 0)}>
-                        {processing && <LoaderCircle className="animate-spin" />}
+                        {processing && <CircleNotchIcon className="animate-spin" />}
                         {isEdit ? 'Simpan perubahan' : 'Buat pengiriman'}
                     </Button>
                 </DialogFooter>

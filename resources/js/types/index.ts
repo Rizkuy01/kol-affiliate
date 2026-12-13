@@ -1,4 +1,4 @@
-import { LucideIcon } from 'lucide-react';
+import { type Icon } from '@phosphor-icons/react';
 
 export type RoleValue = 'superadmin' | 'admin' | 'finance' | 'management' | 'talent';
 
@@ -34,6 +34,8 @@ export interface SharedData {
     auth: Auth;
     flash: Flash;
     errors: Record<string, string>;
+    /** Hanya untuk pemilik `system.jobs.view`; null bila tidak ada masalah. */
+    systemAlert?: { errors: number; failedJobs: number } | null;
     [key: string]: unknown;
 }
 
@@ -64,7 +66,7 @@ export interface NavItem {
     children?: NavSubItem[];
     /** Nama route Ziggy untuk menandai menu aktif (mendukung wildcard, mis. "internal.pengaturan.*"). */
     active: string;
-    icon: LucideIcon;
+    icon: Icon;
     /** Permission yang dibutuhkan agar menu tampil; daftar berarti cukup salah satu. */
     permission?: string | string[];
 }

@@ -4,7 +4,7 @@ import { NameCell, ReportTablePanel, type ReportColumn } from '@/components/inte
 import StatCard from '@/components/stat-card';
 import { formatNumber, formatRupiah } from '@/lib/format';
 import { Link } from '@inertiajs/react';
-import { Boxes, Handshake, Megaphone, Package, PackageCheck, UserRound, Wallet } from 'lucide-react';
+import { HandshakeIcon, MegaphoneIcon, PackageIcon } from '@phosphor-icons/react';
 
 interface Row {
     key: string;
@@ -60,27 +60,19 @@ export default function BarterReport({ stats, byProduct, byCampaign, byTalent, .
             basis="Periode memakai tanggal kesepakatan kerja sama; nilai = unit × nilai satuan saat dialokasikan"
         >
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                <StatCard label="Nilai barter" value={formatRupiah(stats.total_value)} hint={`${formatNumber(stats.collaborations)} kerja sama`} />
+                <StatCard label="Unit dialokasikan" value={stats.quantity} hint={`${formatNumber(stats.products)} jenis produk`} />
                 <StatCard
-                    icon={Wallet}
-                    label="Nilai barter"
-                    value={formatRupiah(stats.total_value)}
-                    tone="emerald"
-                    hint={`${formatNumber(stats.collaborations)} kerja sama`}
-                />
-                <StatCard icon={Boxes} label="Unit dialokasikan" value={stats.quantity} hint={`${formatNumber(stats.products)} jenis produk`} />
-                <StatCard
-                    icon={PackageCheck}
                     label="Unit sudah diterima talent"
                     value={stats.delivered}
-                    tone="sky"
                     hint={`${deliveredShare}% unit · ${formatRupiah(stats.delivered_value)}`}
                 />
-                <StatCard icon={UserRound} label="Talent penerima" value={stats.talents} tone="violet" />
+                <StatCard label="Talent penerima" value={stats.talents} />
             </div>
 
             <ReportTablePanel
                 title="Per produk"
-                icon={Package}
+                icon={PackageIcon}
                 rows={byProduct.rows}
                 total={byProduct.count}
                 rowKey={(r) => r.key}
@@ -104,7 +96,7 @@ export default function BarterReport({ stats, byProduct, byCampaign, byTalent, .
             <div className="grid gap-4">
                 <ReportTablePanel
                     title="Per campaign"
-                    icon={Megaphone}
+                    icon={MegaphoneIcon}
                     rows={byCampaign.rows}
                     total={byCampaign.count}
                     rowKey={(r) => r.key}
@@ -117,7 +109,7 @@ export default function BarterReport({ stats, byProduct, byCampaign, byTalent, .
                 />
                 <ReportTablePanel
                     title="Per talent"
-                    icon={Handshake}
+                    icon={HandshakeIcon}
                     description="Diurutkan dari nilai barter terbesar"
                     rows={byTalent.rows}
                     total={byTalent.count}

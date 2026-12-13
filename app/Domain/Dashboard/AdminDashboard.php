@@ -83,7 +83,7 @@ class AdminDashboard
                 'hint' => 'Kerja sama berjalan dengan alokasi produk yang belum dikirim penuh',
                 'count' => $this->collaborations()->withUnshippedAllocations()->count(),
                 'href' => $this->url('internal.collaboration.index', ['belum_kirim' => 1, ...$f->linkParams(['campaign', 'pic'])]),
-                'tone' => 'violet',
+                'tone' => 'neutral',
             ],
             [
                 'key' => 'shipment_problem',
@@ -91,7 +91,7 @@ class AdminDashboard
                 'hint' => 'Macet, gagal kirim, atau dikembalikan',
                 'count' => $this->shipments()->problem()->count(),
                 'href' => $this->url('internal.pengiriman.index', ['masalah' => 1, ...$f->linkParams(['pic'])]),
-                'tone' => 'rose',
+                'tone' => 'critical',
             ],
             [
                 'key' => 'receipt_confirmation',
@@ -99,7 +99,7 @@ class AdminDashboard
                 'hint' => 'Menunggu verifikasi tim',
                 'count' => $this->shipments()->has('pendingReceiptConfirmation')->count(),
                 'href' => $this->url('internal.pengiriman.index', ['konfirmasi' => 1, ...$f->linkParams(['pic'])]),
-                'tone' => 'sky',
+                'tone' => 'neutral',
             ],
             [
                 'key' => 'content_submission',
@@ -107,7 +107,7 @@ class AdminDashboard
                 'hint' => 'Draft atau link tayang yang menunggu dicek',
                 'count' => $this->deliverables()->withPendingSubmission()->count(),
                 'href' => $content('kiriman'),
-                'tone' => 'sky',
+                'tone' => 'neutral',
             ],
             [
                 'key' => 'received_not_published',
@@ -115,7 +115,7 @@ class AdminDashboard
                 'hint' => 'Talent sudah menerima produk',
                 'count' => $this->deliverables()->receivedNotPublished()->count(),
                 'href' => $content('diterima'),
-                'tone' => 'amber',
+                'tone' => 'warning',
             ],
             [
                 'key' => 'overdue',
@@ -123,7 +123,7 @@ class AdminDashboard
                 'hint' => 'Lewat deadline dan belum tayang',
                 'count' => $this->deliverables()->overdue()->count(),
                 'href' => $content('terlambat'),
-                'tone' => 'rose',
+                'tone' => 'critical',
             ],
             [
                 'key' => 'due_soon',
@@ -131,7 +131,7 @@ class AdminDashboard
                 'hint' => 'Deadline dalam '.Deliverable::dueSoonDays().' hari',
                 'count' => $this->deliverables()->dueSoon()->count(),
                 'href' => $content('mendekati'),
-                'tone' => 'amber',
+                'tone' => 'warning',
             ],
             [
                 'key' => 'finance_note',
@@ -139,7 +139,7 @@ class AdminDashboard
                 'hint' => 'Catatan terakhir dari Finance belum dibalas',
                 'count' => $this->payments()->awaitingFinanceNoteReply()->count(),
                 'href' => $this->url('internal.keuangan.pengajuan.index', ['catatan' => 'finance', ...$f->linkParams(['campaign', 'pic'])]),
-                'tone' => 'violet',
+                'tone' => 'neutral',
             ],
             [
                 'key' => 'pending_activation',

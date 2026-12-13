@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { type TalentSensitive } from '@/types/talent';
 import { useForm } from '@inertiajs/react';
-import { LoaderCircle, LockKeyhole } from 'lucide-react';
+import { CircleNotchIcon, LockKeyIcon } from '@phosphor-icons/react';
 import { FormEventHandler, useEffect, type ComponentProps } from 'react';
 
 type SensitiveForm = {
@@ -67,7 +67,7 @@ export default function SensitiveDataDialog({ talentUlid, sensitive, open, onOpe
                 <DialogHeader>
                     <DialogTitle className="font-heading text-headline-sm">Ubah data sensitif</DialogTitle>
                     <DialogDescription className="text-body-md text-on-surface-variant flex items-start gap-1.5">
-                        <LockKeyhole className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                        <LockKeyIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                         Disimpan terenkripsi dan hanya terlihat oleh Admin dan Finance. Nilainya tidak dicatat di riwayat.
                     </DialogDescription>
                 </DialogHeader>
@@ -131,7 +131,7 @@ export default function SensitiveDataDialog({ talentUlid, sensitive, open, onOpe
                         Batal
                     </Button>
                     <Button type="submit" form="sensitive-form" disabled={processing}>
-                        {processing && <LoaderCircle className="animate-spin" />}
+                        {processing && <CircleNotchIcon className="animate-spin" />}
                         Simpan
                     </Button>
                 </DialogFooter>

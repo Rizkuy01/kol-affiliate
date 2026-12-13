@@ -1,6 +1,6 @@
 import { cn } from '@/lib/utils';
 import { Link } from '@inertiajs/react';
-import { ChevronRight, type LucideIcon } from 'lucide-react';
+import { CaretRightIcon, type Icon } from '@phosphor-icons/react';
 import { type ReactNode } from 'react';
 
 /** Bagian halaman portal: judul kecil di atas, isi kartu di bawah. */
@@ -22,7 +22,7 @@ export function PortalSection({
                 {action && (
                     <Link href={action.href} className="text-label-lg text-primary -mr-2 inline-flex min-h-11 items-center gap-0.5 rounded-lg px-2">
                         {action.label}
-                        <ChevronRight className="size-4" aria-hidden="true" />
+                        <CaretRightIcon className="size-4" aria-hidden="true" />
                     </Link>
                 )}
             </div>
@@ -32,7 +32,7 @@ export function PortalSection({
 }
 
 /** Keadaan kosong yang ramah, dengan ikon dan penjelasan singkat. */
-export function PortalEmpty({ icon: Icon, title, text }: { icon: LucideIcon; title: string; text: string }) {
+export function PortalEmpty({ icon: Icon, title, text }: { icon: Icon; title: string; text: string }) {
     return (
         <div className="panel flex flex-col items-center px-6 py-10 text-center">
             <span className="bg-surface-container text-on-surface-variant flex size-12 items-center justify-center rounded-full" aria-hidden="true">

@@ -4,7 +4,7 @@ import { formatDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { type PortalDeliverable } from '@/types/portal';
 import { Link } from '@inertiajs/react';
-import { CalendarClock, ChevronRight, MessageSquareWarning } from 'lucide-react';
+import { CalendarDotsIcon, CaretRightIcon, ChatCircleTextIcon } from '@phosphor-icons/react';
 
 /** Keterangan deadline: "Terlambat 2 hari", "Hari ini", "3 hari lagi". */
 export function DeadlineText({ deliverable }: { deliverable: Pick<PortalDeliverable, 'deadline' | 'deadline_flag' | 'days_to_deadline'> }) {
@@ -59,19 +59,19 @@ export default function DeliverableCard({ deliverable, showCampaign = true }: { 
             </div>
             {deliverable.group !== 'done' && (
                 <p className="text-body-sm flex items-center gap-1.5">
-                    <CalendarClock className="text-on-surface-variant size-4 shrink-0" aria-hidden="true" />
+                    <CalendarDotsIcon className="text-on-surface-variant size-4 shrink-0" aria-hidden="true" />
                     <DeadlineText deliverable={deliverable} />
                 </p>
             )}
             {revision && latestNote && (
                 <p className="bg-warning-container text-on-warning-container text-body-sm flex gap-2 rounded-lg px-3 py-2">
-                    <MessageSquareWarning className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                    <ChatCircleTextIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                     <span className="line-clamp-2">{latestNote.body}</span>
                 </p>
             )}
             <p className="text-body-sm text-primary flex items-center justify-between gap-2 font-medium">
                 <span className="min-w-0">{deliverable.next_step}</span>
-                <ChevronRight className="size-4 shrink-0" aria-hidden="true" />
+                <CaretRightIcon className="size-4 shrink-0" aria-hidden="true" />
             </p>
         </Link>
     );

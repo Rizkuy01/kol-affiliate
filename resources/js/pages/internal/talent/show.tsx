@@ -17,30 +17,24 @@ import { type DeliverableCounts, type DeliverableSummary } from '@/types/content
 import { type TalentDetail, type TalentDocument, type TalentSensitive } from '@/types/talent';
 import { Head, Link, router } from '@inertiajs/react';
 import {
-    AtSign,
-    CalendarDays,
-    Ellipsis,
-    ExternalLink,
-    Eye,
-    EyeOff,
-    FileText,
-    Handshake,
-    History,
-    LockKeyhole,
-    Mail,
-    MapPin,
-    Pencil,
-    Phone,
-    Plus,
-    Power,
-    Send,
-    ShieldCheck,
-    Star,
-    Tags,
-    Trash2,
-    UserRoundCheck,
-    type LucideIcon,
-} from 'lucide-react';
+    ArrowSquareOutIcon,
+    CalendarDotsIcon,
+    DotsThreeIcon,
+    EnvelopeIcon,
+    EyeIcon,
+    EyeSlashIcon,
+    FileTextIcon,
+    LockKeyIcon,
+    PaperPlaneTiltIcon,
+    PencilSimpleIcon,
+    PhoneIcon,
+    PlusIcon,
+    PowerIcon,
+    StarIcon,
+    TagIcon,
+    TrashIcon,
+    type Icon,
+} from '@phosphor-icons/react';
 import { useState, type ReactNode } from 'react';
 
 interface Props {
@@ -124,16 +118,11 @@ export default function TalentShow({
             <Head title={talent.name} />
 
             <section className="panel overflow-hidden">
-                <div className="h-20 bg-gradient-to-r from-[#d9f1f8] via-[#e6f0fb] to-[#efe9ff]" aria-hidden="true" />
-                <div className="flex flex-col gap-5 px-5 pb-5 md:px-6 md:pb-6">
+                <div className="flex flex-col gap-5 p-5 md:p-6">
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                         <div className="flex min-w-0 items-start gap-4">
-                            <InitialsAvatar
-                                name={talent.name}
-                                size="lg"
-                                className="ring-surface-container-lowest -mt-9 size-[72px] text-[22px] ring-4"
-                            />
-                            <div className="min-w-0 pt-3">
+                            <InitialsAvatar name={talent.name} size="lg" className="size-16 text-[20px]" />
+                            <div className="min-w-0 pt-1">
                                 <h1 className="text-headline-md md:text-headline-lg text-on-surface truncate">{talent.name}</h1>
                                 <div className="mt-1.5 flex flex-wrap gap-1.5">
                                     <Badge variant={talent.status.badge} dot>
@@ -149,7 +138,7 @@ export default function TalentShow({
                                 {can.update && (
                                     <Button asChild>
                                         <Link href={route('internal.talent.edit', talent.ulid)}>
-                                            <Pencil />
+                                            <PencilSimpleIcon />
                                             Ubah
                                         </Link>
                                     </Button>
@@ -158,7 +147,7 @@ export default function TalentShow({
                                     <DropdownMenu>
                                         <DropdownMenuTrigger asChild>
                                             <Button variant="outline" size="icon" aria-label="Aksi lainnya">
-                                                <Ellipsis />
+                                                <DotsThreeIcon />
                                             </Button>
                                         </DropdownMenuTrigger>
                                         <DropdownMenuContent align="end">
@@ -166,7 +155,7 @@ export default function TalentShow({
                                                 className="text-error focus:text-error cursor-pointer"
                                                 onSelect={() => setPending('delete')}
                                             >
-                                                <Trash2 className="mr-2 size-4" />
+                                                <TrashIcon className="mr-2 size-4" />
                                                 Hapus talent
                                             </DropdownMenuItem>
                                         </DropdownMenuContent>
@@ -177,13 +166,13 @@ export default function TalentShow({
                     </div>
 
                     <dl className="border-outline-variant grid gap-4 border-t pt-5 sm:grid-cols-2 xl:grid-cols-4">
-                        <Fact icon={Mail} label="Email">
+                        <Fact icon={EnvelopeIcon} label="Email">
                             {talent.email ?? '—'}
                         </Fact>
-                        <Fact icon={Phone} label="Telepon">
+                        <Fact icon={PhoneIcon} label="Telepon">
                             <span className="tabular">{formatPhone(talent.phone)}</span>
                         </Fact>
-                        <Fact icon={Tags} label="Niche">
+                        <Fact icon={TagIcon} label="Niche">
                             {talent.niches.length === 0 ? (
                                 '—'
                             ) : (
@@ -196,15 +185,15 @@ export default function TalentShow({
                                 </span>
                             )}
                         </Fact>
-                        <Fact icon={CalendarDays} label="Terdaftar">
+                        <Fact icon={CalendarDotsIcon} label="Terdaftar">
                             {formatDate(talent.created_at)}
                         </Fact>
                     </dl>
 
                     {talent.internal_notes && (
-                        <div className="bg-amber-soft/60 border-amber-soft rounded-xl border px-4 py-3">
-                            <p className="text-label-md text-on-amber-soft flex items-center gap-1.5">
-                                <LockKeyhole className="size-3.5" aria-hidden="true" />
+                        <div className="bg-warning-container/60 border-warning-container rounded-xl border px-4 py-3">
+                            <p className="text-label-md text-on-warning-container flex items-center gap-1.5">
+                                <LockKeyIcon className="size-3.5" aria-hidden="true" />
                                 Catatan internal
                             </p>
                             <p className="text-body-md text-on-surface mt-1 whitespace-pre-line">{talent.internal_notes}</p>
@@ -218,7 +207,7 @@ export default function TalentShow({
             {tab === 'profil' && (
                 <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
                     <div className="flex min-w-0 flex-col gap-6">
-                        <SectionCard title="Akun sosial media" icon={AtSign} tone="violet">
+                        <SectionCard title="Akun sosial media">
                             {talent.social_accounts.length === 0 ? (
                                 <Empty>Belum ada akun sosial media.</Empty>
                             ) : (
@@ -230,7 +219,7 @@ export default function TalentShow({
                                         >
                                             <div className="flex min-w-0 items-center gap-3">
                                                 <span
-                                                    className="bg-violet-soft text-on-violet-soft text-label-lg inline-flex size-9 shrink-0 items-center justify-center rounded-lg font-semibold"
+                                                    className="bg-surface-container text-on-surface-variant text-label-lg inline-flex size-9 shrink-0 items-center justify-center rounded-lg font-semibold"
                                                     aria-hidden="true"
                                                 >
                                                     {(account.platform_name ?? '?').charAt(0).toUpperCase()}
@@ -254,7 +243,7 @@ export default function TalentShow({
                                                             rel="noopener noreferrer"
                                                             aria-label={`Buka profil ${account.platform_name} @${account.username}`}
                                                         >
-                                                            <ExternalLink />
+                                                            <ArrowSquareOutIcon />
                                                         </a>
                                                     </Button>
                                                 )}
@@ -265,7 +254,7 @@ export default function TalentShow({
                             )}
                         </SectionCard>
 
-                        <SectionCard title="Alamat pengiriman" icon={MapPin} tone="amber">
+                        <SectionCard title="Alamat pengiriman">
                             {talent.addresses.length === 0 ? (
                                 <Empty>Belum ada alamat.</Empty>
                             ) : (
@@ -279,7 +268,7 @@ export default function TalentShow({
                                                 {address.label}
                                                 {address.is_primary && (
                                                     <Badge variant="primary">
-                                                        <Star className="size-3" aria-hidden="true" />
+                                                        <StarIcon className="size-3" aria-hidden="true" />
                                                         Utama
                                                     </Badge>
                                                 )}
@@ -299,7 +288,7 @@ export default function TalentShow({
                     </div>
 
                     <div className="flex flex-col gap-6">
-                        <SectionCard title="Akun portal" icon={UserRoundCheck} tone="primary">
+                        <SectionCard title="Akun portal">
                             <div className="flex flex-col gap-4">
                                 <div>
                                     <Badge variant={talent.portal.badge} dot>
@@ -344,7 +333,7 @@ export default function TalentShow({
                                                 disabled={!talent.email}
                                                 onClick={() => setPending('invite')}
                                             >
-                                                <Send />
+                                                <PaperPlaneTiltIcon />
                                                 {resend ? 'Kirim ulang undangan' : 'Undang ke portal'}
                                             </Button>
                                         )}
@@ -354,7 +343,7 @@ export default function TalentShow({
                                                 className={portalActive ? 'text-error hover:text-error' : undefined}
                                                 onClick={() => setPending('toggle-portal')}
                                             >
-                                                <Power />
+                                                <PowerIcon />
                                                 {portalActive ? 'Nonaktifkan akun' : 'Aktifkan kembali'}
                                             </Button>
                                         )}
@@ -371,13 +360,11 @@ export default function TalentShow({
             {tab === 'kerja-sama' && collaborations && (
                 <SectionCard
                     title="Kerja sama"
-                    icon={Handshake}
-                    tone="emerald"
                     action={
                         canCreateCollaboration && (
                             <Button variant="outline" size="sm" asChild>
                                 <Link href={route('internal.collaboration.create', { talent: talent.ulid })}>
-                                    <Plus />
+                                    <PlusIcon />
                                     Buat kerja sama
                                 </Link>
                             </Button>
@@ -391,7 +378,7 @@ export default function TalentShow({
             {tab === 'konten' && deliverables && deliverableCounts && <TalentContentTab deliverables={deliverables} counts={deliverableCounts} />}
 
             {tab === 'riwayat' && activities && (
-                <SectionCard title="Riwayat" icon={History} tone="sky">
+                <SectionCard title="Riwayat">
                     <ActivityTimeline activities={activities} />
                 </SectionCard>
             )}
@@ -447,17 +434,15 @@ function SensitiveCard({ sensitive, canUpdate, onEdit }: { sensitive: TalentSens
     return (
         <SectionCard
             title="Data sensitif"
-            icon={ShieldCheck}
-            tone="rose"
             action={
                 <Button variant="ghost" size="sm" onClick={() => setRevealed((v) => !v)} aria-pressed={revealed}>
-                    {revealed ? <EyeOff /> : <Eye />}
+                    {revealed ? <EyeSlashIcon /> : <EyeIcon />}
                     {revealed ? 'Sembunyikan' : 'Tampilkan'}
                 </Button>
             }
         >
             <p className="text-body-sm text-on-surface-variant mb-4 flex items-start gap-1.5">
-                <LockKeyhole className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+                <LockKeyIcon className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
                 Hanya terlihat oleh Admin dan Finance.
             </p>
             <dl className="flex flex-col gap-3">
@@ -478,7 +463,7 @@ function SensitiveCard({ sensitive, canUpdate, onEdit }: { sensitive: TalentSens
 
             {canUpdate && (
                 <Button variant="outline" className="mt-4 w-full" onClick={onEdit}>
-                    <Pencil />
+                    <PencilSimpleIcon />
                     Ubah data sensitif
                 </Button>
             )}
@@ -490,7 +475,7 @@ function DocumentLink({ label, document }: { label: string; document: TalentDocu
     return (
         <div className="flex items-center gap-3">
             <span className="bg-surface-container text-on-surface-variant inline-flex size-9 shrink-0 items-center justify-center rounded-lg">
-                <FileText className="size-4" aria-hidden="true" />
+                <FileTextIcon className="size-4" aria-hidden="true" />
             </span>
             <div className="min-w-0 flex-1">
                 <p className="text-label-md text-on-surface">{label}</p>
@@ -506,7 +491,7 @@ function DocumentLink({ label, document }: { label: string; document: TalentDocu
     );
 }
 
-function Fact({ icon: Icon, label, children }: { icon: LucideIcon; label: string; children: ReactNode }) {
+function Fact({ icon: Icon, label, children }: { icon: Icon; label: string; children: ReactNode }) {
     return (
         <div className="flex min-w-0 items-start gap-3">
             <span
@@ -516,7 +501,7 @@ function Fact({ icon: Icon, label, children }: { icon: LucideIcon; label: string
                 <Icon className="size-4" />
             </span>
             <div className="min-w-0">
-                <dt className="text-label-sm text-outline tracking-wide uppercase">{label}</dt>
+                <dt className="text-label-md text-on-surface-variant">{label}</dt>
                 <dd className="text-body-md text-on-surface mt-0.5 break-words">{children}</dd>
             </div>
         </div>

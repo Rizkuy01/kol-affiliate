@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { type AuthenticatedSharedData } from '@/types';
 import { Head, useForm, usePage } from '@inertiajs/react';
-import { LoaderCircle } from 'lucide-react';
+import { CircleNotchIcon } from '@phosphor-icons/react';
 import { FormEventHandler } from 'react';
 
 export default function Profil() {
@@ -54,7 +54,7 @@ export default function Profil() {
 
                 <div>
                     <Button type="submit" disabled={processing}>
-                        {processing && <LoaderCircle className="animate-spin" />}
+                        {processing && <CircleNotchIcon className="animate-spin" />}
                         Simpan profil
                     </Button>
                 </div>

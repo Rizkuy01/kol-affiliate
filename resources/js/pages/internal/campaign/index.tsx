@@ -16,7 +16,7 @@ import { formatDate } from '@/lib/format';
 import { type Option, type Paginated } from '@/types';
 import { type Campaign, type CampaignStatusValue } from '@/types/campaign';
 import { Head, Link } from '@inertiajs/react';
-import { CalendarCheck, ChevronRight, FilePen, Megaphone, Plus, Rocket, Search } from 'lucide-react';
+import { CaretRightIcon, MagnifyingGlassIcon, PlusIcon } from '@phosphor-icons/react';
 import { type FormEventHandler } from 'react';
 
 interface Filters {
@@ -57,7 +57,7 @@ export default function CampaignIndex({ campaigns, filters, summary, statuses, p
                         {canCreate && (
                             <Button asChild>
                                 <Link href={route('internal.campaign.create')}>
-                                    <Plus />
+                                    <PlusIcon />
                                     Buat Campaign
                                 </Link>
                             </Button>
@@ -67,10 +67,10 @@ export default function CampaignIndex({ campaigns, filters, summary, statuses, p
             />
 
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                <StatCard icon={Megaphone} label="Total campaign" value={summary.total} tone="primary" />
-                <StatCard icon={Rocket} label="Berjalan" value={summary.active} tone="emerald" />
-                <StatCard icon={FilePen} label="Draft" value={summary.draft} tone="amber" />
-                <StatCard icon={CalendarCheck} label="Selesai" value={summary.completed} tone="sky" />
+                <StatCard label="Total campaign" value={summary.total} />
+                <StatCard label="Berjalan" value={summary.active} />
+                <StatCard label="Draft" value={summary.draft} />
+                <StatCard label="Selesai" value={summary.completed} />
             </div>
 
             <section className="panel overflow-hidden">
@@ -90,7 +90,10 @@ export default function CampaignIndex({ campaigns, filters, summary, statuses, p
                             Cari campaign
                         </Label>
                         <div className="relative">
-                            <Search className="text-on-surface-variant absolute top-1/2 left-3 size-4 -translate-y-1/2" aria-hidden="true" />
+                            <MagnifyingGlassIcon
+                                className="text-on-surface-variant absolute top-1/2 left-3 size-4 -translate-y-1/2"
+                                aria-hidden="true"
+                            />
                             <Input
                                 id="cari"
                                 type="search"
@@ -133,7 +136,7 @@ export default function CampaignIndex({ campaigns, filters, summary, statuses, p
                         <div className="hidden overflow-x-auto md:block">
                             <table className="w-full text-left">
                                 <thead className="bg-surface-container-low/60 border-outline-variant border-y">
-                                    <tr className="text-label-sm text-outline tracking-wider uppercase">
+                                    <tr className="text-label-md text-on-surface-variant">
                                         <th scope="col" className="px-5 py-3.5">
                                             Campaign
                                         </th>
@@ -183,7 +186,7 @@ export default function CampaignIndex({ campaigns, filters, summary, statuses, p
                                                 <Button variant="ghost" size="sm" className="text-primary" asChild>
                                                     <Link href={route('internal.campaign.show', campaign.ulid)}>
                                                         Detail
-                                                        <ChevronRight />
+                                                        <CaretRightIcon />
                                                     </Link>
                                                 </Button>
                                             </td>

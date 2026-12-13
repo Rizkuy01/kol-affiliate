@@ -2,7 +2,7 @@ import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useCan } from '@/hooks/use-can';
 import { usePage } from '@inertiajs/react';
-import { ChevronDown, Download, FileSpreadsheet, FileText } from 'lucide-react';
+import { CaretDownIcon, DownloadSimpleIcon, FileTextIcon, FileXlsIcon } from '@phosphor-icons/react';
 
 /** Parameter filter dari URL halaman saat ini, tanpa paginasi. */
 function currentQuery(url: string): Record<string, string> {
@@ -33,15 +33,15 @@ export default function ExportMenu({ routeName, params }: { routeName: string; p
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
                 <Button variant="outline">
-                    <Download />
+                    <DownloadSimpleIcon />
                     Export
-                    <ChevronDown className="text-on-surface-variant" />
+                    <CaretDownIcon className="text-on-surface-variant" />
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-60">
                 <DropdownMenuItem asChild className="cursor-pointer">
                     <a href={href('xlsx')} download>
-                        <FileSpreadsheet />
+                        <FileXlsIcon />
                         <span className="flex flex-col">
                             <span>Excel (.xlsx)</span>
                             <span className="text-body-sm text-on-surface-variant">Siap diolah di spreadsheet</span>
@@ -50,7 +50,7 @@ export default function ExportMenu({ routeName, params }: { routeName: string; p
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild className="cursor-pointer">
                     <a href={href('csv')} download>
-                        <FileText />
+                        <FileTextIcon />
                         <span className="flex flex-col">
                             <span>CSV (.csv)</span>
                             <span className="text-body-sm text-on-surface-variant">Untuk impor ke sistem lain</span>

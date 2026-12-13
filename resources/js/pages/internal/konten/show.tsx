@@ -18,19 +18,15 @@ import { type ActivityEntry } from '@/types';
 import { type DeliverableDetail, type DeliverableFormOptions, type DeliverableStatus } from '@/types/content';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import {
-    BadgeCheck,
-    CalendarClock,
-    ExternalLink,
-    FileText,
-    History,
-    Link2,
-    LoaderCircle,
-    MessageSquareText,
-    Pencil,
-    RefreshCw,
-    Trash2,
-    TriangleAlert,
-} from 'lucide-react';
+    ArrowsClockwiseIcon,
+    ArrowSquareOutIcon,
+    CalendarDotsIcon,
+    CircleNotchIcon,
+    PencilSimpleIcon,
+    SealCheckIcon,
+    TrashIcon,
+    WarningIcon,
+} from '@phosphor-icons/react';
 import { useState, type FormEventHandler, type ReactNode } from 'react';
 
 interface Note {
@@ -113,19 +109,19 @@ export default function ContentShow({ deliverable, notes, submission, nextStatus
                         <div className="flex shrink-0 flex-wrap gap-2">
                             {can.delete && (
                                 <Button variant="outline" className="text-error hover:text-error" onClick={() => setDeleting(true)}>
-                                    <Trash2 />
+                                    <TrashIcon />
                                     Hapus
                                 </Button>
                             )}
                             {can.update && formOptions && (
                                 <Button variant="outline" onClick={() => setEditing(true)}>
-                                    <Pencil />
+                                    <PencilSimpleIcon />
                                     Ubah
                                 </Button>
                             )}
                             {can.changeStatus && nextStatuses.length > 0 && (
                                 <Button variant={isFinal ? 'outline' : 'default'} onClick={() => setStatusOpen(true)}>
-                                    <RefreshCw />
+                                    <ArrowsClockwiseIcon />
                                     {isFinal ? 'Koreksi status' : 'Ubah status'}
                                 </Button>
                             )}
@@ -144,7 +140,7 @@ export default function ContentShow({ deliverable, notes, submission, nextStatus
                 )}
 
                 <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                    <Field label="Deadline" icon={CalendarClock}>
+                    <Field label="Deadline" icon={CalendarDotsIcon}>
                         {formatDate(deliverable.deadline)}
                     </Field>
                     <Field label="Tanggal tayang">
@@ -162,7 +158,7 @@ export default function ContentShow({ deliverable, notes, submission, nextStatus
                     <Field label="Verifikasi link">
                         {deliverable.verified_at ? (
                             <span className="inline-flex items-center gap-1.5">
-                                <BadgeCheck className="text-success size-4" aria-hidden="true" />
+                                <SealCheckIcon className="text-success size-4" aria-hidden="true" />
                                 {deliverable.verified_by ?? 'Sistem'}
                                 <span className="text-body-sm text-on-surface-variant block">{formatDateTime(deliverable.verified_at)}</span>
                             </span>
@@ -188,7 +184,7 @@ export default function ContentShow({ deliverable, notes, submission, nextStatus
 
             <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
                 <div className="flex min-w-0 flex-col gap-6">
-                    <SectionCard title="Brief" icon={FileText} tone="violet" description="Arahan untuk talent; nanti tampil di portal.">
+                    <SectionCard title="Brief" description="Arahan untuk talent; nanti tampil di portal.">
                         {deliverable.brief ? (
                             <p className="text-body-md text-on-surface whitespace-pre-line">{deliverable.brief}</p>
                         ) : (
@@ -196,7 +192,7 @@ export default function ContentShow({ deliverable, notes, submission, nextStatus
                         )}
                     </SectionCard>
 
-                    <SectionCard title="Link" icon={Link2} tone="sky" description="Draft untuk direview dan konten setelah tayang.">
+                    <SectionCard title="Link" description="Draft untuk direview dan konten setelah tayang.">
                         <div className="flex flex-col gap-3">
                             <LinkRow label="Draft" url={deliverable.draft_url} empty="Belum ada link draft." />
                             <LinkRow
@@ -223,7 +219,7 @@ export default function ContentShow({ deliverable, notes, submission, nextStatus
             </div>
 
             {activities && (
-                <SectionCard title="Riwayat perubahan" icon={History} tone="sky">
+                <SectionCard title="Riwayat perubahan">
                     <ActivityTimeline activities={activities} />
                 </SectionCard>
             )}
@@ -268,13 +264,13 @@ function Notice({ tone, children }: { tone: 'warning' | 'error'; children: React
                 tone === 'error' ? 'bg-error-container text-on-error-container' : 'bg-warning-container text-on-warning-container',
             )}
         >
-            <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            <WarningIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
             <p>{children}</p>
         </div>
     );
 }
 
-function Field({ label, icon: Icon, children }: { label: string; icon?: typeof CalendarClock; children: ReactNode }) {
+function Field({ label, icon: Icon, children }: { label: string; icon?: typeof CalendarDotsIcon; children: ReactNode }) {
     return (
         <div className="bg-surface-container-low/70 rounded-xl px-4 py-3">
             <dt className="text-label-md text-on-surface-variant flex items-center gap-1.5">
@@ -302,7 +298,7 @@ function LinkRow({ label, url, empty, primary = false }: { label: string; url: s
             {url && (
                 <Button asChild size="sm" variant={primary ? 'default' : 'outline'} className="shrink-0">
                     <a href={url} target="_blank" rel="noopener noreferrer">
-                        <ExternalLink />
+                        <ArrowSquareOutIcon />
                         Buka
                         <span className="sr-only"> {label.toLowerCase()} (tab baru)</span>
                     </a>
@@ -324,12 +320,7 @@ function NotesCard({ deliverableUlid, notes, canAdd }: { deliverableUlid: string
     };
 
     return (
-        <SectionCard
-            title="Catatan"
-            icon={MessageSquareText}
-            tone="amber"
-            description="Catatan internal hanya untuk tim. Catatan untuk talent nanti tampil di portal."
-        >
+        <SectionCard title="Catatan" description="Catatan internal hanya untuk tim. Catatan untuk talent nanti tampil di portal.">
             <div className="flex flex-col gap-4">
                 {canAdd && (
                     <form onSubmit={submit} className="flex flex-col gap-2">
@@ -370,7 +361,7 @@ function NotesCard({ deliverableUlid, notes, canAdd }: { deliverableUlid: string
                         />
                         <InputError message={errors.body ?? errors.visibility} />
                         <Button type="submit" size="sm" className="self-end" disabled={processing || data.body.trim() === ''}>
-                            {processing && <LoaderCircle className="animate-spin" />}
+                            {processing && <CircleNotchIcon className="animate-spin" />}
                             Tambah catatan
                         </Button>
                     </form>

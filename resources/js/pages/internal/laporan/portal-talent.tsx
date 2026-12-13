@@ -7,7 +7,7 @@ import { Badge, type BadgeProps } from '@/components/ui/badge';
 import { formatDateTime, formatNumber } from '@/lib/format';
 import { type Paginated } from '@/types';
 import { router } from '@inertiajs/react';
-import { MailCheck, UserCheck, UserRound, Users } from 'lucide-react';
+import { UsersIcon } from '@phosphor-icons/react';
 
 interface Row {
     ulid: string;
@@ -41,20 +41,12 @@ export default function PortalReport({ stats, statuses, status, rows, ...page }:
             exportParams={{ status }}
         >
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                <StatCard icon={Users} label="Total talent" value={stats.total} hint={`${formatNumber(count('not_invited'))} belum diundang`} />
-                <StatCard icon={MailCheck} label="Sudah diundang" value={stats.invited} tone="violet" />
+                <StatCard label="Total talent" value={stats.total} hint={`${formatNumber(count('not_invited'))} belum diundang`} />
+                <StatCard label="Sudah diundang" value={stats.invited} />
+                <StatCard label="Akun aktif" value={count('active')} hint={`${formatNumber(count('inactive'))} nonaktif`} />
                 <StatCard
-                    icon={UserCheck}
-                    label="Akun aktif"
-                    value={count('active')}
-                    tone="emerald"
-                    hint={`${formatNumber(count('inactive'))} nonaktif`}
-                />
-                <StatCard
-                    icon={UserRound}
                     label="Tingkat aktivasi"
                     value={formatPercent(stats.activation_rate)}
-                    tone="sky"
                     hint={`${formatNumber(count('invited'))} menunggu · ${formatNumber(count('expired'))} kedaluwarsa`}
                 />
             </div>
@@ -78,7 +70,7 @@ export default function PortalReport({ stats, statuses, status, rows, ...page }:
 
             <ReportTablePanel
                 title="Daftar talent"
-                icon={Users}
+                icon={UsersIcon}
                 rows={rows.data}
                 rowKey={(r) => r.ulid}
                 rowHref={(r) => route('internal.talent.show', r.ulid)}

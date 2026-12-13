@@ -6,7 +6,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import { Textarea } from '@/components/ui/textarea';
 import { type PortalDeliverable } from '@/types/portal';
 import { useForm } from '@inertiajs/react';
-import { ClipboardPaste, LoaderCircle, Send } from 'lucide-react';
+import { CircleNotchIcon, ClipboardTextIcon, PaperPlaneTiltIcon } from '@phosphor-icons/react';
 import { useEffect, type FormEventHandler } from 'react';
 
 function today(): string {
@@ -104,7 +104,7 @@ export default function ContentSubmitSheet({
                             />
                             {canPaste && (
                                 <Button type="button" variant="outline" className="h-12" onClick={paste}>
-                                    <ClipboardPaste />
+                                    <ClipboardTextIcon />
                                     Tempel
                                 </Button>
                             )}
@@ -150,7 +150,7 @@ export default function ContentSubmitSheet({
 
                 <div className="flex flex-col gap-2">
                     <Button type="submit" form={id} className="h-12 text-base" disabled={processing}>
-                        {processing ? <LoaderCircle className="animate-spin" /> : <Send />}
+                        {processing ? <CircleNotchIcon className="animate-spin" /> : <PaperPlaneTiltIcon />}
                         {copy.submit}
                     </Button>
                     <Button type="button" variant="ghost" className="h-11" onClick={onClose} disabled={processing}>

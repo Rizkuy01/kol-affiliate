@@ -16,7 +16,7 @@ import { type CollaborationStatusValue } from '@/types/collaboration';
 import { type ProductDetail } from '@/types/product';
 import { type BadgeVariant } from '@/types/talent';
 import { Head, Link, router } from '@inertiajs/react';
-import { Boxes, ChevronLeft, ChevronRight, Ellipsis, FileText, FlaskConical, Handshake, History, Pencil, Power, Trash2 } from 'lucide-react';
+import { CaretLeftIcon, CaretRightIcon, DotsThreeIcon, PackageIcon, PencilSimpleIcon, PowerIcon, TrashIcon } from '@phosphor-icons/react';
 import { useEffect, useState, type ReactNode } from 'react';
 
 interface AllocationRow {
@@ -89,19 +89,19 @@ export default function ProductShow({ product, allocations, summary, activities,
                                 <div className="flex shrink-0 gap-2">
                                     <Button variant="outline" asChild>
                                         <Link href={route('internal.produk.edit', product.ulid)}>
-                                            <Pencil />
+                                            <PencilSimpleIcon />
                                             Ubah
                                         </Link>
                                     </Button>
                                     <DropdownMenu>
                                         <DropdownMenuTrigger asChild>
                                             <Button variant="outline" size="icon" aria-label="Aksi lainnya">
-                                                <Ellipsis />
+                                                <DotsThreeIcon />
                                             </Button>
                                         </DropdownMenuTrigger>
                                         <DropdownMenuContent align="end">
                                             <DropdownMenuItem className="cursor-pointer" onSelect={() => setPending('toggle')}>
-                                                <Power className="mr-2 size-4" />
+                                                <PowerIcon className="mr-2 size-4" />
                                                 {product.is_active ? 'Nonaktifkan' : 'Aktifkan'}
                                             </DropdownMenuItem>
                                             {can.delete && (
@@ -109,7 +109,7 @@ export default function ProductShow({ product, allocations, summary, activities,
                                                     className="text-error focus:text-error cursor-pointer"
                                                     onSelect={() => setPending('delete')}
                                                 >
-                                                    <Trash2 className="mr-2 size-4" />
+                                                    <TrashIcon className="mr-2 size-4" />
                                                     Hapus produk
                                                 </DropdownMenuItem>
                                             )}
@@ -138,15 +138,15 @@ export default function ProductShow({ product, allocations, summary, activities,
             </section>
 
             <div className="grid items-start gap-6 lg:grid-cols-2">
-                <SectionCard title="Deskripsi" icon={FileText} tone="violet">
+                <SectionCard title="Deskripsi">
                     <TextBlock>{product.description}</TextBlock>
                 </SectionCard>
-                <SectionCard title="Komposisi" icon={FlaskConical} tone="emerald">
+                <SectionCard title="Komposisi">
                     <TextBlock>{product.composition}</TextBlock>
                 </SectionCard>
             </div>
 
-            <SectionCard title="Dialokasikan ke kerja sama" icon={Handshake} tone="primary">
+            <SectionCard title="Dialokasikan ke kerja sama">
                 {allocations.total === 0 ? (
                     <div className="border-outline-variant text-on-surface-variant rounded-xl border border-dashed px-4 py-8 text-center">
                         <p className="text-body-md">Produk ini belum dialokasikan ke kerja sama mana pun.</p>
@@ -156,7 +156,7 @@ export default function ProductShow({ product, allocations, summary, activities,
                         <div className="overflow-x-auto">
                             <table className="w-full min-w-[640px] text-left">
                                 <thead className="bg-surface-container-low/60 border-outline-variant border-b">
-                                    <tr className="text-label-sm text-outline tracking-wider uppercase">
+                                    <tr className="text-label-md text-on-surface-variant">
                                         <th scope="col" className="px-4 py-3">
                                             Kerja sama
                                         </th>
@@ -223,7 +223,7 @@ export default function ProductShow({ product, allocations, summary, activities,
             </SectionCard>
 
             {activities && (
-                <SectionCard title="Riwayat" icon={History} tone="sky">
+                <SectionCard title="Riwayat">
                     <ActivityTimeline activities={activities} />
                 </SectionCard>
             )}
@@ -268,7 +268,7 @@ function Gallery({ product }: { product: ProductDetail }) {
     if (!current) {
         return (
             <div className="bg-surface-container-low text-on-surface-variant flex aspect-square flex-col items-center justify-center gap-2 rounded-2xl">
-                <Boxes className="size-10" aria-hidden="true" />
+                <PackageIcon className="size-10" aria-hidden="true" />
                 <p className="text-body-md">Belum ada gambar</p>
             </div>
         );
@@ -341,7 +341,7 @@ function Gallery({ product }: { product: ProductDetail }) {
                                     aria-label="Gambar sebelumnya"
                                     onClick={() => step(-1)}
                                 >
-                                    <ChevronLeft />
+                                    <CaretLeftIcon />
                                 </Button>
                                 <Button
                                     type="button"
@@ -351,7 +351,7 @@ function Gallery({ product }: { product: ProductDetail }) {
                                     aria-label="Gambar berikutnya"
                                     onClick={() => step(1)}
                                 >
-                                    <ChevronRight />
+                                    <CaretRightIcon />
                                 </Button>
                             </>
                         )}

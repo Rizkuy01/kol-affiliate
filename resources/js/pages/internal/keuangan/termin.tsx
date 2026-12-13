@@ -13,7 +13,7 @@ import { formatNumber, formatRupiah } from '@/lib/format';
 import { type Option, type Paginated } from '@/types';
 import { type PaymentTermRow } from '@/types/payment';
 import { Head } from '@inertiajs/react';
-import { CalendarX2, Search, WalletCards } from 'lucide-react';
+import { MagnifyingGlassIcon } from '@phosphor-icons/react';
 import { type FormEventHandler, useState } from 'react';
 
 interface Filters {
@@ -63,22 +63,14 @@ export default function UnpaidTerms({ terms, filters, summary, types, campaigns,
             />
 
             <div className="grid gap-4 sm:grid-cols-2">
-                <StatCard
-                    icon={WalletCards}
-                    label="Belum dibayar"
-                    value={formatRupiah(summary.amount)}
-                    tone="violet"
-                    hint={`${formatNumber(summary.count)} termin`}
-                />
+                <StatCard label="Belum dibayar" value={formatRupiah(summary.amount)} hint={`${formatNumber(summary.count)} termin`} />
                 <FilterCard
                     active={form.jatuh_tempo === 'lewat'}
                     onClick={() => setFilter('jatuh_tempo', form.jatuh_tempo === 'lewat' ? '' : 'lewat')}
                     card={
                         <StatCard
-                            icon={CalendarX2}
                             label="Lewat jatuh tempo"
                             value={formatRupiah(summary.overdue_amount)}
-                            tone="rose"
                             hint={`${formatNumber(summary.overdue_count)} termin · klik untuk menyaring`}
                         />
                     }
@@ -92,7 +84,10 @@ export default function UnpaidTerms({ terms, filters, summary, types, campaigns,
                             Cari termin
                         </Label>
                         <div className="relative">
-                            <Search className="text-on-surface-variant absolute top-1/2 left-3 size-4 -translate-y-1/2" aria-hidden="true" />
+                            <MagnifyingGlassIcon
+                                className="text-on-surface-variant absolute top-1/2 left-3 size-4 -translate-y-1/2"
+                                aria-hidden="true"
+                            />
                             <Input
                                 id="cari"
                                 type="search"

@@ -3,7 +3,7 @@ import { PortalEmpty, PortalSection } from '@/components/portal/portal-ui';
 import PortalLayout from '@/layouts/portal-layout';
 import { type PortalCollaboration } from '@/types/portal';
 import { Head } from '@inertiajs/react';
-import { Handshake } from 'lucide-react';
+import { HandshakeIcon } from '@phosphor-icons/react';
 
 /** Daftar kerja sama talent (FR-PTL-03): aktif di atas, selesai/dibatalkan di bawah. */
 export default function PortalCollaborations({ collaborations }: { collaborations: PortalCollaboration[] }) {
@@ -15,7 +15,11 @@ export default function PortalCollaborations({ collaborations }: { collaboration
             <Head title="Kerja Sama" />
 
             {collaborations.length === 0 ? (
-                <PortalEmpty icon={Handshake} title="Belum ada kerja sama" text="Kerja sama yang sudah disepakati dengan tim akan tampil di sini." />
+                <PortalEmpty
+                    icon={HandshakeIcon}
+                    title="Belum ada kerja sama"
+                    text="Kerja sama yang sudah disepakati dengan tim akan tampil di sini."
+                />
             ) : (
                 <>
                     {active.length > 0 && (

@@ -27,31 +27,28 @@ import { type ProductAllocation, type ProductOption } from '@/types/product';
 import { type ShipmentFormOptions, type ShipmentSummary } from '@/types/shipment';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import {
-    Ban,
-    CalendarDays,
-    CircleCheckBig,
-    CirclePause,
-    Download,
-    Ellipsis,
-    FileText,
-    Handshake,
-    History,
-    Lock,
-    Megaphone,
-    MessageSquareText,
-    Package,
-    Pencil,
-    Play,
-    Receipt,
-    Rocket,
-    Trash2,
-    TriangleAlert,
-    Truck,
-    Upload,
-    UserRound,
-    Video,
-    type LucideIcon,
-} from 'lucide-react';
+    CalendarDotsIcon,
+    CheckCircleIcon,
+    DotsThreeIcon,
+    DownloadSimpleIcon,
+    FileTextIcon,
+    HandshakeIcon,
+    LockIcon,
+    MegaphoneIcon,
+    PackageIcon,
+    PauseCircleIcon,
+    PencilSimpleIcon,
+    PlayCircleIcon,
+    PlayIcon,
+    ProhibitIcon,
+    ReceiptIcon,
+    TrashIcon,
+    TruckIcon,
+    UploadSimpleIcon,
+    UserIcon,
+    VideoCameraIcon,
+    type Icon,
+} from '@phosphor-icons/react';
 import { useState, type FormEventHandler, type ReactNode } from 'react';
 
 interface Props {
@@ -95,7 +92,7 @@ const TAB_VALUES: Tab[] = ['ringkasan', 'produk', 'pengiriman', 'konten', 'pemba
 
 interface StatusAction {
     label: string;
-    icon: LucideIcon;
+    icon: Icon;
     title: string;
     description: string;
     destructive?: boolean;
@@ -106,31 +103,31 @@ const STATUS_ACTIONS: Record<CollaborationStatusValue, StatusAction | undefined>
     draft: undefined,
     agreed: {
         label: 'Tandai disepakati',
-        icon: Handshake,
+        icon: HandshakeIcon,
         title: 'Tandai kerja sama disepakati?',
         description: 'Kesepakatan dengan talent sudah final. Produk, konten, dan pembayaran dapat mulai dicatat.',
     },
     in_progress: {
         label: 'Mulai berjalan',
-        icon: Play,
+        icon: PlayIcon,
         title: 'Mulai kerja sama?',
         description: 'Status berubah menjadi Berjalan.',
     },
     on_hold: {
         label: 'Tunda',
-        icon: CirclePause,
+        icon: PauseCircleIcon,
         title: 'Tunda kerja sama?',
         description: 'Status berubah menjadi Ditunda. Kerja sama dapat dilanjutkan ke status sebelumnya kapan saja.',
     },
     completed: {
         label: 'Tandai selesai',
-        icon: CircleCheckBig,
+        icon: CheckCircleIcon,
         title: 'Tandai kerja sama selesai?',
         description: 'Status berubah menjadi Selesai dan kerja sama tidak dapat diubah lagi.',
     },
     cancelled: {
         label: 'Batalkan kerja sama',
-        icon: Ban,
+        icon: ProhibitIcon,
         title: 'Batalkan kerja sama?',
         description: 'Status berubah menjadi Dibatalkan dan kerja sama tidak dapat diubah lagi.',
         destructive: true,
@@ -170,7 +167,7 @@ export default function CollaborationShow({
         return {
             ...action,
             label: 'Lanjutkan',
-            icon: Rocket,
+            icon: PlayCircleIcon,
             title: 'Lanjutkan kerja sama?',
             description: `Status kembali menjadi ${collaboration.status_before_hold ?? 'status sebelumnya'}.`,
         };
@@ -223,17 +220,10 @@ export default function CollaborationShow({
             <Head title={`${collaboration.reference_no} · ${collaboration.talent.name}`} />
 
             <section className="panel overflow-hidden">
-                <div className="h-16 bg-gradient-to-r from-[#e6f0fb] via-[#efe9ff] to-[#fdeef4]" aria-hidden="true" />
-                <div className="flex flex-col gap-5 px-5 pb-5 md:px-6 md:pb-6">
+                <div className="flex flex-col gap-5 p-5 md:p-6">
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                         <div className="flex min-w-0 items-start gap-4">
-                            <span
-                                className="bg-violet-soft text-on-violet-soft ring-surface-container-lowest -mt-8 inline-flex size-16 shrink-0 items-center justify-center rounded-2xl ring-4"
-                                aria-hidden="true"
-                            >
-                                <Handshake className="size-7" />
-                            </span>
-                            <div className="min-w-0 pt-2">
+                            <div className="min-w-0">
                                 <p className="text-label-md text-on-surface-variant font-mono">{collaboration.reference_no}</p>
                                 <h1 className="text-headline-md md:text-headline-lg text-on-surface">{collaboration.talent.name}</h1>
                                 <div className="mt-1.5 flex flex-wrap items-center gap-2">
@@ -258,7 +248,7 @@ export default function CollaborationShow({
                             {can.update && (
                                 <Button variant="outline" asChild>
                                     <Link href={route('internal.collaboration.edit', collaboration.ulid)}>
-                                        <Pencil />
+                                        <PencilSimpleIcon />
                                         Ubah
                                     </Link>
                                 </Button>
@@ -267,7 +257,7 @@ export default function CollaborationShow({
                                 <DropdownMenu>
                                     <DropdownMenuTrigger asChild>
                                         <Button variant="outline" size="icon" aria-label="Aksi lainnya">
-                                            <Ellipsis />
+                                            <DotsThreeIcon />
                                         </Button>
                                     </DropdownMenuTrigger>
                                     <DropdownMenuContent align="end">
@@ -276,7 +266,7 @@ export default function CollaborationShow({
                                                 className="cursor-pointer"
                                                 onSelect={() => setPending({ type: 'status', status: 'on_hold' })}
                                             >
-                                                <CirclePause className="mr-2 size-4" />
+                                                <PauseCircleIcon className="mr-2 size-4" />
                                                 Tunda kerja sama
                                             </DropdownMenuItem>
                                         )}
@@ -285,7 +275,7 @@ export default function CollaborationShow({
                                                 className="cursor-pointer"
                                                 onSelect={() => setPending({ type: 'status', status: 'cancelled' })}
                                             >
-                                                <Ban className="mr-2 size-4" />
+                                                <ProhibitIcon className="mr-2 size-4" />
                                                 Batalkan kerja sama
                                             </DropdownMenuItem>
                                         )}
@@ -294,7 +284,7 @@ export default function CollaborationShow({
                                                 className="text-error focus:text-error cursor-pointer"
                                                 onSelect={() => setPending({ type: 'delete' })}
                                             >
-                                                <Trash2 className="mr-2 size-4" />
+                                                <TrashIcon className="mr-2 size-4" />
                                                 Hapus kerja sama
                                             </DropdownMenuItem>
                                         )}
@@ -305,13 +295,13 @@ export default function CollaborationShow({
                     </div>
 
                     <dl className="border-outline-variant grid gap-4 border-t pt-5 sm:grid-cols-2 xl:grid-cols-4">
-                        <Fact icon={UserRound} label="Talent">
+                        <Fact icon={UserIcon} label="Talent">
                             <Link href={route('internal.talent.show', collaboration.talent.ulid)} className="text-primary hover:underline">
                                 {collaboration.talent.name}
                             </Link>
                             {talentUsername && <span className="text-on-surface-variant block text-[13px]">{talentUsername}</span>}
                         </Fact>
-                        <Fact icon={Megaphone} label="Campaign">
+                        <Fact icon={MegaphoneIcon} label="Campaign">
                             {collaboration.campaign ? (
                                 <Link href={route('internal.campaign.show', collaboration.campaign.ulid)} className="text-primary hover:underline">
                                     {collaboration.campaign.name}
@@ -320,10 +310,10 @@ export default function CollaborationShow({
                                 <span className="text-on-surface-variant">Tanpa campaign</span>
                             )}
                         </Fact>
-                        <Fact icon={CalendarDays} label="Tanggal kesepakatan">
+                        <Fact icon={CalendarDotsIcon} label="Tanggal kesepakatan">
                             <span className="tabular">{formatDate(collaboration.agreement_date)}</span>
                         </Fact>
-                        <Fact icon={UserRound} label="PIC">
+                        <Fact icon={UserIcon} label="PIC">
                             {collaboration.pic ? (
                                 <span className="flex items-center gap-2">
                                     <InitialsAvatar name={collaboration.pic.name} size="sm" />
@@ -382,7 +372,7 @@ export default function CollaborationShow({
                 />
             )}
             {tab === 'riwayat' && activities && (
-                <SectionCard title="Riwayat" icon={History} tone="sky">
+                <SectionCard title="Riwayat">
                     <ActivityTimeline activities={activities} />
                 </SectionCard>
             )}
@@ -443,35 +433,40 @@ function SummaryTab({
     return (
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
             <div className="flex min-w-0 flex-col gap-6">
-                <SectionCard title="Status proses" icon={Rocket} tone="emerald" description="Ringkasan setiap tahap kerja sama.">
+                <SectionCard title="Status proses" description="Ringkasan setiap tahap kerja sama.">
                     <div className="grid gap-3 sm:grid-cols-2">
                         <ProcessTile
-                            icon={Handshake}
+                            icon={HandshakeIcon}
                             label="Kerja sama"
                             value={collaboration.status.label}
                             badge={collaboration.status.badge}
                             className="sm:col-span-2"
                         />
                         <ProcessTile
-                            icon={Package}
+                            icon={PackageIcon}
                             label="Produk"
                             value={allocations.length ? `${formatNumber(units)} unit · ${formatRupiah(barterValue)}` : 'Belum ada produk'}
                             onOpen={() => onOpen('produk')}
                         />
                         {shipments && (
                             <ProcessTile
-                                icon={Truck}
+                                icon={TruckIcon}
                                 label="Pengiriman"
                                 value={shipmentSummary(shipments, allocations)}
                                 onOpen={() => onOpen('pengiriman')}
                             />
                         )}
                         {deliverables && (
-                            <ProcessTile icon={Video} label="Konten" value={deliverableSummary(deliverables)} onOpen={() => onOpen('konten')} />
+                            <ProcessTile
+                                icon={VideoCameraIcon}
+                                label="Konten"
+                                value={deliverableSummary(deliverables)}
+                                onOpen={() => onOpen('konten')}
+                            />
                         )}
                         {paymentRequests && (
                             <ProcessTile
-                                icon={Receipt}
+                                icon={ReceiptIcon}
                                 label="Pembayaran"
                                 value={paymentSummary(paymentRequests)}
                                 onOpen={() => onOpen('pembayaran')}
@@ -481,18 +476,13 @@ function SummaryTab({
                 </SectionCard>
 
                 {collaboration.completion_exception_note && (
-                    <SectionCard
-                        title="Catatan pengecualian"
-                        icon={TriangleAlert}
-                        tone="amber"
-                        description="Kerja sama ditutup walau ada kewajiban yang belum tuntas."
-                    >
+                    <SectionCard title="Catatan pengecualian" description="Kerja sama ditutup walau ada kewajiban yang belum tuntas.">
                         <p className="text-body-md text-on-surface whitespace-pre-line">{collaboration.completion_exception_note}</p>
                     </SectionCard>
                 )}
             </div>
 
-            <SectionCard title="Catatan" icon={MessageSquareText} tone="violet">
+            <SectionCard title="Catatan">
                 <div className="flex flex-col gap-4">
                     <TextBlock label="Catatan untuk talent" hint="Tampil di portal talent">
                         {collaboration.notes_for_talent}
@@ -564,7 +554,7 @@ function ProcessTile({
     onOpen,
     className,
 }: {
-    icon: LucideIcon;
+    icon: Icon;
     label: string;
     value: string;
     badge?: Collaboration['status']['badge'];
@@ -630,7 +620,7 @@ function DocumentsTab({
     };
 
     return (
-        <SectionCard title="Dokumen" icon={FileText} tone="primary" description="Kontrak dan dokumen pendukung kerja sama.">
+        <SectionCard title="Dokumen" description="Kontrak dan dokumen pendukung kerja sama.">
             <div className="flex flex-col gap-5">
                 {canManage && (
                     <form
@@ -667,7 +657,7 @@ function DocumentsTab({
                             <InputError message={errors.file} />
                         </div>
                         <Button type="submit" className="md:mt-[26px]" disabled={processing || !data.file}>
-                            <Upload />
+                            <UploadSimpleIcon />
                             Unggah
                         </Button>
                     </form>
@@ -685,7 +675,7 @@ function DocumentsTab({
                                     className="bg-primary-soft text-on-primary-soft inline-flex size-9 shrink-0 items-center justify-center rounded-lg"
                                     aria-hidden="true"
                                 >
-                                    <FileText className="size-4" />
+                                    <FileTextIcon className="size-4" />
                                 </span>
                                 <div className="min-w-0 flex-1">
                                     <p className="text-title-sm text-on-surface truncate">{document.original_name}</p>
@@ -696,7 +686,7 @@ function DocumentsTab({
                                 </div>
                                 <Button variant="ghost" size="icon" asChild>
                                     <a href={document.url} aria-label={`Unduh ${document.original_name}`}>
-                                        <Download />
+                                        <DownloadSimpleIcon />
                                     </a>
                                 </Button>
                                 {canManage && (
@@ -707,7 +697,7 @@ function DocumentsTab({
                                         aria-label={`Hapus ${document.original_name}`}
                                         onClick={() => onDelete(document)}
                                     >
-                                        <Trash2 />
+                                        <TrashIcon />
                                     </Button>
                                 )}
                             </li>
@@ -753,7 +743,7 @@ function CompletionDialog({
                         <DialogTitle>Tutup kerja sama dengan pengecualian?</DialogTitle>
                         <DialogDescription>Masih ada kewajiban yang belum tuntas:</DialogDescription>
                     </DialogHeader>
-                    <ul className="bg-amber-soft text-on-amber-soft text-body-md list-disc rounded-xl py-3 pr-4 pl-8">
+                    <ul className="bg-warning-container text-on-warning-container text-body-md list-disc rounded-xl py-3 pr-4 pl-8">
                         {blockers.map((blocker) => (
                             <li key={blocker}>{blocker}</li>
                         ))}
@@ -785,7 +775,7 @@ function CompletionDialog({
     );
 }
 
-function Fact({ icon: Icon, label, children }: { icon: LucideIcon; label: string; children: ReactNode }) {
+function Fact({ icon: Icon, label, children }: { icon: Icon; label: string; children: ReactNode }) {
     return (
         <div className="flex min-w-0 items-start gap-3">
             <span
@@ -795,7 +785,7 @@ function Fact({ icon: Icon, label, children }: { icon: LucideIcon; label: string
                 <Icon className="size-4" />
             </span>
             <div className="min-w-0 flex-1">
-                <dt className="text-label-sm text-outline tracking-wide uppercase">{label}</dt>
+                <dt className="text-label-md text-on-surface-variant">{label}</dt>
                 <dd className="text-body-md text-on-surface mt-0.5 break-words">{children}</dd>
             </div>
         </div>
@@ -806,7 +796,7 @@ function TextBlock({ label, hint, locked, children }: { label: string; hint: str
     return (
         <div>
             <p className="text-label-md text-on-surface-variant flex items-center gap-1.5">
-                {locked && <Lock className="size-3.5" aria-hidden="true" />}
+                {locked && <LockIcon className="size-3.5" aria-hidden="true" />}
                 {label}
             </p>
             <p className="text-body-sm text-outline">{hint}</p>

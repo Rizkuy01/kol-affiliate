@@ -1,6 +1,6 @@
 import { contentEmbed, linkDomain } from '@/lib/content-embed';
 import { cn } from '@/lib/utils';
-import { ExternalLink } from 'lucide-react';
+import { ArrowSquareOutIcon } from '@phosphor-icons/react';
 
 /**
  * Pratinjau konten tayang. Pratinjau hanya untuk dilihat (tidak bisa diputar di sini);
@@ -32,7 +32,7 @@ export function ContentPreviewMedia({ url, title, className }: { url: string; ti
             {embed?.provider === 'youtube' && <img src={embed.src} alt="" loading="lazy" className="aspect-video w-full bg-black object-cover" />}
             {!embed && (
                 <div className="text-on-surface-variant flex aspect-video flex-col items-center justify-center gap-2 px-4 text-center">
-                    <ExternalLink className="size-6" aria-hidden="true" />
+                    <ArrowSquareOutIcon className="size-6" aria-hidden="true" />
                     <span className="text-label-md">Pratinjau tidak tersedia untuk {site}</span>
                 </div>
             )}
@@ -45,7 +45,7 @@ export function ContentPreviewMedia({ url, title, className }: { url: string; ti
                 className="focus-visible:ring-ring absolute inset-0 flex items-end justify-center rounded-xl bg-gradient-to-t from-black/50 via-transparent to-transparent p-3 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
             >
                 <span className="text-label-md inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-neutral-900 shadow">
-                    <ExternalLink className="size-3.5" aria-hidden="true" />
+                    <ArrowSquareOutIcon className="size-3.5" aria-hidden="true" />
                     Buka di {site}
                 </span>
                 <span className="sr-only"> {title} (tab baru)</span>

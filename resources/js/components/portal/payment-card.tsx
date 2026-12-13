@@ -2,7 +2,7 @@ import { Badge } from '@/components/ui/badge';
 import { formatDate, formatRupiah } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { type PortalPayment } from '@/types/portal';
-import { CircleCheck, Clock } from 'lucide-react';
+import { CheckCircleIcon, ClockIcon } from '@phosphor-icons/react';
 
 /** Kartu pengajuan pembayaran: total, progres, dan termin (FR-PTL-08). */
 export default function PaymentCard({ payment, showCampaign = true }: { payment: PortalPayment; showCampaign?: boolean }) {
@@ -52,9 +52,9 @@ export default function PaymentCard({ payment, showCampaign = true }: { payment:
                     return (
                         <li key={term.ulid} className="flex items-start gap-2.5">
                             {paid ? (
-                                <CircleCheck className="text-success mt-0.5 size-5 shrink-0" aria-hidden="true" />
+                                <CheckCircleIcon className="text-success mt-0.5 size-5 shrink-0" aria-hidden="true" />
                             ) : (
-                                <Clock className="text-on-surface-variant mt-0.5 size-5 shrink-0" aria-hidden="true" />
+                                <ClockIcon className="text-on-surface-variant mt-0.5 size-5 shrink-0" aria-hidden="true" />
                             )}
                             <div className="min-w-0 flex-1">
                                 <p className="text-body-md text-on-surface flex justify-between gap-3">

@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils';
 import { type BulkResult, type SharedData } from '@/types';
 import { type ShipmentListItem, type ShipmentStatus, type ShipmentStatusValue } from '@/types/shipment';
 import { useForm } from '@inertiajs/react';
-import { CircleAlert, CircleCheck, LoaderCircle, TriangleAlert } from 'lucide-react';
+import { CheckCircleIcon, CircleNotchIcon, WarningCircleIcon, WarningIcon } from '@phosphor-icons/react';
 import { type FormEventHandler, useEffect, useMemo, useState } from 'react';
 
 type Props = {
@@ -152,7 +152,7 @@ export default function BulkStatusDialog({ open, onClose, onDone, shipments, sta
 
                         {allowed.length === 0 ? (
                             <div className="bg-warning-container text-on-warning-container text-body-md flex gap-2.5 rounded-xl px-4 py-3">
-                                <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                                <WarningIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                                 <p>
                                     Pengiriman yang dipilih tidak punya status tujuan yang sama. Pilih pengiriman dengan status yang sama, misalnya
                                     lewat filter status di daftar.
@@ -162,7 +162,7 @@ export default function BulkStatusDialog({ open, onClose, onDone, shipments, sta
                             <form id="bulk-status-form" onSubmit={submit} className="flex flex-col gap-4" noValidate>
                                 {correcting && (
                                     <div className="bg-warning-container text-on-warning-container text-body-md flex gap-2.5 rounded-xl px-4 py-3">
-                                        <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                                        <WarningIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                                         <p>
                                             {finalCount} pengiriman sudah berstatus final. Koreksi hanya untuk memperbaiki kesalahan pencatatan dan
                                             wajib disertai alasan.
@@ -333,7 +333,7 @@ export default function BulkStatusDialog({ open, onClose, onDone, shipments, sta
                                     form="bulk-status-form"
                                     disabled={processing || target === '' || (correcting && data.note.trim() === '')}
                                 >
-                                    {processing && <LoaderCircle className="animate-spin" />}
+                                    {processing && <CircleNotchIcon className="animate-spin" />}
                                     Ubah {shipments.length} pengiriman
                                 </Button>
                             )}
@@ -360,7 +360,7 @@ function ResultView({ result, onDone }: { result: BulkResult; onDone: () => void
 
             {changed > 0 && (
                 <div className="bg-success-container/60 text-body-md text-on-surface flex gap-2.5 rounded-xl px-4 py-3">
-                    <CircleCheck className="text-success mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                    <CheckCircleIcon className="text-success mt-0.5 size-4 shrink-0" aria-hidden="true" />
                     <p>
                         <span className="text-title-sm">{changed} diubah: </span>
                         <span className="font-mono">{result.changed.join(', ')}</span>
@@ -371,7 +371,7 @@ function ResultView({ result, onDone }: { result: BulkResult; onDone: () => void
             {skipped > 0 && (
                 <section aria-labelledby="bulk-skipped-title" className="flex flex-col gap-2">
                     <h3 id="bulk-skipped-title" className="text-title-sm text-on-surface flex items-center gap-2">
-                        <CircleAlert className="text-error size-4" aria-hidden="true" />
+                        <WarningCircleIcon className="text-error size-4" aria-hidden="true" />
                         {skipped} dilewati
                     </h3>
                     <ul className="border-outline-variant divide-outline-variant/60 max-h-72 divide-y overflow-y-auto rounded-xl border">

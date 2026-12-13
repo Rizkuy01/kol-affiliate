@@ -9,7 +9,7 @@ import { formatRupiah } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { type PaymentFormOptions, type PaymentRequestDetail } from '@/types/payment';
 import { useForm } from '@inertiajs/react';
-import { CircleAlert, CircleCheck, LoaderCircle, Lock, Plus, Trash2 } from 'lucide-react';
+import { CheckCircleIcon, CircleNotchIcon, LockIcon, PlusIcon, TrashIcon, WarningCircleIcon } from '@phosphor-icons/react';
 import { type FormEventHandler, useEffect, useMemo } from 'react';
 
 type Props = {
@@ -257,7 +257,7 @@ export default function PaymentFormDialog({ open, onClose, options, collaboratio
                                     missingBank ? 'bg-error-container text-on-error-container' : 'bg-surface-container-low/70 text-on-surface',
                                 )}
                             >
-                                <Lock className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                                <LockIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                                 <p>
                                     {missingBank
                                         ? 'Talent belum memiliki data rekening. Minta Admin melengkapi Data Sensitif talent lebih dulu.'
@@ -328,7 +328,7 @@ export default function PaymentFormDialog({ open, onClose, options, collaboratio
                                             disabled={data.terms.length === 1}
                                             onClick={() => removeTerm(index)}
                                         >
-                                            <Trash2 />
+                                            <TrashIcon />
                                         </Button>
                                     </div>
                                 </li>
@@ -337,7 +337,7 @@ export default function PaymentFormDialog({ open, onClose, options, collaboratio
                         <InputError message={errors.terms} />
                         {data.terms.length < options.maxTerms && (
                             <Button type="button" variant="outline" size="sm" className="self-start" onClick={addTerm}>
-                                <Plus />
+                                <PlusIcon />
                                 Tambah termin
                             </Button>
                         )}
@@ -357,9 +357,9 @@ export default function PaymentFormDialog({ open, onClose, options, collaboratio
                                             className={cn('text-body-md flex items-center gap-2', ready ? 'text-success' : 'text-on-surface-variant')}
                                         >
                                             {ready ? (
-                                                <CircleCheck className="size-4" aria-hidden="true" />
+                                                <CheckCircleIcon className="size-4" aria-hidden="true" />
                                             ) : (
-                                                <CircleAlert className="size-4" aria-hidden="true" />
+                                                <WarningCircleIcon className="size-4" aria-hidden="true" />
                                             )}
                                             <span>
                                                 {doc.label} wajib
@@ -422,7 +422,7 @@ export default function PaymentFormDialog({ open, onClose, options, collaboratio
                                         )
                                     }
                                 >
-                                    <Trash2 />
+                                    <TrashIcon />
                                 </Button>
                             </div>
                         ))}
@@ -445,7 +445,7 @@ export default function PaymentFormDialog({ open, onClose, options, collaboratio
                                     ])
                                 }
                             >
-                                <Plus />
+                                <PlusIcon />
                                 Tambah dokumen
                             </Button>
                             <p className="text-body-sm text-on-surface-variant">PDF, JPG, atau PNG, maksimal 5 MB per file.</p>
@@ -458,7 +458,7 @@ export default function PaymentFormDialog({ open, onClose, options, collaboratio
                         Batal
                     </Button>
                     <Button type="submit" form="payment-form" disabled={processing || missingBank}>
-                        {processing && <LoaderCircle className="animate-spin" />}
+                        {processing && <CircleNotchIcon className="animate-spin" />}
                         {isEdit ? 'Simpan perubahan' : 'Ajukan pembayaran'}
                     </Button>
                 </DialogFooter>

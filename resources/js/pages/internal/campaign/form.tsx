@@ -9,7 +9,7 @@ import InternalLayout from '@/layouts/internal-layout';
 import { type Option } from '@/types';
 import { type Campaign } from '@/types/campaign';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { CalendarRange, LoaderCircle, Megaphone } from 'lucide-react';
+import { CircleNotchIcon } from '@phosphor-icons/react';
 import { type FormEventHandler } from 'react';
 
 interface Props {
@@ -71,7 +71,7 @@ export default function CampaignFormPage({ campaign, defaultPicId, pics }: Props
             />
 
             <form onSubmit={submit} className="flex max-w-3xl flex-col gap-6" noValidate>
-                <SectionCard title="Informasi campaign" icon={Megaphone} description="Nama, tujuan, dan penanggung jawab.">
+                <SectionCard title="Informasi campaign" description="Nama, tujuan, dan penanggung jawab.">
                     <div className="flex flex-col gap-5">
                         <FormField id="name" label="Nama campaign" error={errors.name}>
                             <Input
@@ -126,7 +126,7 @@ export default function CampaignFormPage({ campaign, defaultPicId, pics }: Props
                     </div>
                 </SectionCard>
 
-                <SectionCard title="Periode" icon={CalendarRange} tone="sky" description="Tanggal selesai tidak boleh sebelum tanggal mulai.">
+                <SectionCard title="Periode" description="Tanggal selesai tidak boleh sebelum tanggal mulai.">
                     <div className="grid gap-5 sm:grid-cols-2">
                         <FormField id="start_date" label="Tanggal mulai" error={errors.start_date}>
                             <Input
@@ -152,7 +152,7 @@ export default function CampaignFormPage({ campaign, defaultPicId, pics }: Props
 
                 <div className="flex flex-wrap gap-2">
                     <Button type="submit" disabled={processing}>
-                        {processing && <LoaderCircle className="animate-spin" />}
+                        {processing && <CircleNotchIcon className="animate-spin" />}
                         {isEdit ? 'Simpan perubahan' : 'Simpan sebagai Draft'}
                     </Button>
                     <Button variant="outline" asChild>

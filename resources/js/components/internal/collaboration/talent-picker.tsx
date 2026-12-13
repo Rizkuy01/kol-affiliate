@@ -3,7 +3,7 @@ import { Input } from '@/components/ui/input';
 import { requestJson } from '@/lib/http';
 import { cn } from '@/lib/utils';
 import { type TalentOption } from '@/types/collaboration';
-import { LoaderCircle, Search, UserPlus, X } from 'lucide-react';
+import { CircleNotchIcon, MagnifyingGlassIcon, UserPlusIcon, XIcon } from '@phosphor-icons/react';
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 
 interface Props {
@@ -102,7 +102,7 @@ export default function TalentPicker({ id, value, onChange, onCreateNew, invalid
                         className="text-on-surface-variant hover:bg-surface-container hover:text-on-surface rounded-full p-1.5"
                         aria-label={`Ganti talent ${value.name}`}
                     >
-                        <X className="size-4" />
+                        <XIcon className="size-4" />
                     </button>
                 )}
             </div>
@@ -111,7 +111,10 @@ export default function TalentPicker({ id, value, onChange, onCreateNew, invalid
 
     return (
         <div className="relative">
-            <Search className="text-on-surface-variant pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" aria-hidden="true" />
+            <MagnifyingGlassIcon
+                className="text-on-surface-variant pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
+                aria-hidden="true"
+            />
             <Input
                 ref={inputRef}
                 id={id}
@@ -134,7 +137,10 @@ export default function TalentPicker({ id, value, onChange, onCreateNew, invalid
                 onKeyDown={onKeyDown}
             />
             {loading && (
-                <LoaderCircle className="text-on-surface-variant absolute top-1/2 right-3 size-4 -translate-y-1/2 animate-spin" aria-hidden="true" />
+                <CircleNotchIcon
+                    className="text-on-surface-variant absolute top-1/2 right-3 size-4 -translate-y-1/2 animate-spin"
+                    aria-hidden="true"
+                />
             )}
 
             {open && (
@@ -188,7 +194,7 @@ export default function TalentPicker({ id, value, onChange, onCreateNew, invalid
                                 active === results.length && 'bg-primary-soft/50',
                             )}
                         >
-                            <UserPlus className="size-4" aria-hidden="true" />
+                            <UserPlusIcon className="size-4" aria-hidden="true" />
                             <span className="text-label-lg">{query ? `Tambah talent baru "${query}"` : 'Tambah talent baru'}</span>
                         </li>
                     )}

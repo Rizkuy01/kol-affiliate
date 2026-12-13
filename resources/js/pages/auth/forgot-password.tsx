@@ -1,5 +1,5 @@
 import { Head, useForm } from '@inertiajs/react';
-import { LoaderCircle } from 'lucide-react';
+import { CircleNotchIcon } from '@phosphor-icons/react';
 import { FormEventHandler } from 'react';
 
 import InputError from '@/components/input-error';
@@ -49,7 +49,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
                 </div>
 
                 <Button type="submit" className="w-full" disabled={processing}>
-                    {processing && <LoaderCircle className="animate-spin" />}
+                    {processing && <CircleNotchIcon className="animate-spin" />}
                     Kirim tautan atur ulang
                 </Button>
             </form>

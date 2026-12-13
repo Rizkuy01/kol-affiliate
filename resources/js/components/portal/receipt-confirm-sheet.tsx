@@ -7,7 +7,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { formatDate } from '@/lib/format';
 import { type PortalShipment } from '@/types/portal';
 import { useForm } from '@inertiajs/react';
-import { Camera, LoaderCircle, Send, X } from 'lucide-react';
+import { CameraIcon, CircleNotchIcon, PaperPlaneTiltIcon, XIcon } from '@phosphor-icons/react';
 import { useEffect, useRef, type FormEventHandler } from 'react';
 
 /** Tanggal hari ini menurut perangkat talent, format YYYY-MM-DD. */
@@ -94,10 +94,10 @@ export default function ReceiptConfirmSheet({ shipment, open, onClose }: { shipm
                         />
                         {data.photo ? (
                             <div className="border-outline-variant flex items-center gap-3 rounded-xl border p-2 pl-3">
-                                <Camera className="text-primary size-5 shrink-0" aria-hidden="true" />
+                                <CameraIcon className="text-primary size-5 shrink-0" aria-hidden="true" />
                                 <span className="text-body-md text-on-surface min-w-0 flex-1 truncate">{data.photo.name}</span>
                                 <Button type="button" variant="ghost" size="icon" className="size-10" onClick={removePhoto} aria-label="Hapus foto">
-                                    <X />
+                                    <XIcon />
                                 </Button>
                             </div>
                         ) : (
@@ -105,7 +105,7 @@ export default function ReceiptConfirmSheet({ shipment, open, onClose }: { shipm
                                 htmlFor={`photo-${shipment.ulid}`}
                                 className="border-outline-variant text-on-surface-variant hover:bg-surface-container-low flex h-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed"
                             >
-                                <Camera className="size-5" aria-hidden="true" />
+                                <CameraIcon className="size-5" aria-hidden="true" />
                                 <span className="text-label-md">Ambil atau pilih foto</span>
                             </label>
                         )}
@@ -144,7 +144,7 @@ export default function ReceiptConfirmSheet({ shipment, open, onClose }: { shipm
 
                 <div className="flex flex-col gap-2">
                     <Button type="submit" form={`receipt-${shipment.ulid}`} className="h-12 text-base" disabled={processing}>
-                        {processing ? <LoaderCircle className="animate-spin" /> : <Send />}
+                        {processing ? <CircleNotchIcon className="animate-spin" /> : <PaperPlaneTiltIcon />}
                         Kirim konfirmasi
                     </Button>
                     <Button type="button" variant="ghost" className="h-11" onClick={onClose} disabled={processing}>

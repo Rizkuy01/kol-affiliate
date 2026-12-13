@@ -4,7 +4,7 @@ import PasswordInput from '@/components/password-input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Head, useForm } from '@inertiajs/react';
-import { LoaderCircle } from 'lucide-react';
+import { CircleNotchIcon } from '@phosphor-icons/react';
 import { FormEventHandler } from 'react';
 
 interface PasswordForm {
@@ -85,7 +85,7 @@ export default function Password() {
 
                 <div>
                     <Button type="submit" disabled={processing}>
-                        {processing && <LoaderCircle className="animate-spin" />}
+                        {processing && <CircleNotchIcon className="animate-spin" />}
                         Ubah password
                     </Button>
                 </div>

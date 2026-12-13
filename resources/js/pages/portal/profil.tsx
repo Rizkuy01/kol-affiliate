@@ -12,7 +12,19 @@ import { Textarea } from '@/components/ui/textarea';
 import PortalLayout from '@/layouts/portal-layout';
 import { formatNumber, formatPhone } from '@/lib/format';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
-import { AtSign, ChevronRight, KeyRound, LogOut, MapPin, Pencil, Phone, Plus, ShieldCheck, Star, Trash2 } from 'lucide-react';
+import {
+    AtIcon,
+    CaretRightIcon,
+    KeyIcon,
+    MapPinIcon,
+    PencilSimpleIcon,
+    PhoneIcon,
+    PlusIcon,
+    ShieldCheckIcon,
+    SignOutIcon,
+    StarIcon,
+    TrashIcon,
+} from '@phosphor-icons/react';
 import { useEffect, useState, type FormEventHandler } from 'react';
 
 interface Address {
@@ -110,15 +122,18 @@ export default function PortalProfile({ profile, addresses, maxAddresses, maxSoc
 
             <PortalSection title="Kontak">
                 <div className="panel flex items-center gap-3 p-4">
-                    <span className="bg-sky-soft text-on-sky-soft flex size-10 shrink-0 items-center justify-center rounded-xl" aria-hidden="true">
-                        <Phone className="size-5" />
+                    <span
+                        className="bg-primary-soft text-on-primary-soft flex size-10 shrink-0 items-center justify-center rounded-xl"
+                        aria-hidden="true"
+                    >
+                        <PhoneIcon className="size-5" />
                     </span>
                     <div className="min-w-0 flex-1">
                         <p className="text-body-sm text-on-surface-variant">Nomor telepon / WhatsApp</p>
                         <p className="text-title-sm text-on-surface tabular">{profile.phone ? formatPhone(profile.phone) : 'Belum diisi'}</p>
                     </div>
                     <Button variant="outline" className="h-11" onClick={() => setPhoneOpen(true)}>
-                        <Pencil />
+                        <PencilSimpleIcon />
                         Ubah
                     </Button>
                 </div>
@@ -138,10 +153,10 @@ export default function PortalProfile({ profile, addresses, maxAddresses, maxSoc
                     >
                         <div className="flex items-start gap-3">
                             <span
-                                className="bg-emerald-soft text-on-emerald-soft flex size-10 shrink-0 items-center justify-center rounded-xl"
+                                className="bg-success-container text-on-success-container flex size-10 shrink-0 items-center justify-center rounded-xl"
                                 aria-hidden="true"
                             >
-                                <MapPin className="size-5" />
+                                <MapPinIcon className="size-5" />
                             </span>
                             <div className="min-w-0 flex-1">
                                 <p className="text-title-sm text-on-surface flex flex-wrap items-center gap-2">
@@ -160,18 +175,18 @@ export default function PortalProfile({ profile, addresses, maxAddresses, maxSoc
                         </div>
                         <div className="grid grid-cols-2 gap-2">
                             <Button variant="outline" className={address.is_primary ? 'col-span-2 h-11' : 'h-11'} onClick={() => setEditing(address)}>
-                                <Pencil />
+                                <PencilSimpleIcon />
                                 Ubah
                             </Button>
                             {!address.is_primary && (
                                 <Button variant="outline" className="h-11" onClick={() => setPrimary(address)}>
-                                    <Star />
+                                    <StarIcon />
                                     Jadikan utama
                                 </Button>
                             )}
                             {!address.is_primary && (
                                 <Button variant="ghost" className="text-error hover:text-error col-span-2 h-11" onClick={() => setDeleting(address)}>
-                                    <Trash2 />
+                                    <TrashIcon />
                                     Hapus alamat
                                 </Button>
                             )}
@@ -181,7 +196,7 @@ export default function PortalProfile({ profile, addresses, maxAddresses, maxSoc
                 <InputError message={addressError} className="px-1" />
                 {addresses.length < maxAddresses && (
                     <Button variant="outline" className="h-12 border-dashed text-base" onClick={() => setEditing('new')}>
-                        <Plus />
+                        <PlusIcon />
                         Tambah alamat
                     </Button>
                 )}
@@ -192,7 +207,7 @@ export default function PortalProfile({ profile, addresses, maxAddresses, maxSoc
                     <ul className="panel divide-outline-variant/60 divide-y">
                         {profile.social_accounts.map((account) => (
                             <li key={account.id} className="flex items-center gap-3 py-2 pr-2 pl-4">
-                                <AtSign className="text-on-surface-variant size-4 shrink-0" aria-hidden="true" />
+                                <AtIcon className="text-on-surface-variant size-4 shrink-0" aria-hidden="true" />
                                 <div className="min-w-0 flex-1">
                                     <p className="text-body-md text-on-surface truncate">
                                         {account.platform} · @{account.username}
@@ -208,7 +223,7 @@ export default function PortalProfile({ profile, addresses, maxAddresses, maxSoc
                                     onClick={() => setEditingSocial(account)}
                                     aria-label={`Ubah ${account.platform} @${account.username}`}
                                 >
-                                    <Pencil />
+                                    <PencilSimpleIcon />
                                 </Button>
                                 <Button
                                     variant="ghost"
@@ -217,7 +232,7 @@ export default function PortalProfile({ profile, addresses, maxAddresses, maxSoc
                                     onClick={() => setDeletingSocial(account)}
                                     aria-label={`Hapus ${account.platform} @${account.username}`}
                                 >
-                                    <Trash2 />
+                                    <TrashIcon />
                                 </Button>
                             </li>
                         ))}
@@ -225,7 +240,7 @@ export default function PortalProfile({ profile, addresses, maxAddresses, maxSoc
                 )}
                 {profile.social_accounts.length < maxSocialAccounts && (
                     <Button variant="outline" className="h-12 border-dashed text-base" onClick={() => setEditingSocial('new')}>
-                        <Plus />
+                        <PlusIcon />
                         Tambah akun sosial media
                     </Button>
                 )}
@@ -235,14 +250,14 @@ export default function PortalProfile({ profile, addresses, maxAddresses, maxSoc
             <PortalSection title="Keamanan & privasi">
                 <div className="panel divide-outline-variant/60 flex flex-col divide-y">
                     <button type="button" onClick={() => setPasswordOpen(true)} className="flex min-h-14 items-center gap-3 px-4 py-3 text-left">
-                        <KeyRound className="text-on-surface-variant size-5 shrink-0" aria-hidden="true" />
+                        <KeyIcon className="text-on-surface-variant size-5 shrink-0" aria-hidden="true" />
                         <span className="text-body-lg text-on-surface flex-1">Ganti password</span>
-                        <ChevronRight className="text-on-surface-variant size-4" aria-hidden="true" />
+                        <CaretRightIcon className="text-on-surface-variant size-4" aria-hidden="true" />
                     </button>
                     <a href={route('privacy')} className="flex min-h-14 items-center gap-3 px-4 py-3">
-                        <ShieldCheck className="text-on-surface-variant size-5 shrink-0" aria-hidden="true" />
+                        <ShieldCheckIcon className="text-on-surface-variant size-5 shrink-0" aria-hidden="true" />
                         <span className="text-body-lg text-on-surface flex-1">Pemberitahuan Privasi</span>
-                        <ChevronRight className="text-on-surface-variant size-4" aria-hidden="true" />
+                        <CaretRightIcon className="text-on-surface-variant size-4" aria-hidden="true" />
                     </a>
                     <Link
                         href={route('logout')}
@@ -250,7 +265,7 @@ export default function PortalProfile({ profile, addresses, maxAddresses, maxSoc
                         as="button"
                         className="text-error flex min-h-14 items-center gap-3 px-4 py-3 text-left"
                     >
-                        <LogOut className="size-5 shrink-0" aria-hidden="true" />
+                        <SignOutIcon className="size-5 shrink-0" aria-hidden="true" />
                         <span className="text-body-lg flex-1">Keluar</span>
                     </Link>
                 </div>

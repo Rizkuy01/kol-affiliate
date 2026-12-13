@@ -15,23 +15,19 @@ import { type Collaboration } from '@/types/collaboration';
 import { type DeliverableSummary } from '@/types/content';
 import { Head, Link, router } from '@inertiajs/react';
 import {
-    Ban,
-    CalendarDays,
-    CalendarRange,
-    CircleCheckBig,
-    Ellipsis,
-    Handshake,
-    History,
-    Images,
-    Megaphone,
-    Pencil,
-    Play,
-    Plus,
-    Target,
-    Trash2,
-    UserRound,
-    type LucideIcon,
-} from 'lucide-react';
+    CalendarBlankIcon,
+    CalendarDotsIcon,
+    CheckCircleIcon,
+    DotsThreeIcon,
+    HandshakeIcon,
+    PencilSimpleIcon,
+    PlayIcon,
+    PlusIcon,
+    ProhibitIcon,
+    TrashIcon,
+    UserIcon,
+    type Icon,
+} from '@phosphor-icons/react';
 import { useState, type ReactNode } from 'react';
 
 interface Props {
@@ -48,24 +44,24 @@ type PendingAction = { type: 'status'; status: CampaignStatusValue } | { type: '
 /** Teks tombol dan dialog untuk setiap status tujuan (FR-CMP-02). */
 const STATUS_ACTIONS: Record<
     CampaignStatusValue,
-    { label: string; icon: LucideIcon; title: string; description: string; destructive?: boolean } | undefined
+    { label: string; icon: Icon; title: string; description: string; destructive?: boolean } | undefined
 > = {
     draft: undefined,
     active: {
         label: 'Mulai campaign',
-        icon: Play,
+        icon: PlayIcon,
         title: 'Mulai campaign?',
         description: 'Status berubah menjadi Berjalan. Kerja sama dapat dihubungkan ke campaign ini.',
     },
     completed: {
         label: 'Tandai selesai',
-        icon: CircleCheckBig,
+        icon: CheckCircleIcon,
         title: 'Tandai campaign selesai?',
         description: 'Status berubah menjadi Selesai dan campaign tidak dapat diubah lagi.',
     },
     cancelled: {
         label: 'Batalkan campaign',
-        icon: Ban,
+        icon: ProhibitIcon,
         title: 'Batalkan campaign?',
         description: 'Status berubah menjadi Dibatalkan dan campaign tidak dapat diubah lagi.',
         destructive: true,
@@ -105,17 +101,10 @@ export default function CampaignShow({ campaign, summary, collaborations, publis
             <Head title={campaign.name} />
 
             <section className="panel overflow-hidden">
-                <div className="h-16 bg-gradient-to-r from-[#d9f1f8] via-[#e6f0fb] to-[#efe9ff]" aria-hidden="true" />
-                <div className="flex flex-col gap-5 px-5 pb-5 md:px-6 md:pb-6">
+                <div className="flex flex-col gap-5 p-5 md:p-6">
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                         <div className="flex min-w-0 items-start gap-4">
-                            <span
-                                className="bg-primary-soft text-on-primary-soft ring-surface-container-lowest -mt-8 inline-flex size-16 shrink-0 items-center justify-center rounded-2xl ring-4"
-                                aria-hidden="true"
-                            >
-                                <Megaphone className="size-7" />
-                            </span>
-                            <div className="min-w-0 pt-2">
+                            <div className="min-w-0">
                                 <p className="text-label-md text-on-surface-variant font-mono">{campaign.code}</p>
                                 <h1 className="text-headline-md md:text-headline-lg text-on-surface">{campaign.name}</h1>
                                 <div className="mt-1.5">
@@ -136,7 +125,7 @@ export default function CampaignShow({ campaign, summary, collaborations, publis
                             {can.update && (
                                 <Button variant="outline" asChild>
                                     <Link href={route('internal.campaign.edit', campaign.ulid)}>
-                                        <Pencil />
+                                        <PencilSimpleIcon />
                                         Ubah
                                     </Link>
                                 </Button>
@@ -145,7 +134,7 @@ export default function CampaignShow({ campaign, summary, collaborations, publis
                                 <DropdownMenu>
                                     <DropdownMenuTrigger asChild>
                                         <Button variant="outline" size="icon" aria-label="Aksi lainnya">
-                                            <Ellipsis />
+                                            <DotsThreeIcon />
                                         </Button>
                                     </DropdownMenuTrigger>
                                     <DropdownMenuContent align="end">
@@ -154,7 +143,7 @@ export default function CampaignShow({ campaign, summary, collaborations, publis
                                                 className="cursor-pointer"
                                                 onSelect={() => setPending({ type: 'status', status: 'cancelled' })}
                                             >
-                                                <Ban className="mr-2 size-4" />
+                                                <ProhibitIcon className="mr-2 size-4" />
                                                 Batalkan campaign
                                             </DropdownMenuItem>
                                         )}
@@ -163,7 +152,7 @@ export default function CampaignShow({ campaign, summary, collaborations, publis
                                                 className="text-error focus:text-error cursor-pointer"
                                                 onSelect={() => setPending({ type: 'delete' })}
                                             >
-                                                <Trash2 className="mr-2 size-4" />
+                                                <TrashIcon className="mr-2 size-4" />
                                                 Hapus campaign
                                             </DropdownMenuItem>
                                         )}
@@ -174,15 +163,15 @@ export default function CampaignShow({ campaign, summary, collaborations, publis
                     </div>
 
                     <dl className="border-outline-variant grid gap-4 border-t pt-5 sm:grid-cols-2 xl:grid-cols-4">
-                        <Fact icon={CalendarRange} label="Periode">
+                        <Fact icon={CalendarBlankIcon} label="Periode">
                             <span className="tabular">
                                 {formatDate(campaign.start_date)} – {formatDate(campaign.end_date)}
                             </span>
                         </Fact>
-                        <Fact icon={CalendarDays} label="Waktu">
+                        <Fact icon={CalendarDotsIcon} label="Waktu">
                             <PeriodHint campaign={campaign} />
                         </Fact>
-                        <Fact icon={UserRound} label="PIC">
+                        <Fact icon={UserIcon} label="PIC">
                             {campaign.pic ? (
                                 <span className="flex items-center gap-2">
                                     <InitialsAvatar name={campaign.pic.name} size="sm" />
@@ -192,7 +181,7 @@ export default function CampaignShow({ campaign, summary, collaborations, publis
                                 '—'
                             )}
                         </Fact>
-                        <Fact icon={Handshake} label="Kerja sama">
+                        <Fact icon={HandshakeIcon} label="Kerja sama">
                             <span className="tabular">{formatNumber(summary.collaborations)}</span>
                         </Fact>
                     </dl>
@@ -201,12 +190,7 @@ export default function CampaignShow({ campaign, summary, collaborations, publis
 
             <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
                 <div className="flex min-w-0 flex-col gap-6">
-                    <SectionCard
-                        title="Ringkasan"
-                        icon={Target}
-                        tone="emerald"
-                        description="Terisi otomatis dari kerja sama, produk, konten, dan pembayaran yang terhubung."
-                    >
+                    <SectionCard title="Ringkasan" description="Terisi otomatis dari kerja sama, produk, konten, dan pembayaran yang terhubung.">
                         <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                             <Metric label="Talent unik" value={formatNumber(summary.talents)} />
                             <Metric label="Nilai barter" value={formatRupiah(summary.barter_value)} />
@@ -222,13 +206,11 @@ export default function CampaignShow({ campaign, summary, collaborations, publis
 
                     <SectionCard
                         title="Kerja sama"
-                        icon={Handshake}
-                        tone="violet"
                         action={
                             can.createCollaboration && (
                                 <Button variant="outline" size="sm" asChild>
                                     <Link href={route('internal.collaboration.create', { campaign: campaign.ulid })}>
-                                        <Plus />
+                                        <PlusIcon />
                                         Buat kerja sama
                                     </Link>
                                 </Button>
@@ -241,8 +223,6 @@ export default function CampaignShow({ campaign, summary, collaborations, publis
                     {publishedDeliverables && (
                         <SectionCard
                             title="Galeri konten tayang"
-                            icon={Images}
-                            tone="sky"
                             description={
                                 publishedDeliverables.length > 0
                                     ? `${formatNumber(publishedDeliverables.length)} konten tayang dari talent di campaign ini. Klik pratinjau untuk membuka kontennya.`
@@ -258,13 +238,13 @@ export default function CampaignShow({ campaign, summary, collaborations, publis
                     )}
 
                     {activities && (
-                        <SectionCard title="Riwayat" icon={History} tone="sky">
+                        <SectionCard title="Riwayat">
                             <ActivityTimeline activities={activities} />
                         </SectionCard>
                     )}
                 </div>
 
-                <SectionCard title="Tujuan & deskripsi" icon={Megaphone} tone="amber">
+                <SectionCard title="Tujuan & deskripsi">
                     <div className="flex flex-col gap-4">
                         <TextBlock label="Tujuan">{campaign.objective}</TextBlock>
                         <TextBlock label="Deskripsi">{campaign.description}</TextBlock>
@@ -326,7 +306,7 @@ function PeriodHint({ campaign }: { campaign: Campaign }) {
     );
 }
 
-function Fact({ icon: Icon, label, children }: { icon: LucideIcon; label: string; children: ReactNode }) {
+function Fact({ icon: Icon, label, children }: { icon: Icon; label: string; children: ReactNode }) {
     return (
         <div className="flex min-w-0 items-start gap-3">
             <span
@@ -336,7 +316,7 @@ function Fact({ icon: Icon, label, children }: { icon: LucideIcon; label: string
                 <Icon className="size-4" />
             </span>
             <div className="min-w-0 flex-1">
-                <dt className="text-label-sm text-outline tracking-wide uppercase">{label}</dt>
+                <dt className="text-label-md text-on-surface-variant">{label}</dt>
                 <dd className="text-body-md text-on-surface mt-0.5 break-words">{children}</dd>
             </div>
         </div>

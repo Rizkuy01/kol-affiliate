@@ -10,6 +10,7 @@ import '@fontsource/red-hat-text/700.css';
 import '../css/app.css';
 
 import { createInertiaApp } from '@inertiajs/react';
+import { IconContext } from '@phosphor-icons/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createRoot } from 'react-dom/client';
 import { route as routeFn } from 'ziggy-js';
@@ -26,7 +27,12 @@ createInertiaApp({
     setup({ el, App, props }) {
         const root = createRoot(el);
 
-        root.render(<App {...props} />);
+        // Ukuran bawaan ikon Phosphor 1em terlalu kecil di samping teks 14px; kelas size-* tetap menimpa.
+        root.render(
+            <IconContext.Provider value={{ size: 20, weight: 'regular' }}>
+                <App {...props} />
+            </IconContext.Provider>,
+        );
     },
     progress: {
         color: '#00647C',

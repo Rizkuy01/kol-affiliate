@@ -1,6 +1,6 @@
 import { contentEmbed } from '@/lib/content-embed';
 import { cn } from '@/lib/utils';
-import { Play } from 'lucide-react';
+import { PlayIcon } from '@phosphor-icons/react';
 
 /** Lebar asli embed yang dirender sebelum diperkecil; embed Instagram tidak rapi di bawah ~320px. */
 const FRAME_WIDTH = 326;
@@ -59,7 +59,7 @@ export default function ContentThumb({ url, width = 88, className }: { url: stri
             )}
             {!embed && (
                 <span className="text-on-surface-variant flex size-full items-center justify-center">
-                    <Play className="size-6" />
+                    <PlayIcon className="size-6" />
                 </span>
             )}
         </span>

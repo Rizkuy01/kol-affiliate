@@ -2,7 +2,8 @@ import { PeriodColumns, StatusBars, type StatusBarItem } from '@/components/inte
 import DashboardFilterBar, { type DashboardFilterValues } from '@/components/internal/dashboard/dashboard-filter-bar';
 import FinanceSection, { type FinanceData } from '@/components/internal/dashboard/finance-section';
 import SystemSection, { type SystemData } from '@/components/internal/dashboard/system-section';
-import SectionCard, { SECTION_TONES } from '@/components/section-card';
+import PageHeader from '@/components/page-header';
+import SectionCard from '@/components/section-card';
 import StatCard from '@/components/stat-card';
 import { Button } from '@/components/ui/button';
 import { useCan } from '@/hooks/use-can';
@@ -11,29 +12,7 @@ import { formatDate, formatNumber, formatRupiah } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { type AuthenticatedSharedData, type Option } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
-import {
-    ArrowRight,
-    BadgeCheck,
-    ChartColumn,
-    ChevronRight,
-    CircleCheck,
-    ClipboardList,
-    Contact,
-    Database,
-    FileVideo,
-    Handshake,
-    Layers,
-    Megaphone,
-    Package,
-    Plus,
-    Sparkles,
-    Truck,
-    UserRoundCheck,
-    UserRoundSearch,
-    Users,
-    Wallet,
-    type LucideIcon,
-} from 'lucide-react';
+import { CaretRightIcon, PlusIcon, SealCheckIcon } from '@phosphor-icons/react';
 
 interface ActionItem {
     key: string;
@@ -41,7 +20,8 @@ interface ActionItem {
     hint: string;
     count: number;
     href: string;
-    tone: keyof typeof SECTION_TONES;
+    /** Tingkat urgensi dari server: menentukan warna angka. */
+    tone: 'critical' | 'warning' | 'neutral';
 }
 
 interface AdminData {
@@ -89,35 +69,27 @@ export default function Dashboard({ talentStats, admin, system, finance, filters
         <InternalLayout breadcrumbs={[{ title: 'Dashboard' }]}>
             <Head title="Dashboard" />
 
-            <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0a8fb0] via-[#00708c] to-[#00536a] p-6 text-white shadow-[var(--shadow-raised)] md:p-8">
-                <div className="pointer-events-none absolute -top-20 -right-10 size-64 rounded-full bg-white/10 blur-2xl" aria-hidden="true" />
-                <div className="pointer-events-none absolute -bottom-24 left-1/3 size-56 rounded-full bg-[#7dd3e8]/25 blur-3xl" aria-hidden="true" />
-                <div className="relative flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
-                    <div>
-                        <p className="text-label-md inline-flex items-center gap-1.5 text-white/75">
-                            <Sparkles className="size-3.5" aria-hidden="true" />
-                            {today}
-                        </p>
-                        <h1 className="text-headline-lg mt-2">Halo, {auth.user.name}</h1>
-                        <p className="text-body-lg mt-1 text-white/80">Anda masuk sebagai {auth.user.role_label}.</p>
-                    </div>
-                    {can('talents.manage') && (
-                        <Button asChild className="text-primary-strong bg-white shadow-none hover:bg-white/90">
+            <PageHeader
+                title={`Halo, ${auth.user.name}`}
+                description={`${today} · ${auth.user.role_label}`}
+                actions={
+                    can('talents.manage') && (
+                        <Button asChild>
                             <Link href={route('internal.talent.create')}>
-                                <Plus />
+                                <PlusIcon />
                                 Tambah talent
                             </Link>
                         </Button>
-                    )}
-                </div>
-            </section>
+                    )
+                }
+            />
 
             {talentStats && (
                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                    <StatCard icon={Contact} label="Total talent" value={talentStats.total} tone="primary" />
-                    <StatCard icon={CircleCheck} label="Talent aktif" value={talentStats.active} tone="emerald" />
-                    <StatCard icon={UserRoundSearch} label="Prospek" value={talentStats.prospect} tone="amber" />
-                    <StatCard icon={UserRoundCheck} label="Terhubung ke portal" value={talentStats.portal} tone="violet" />
+                    <StatCard label="Total talent" value={talentStats.total} />
+                    <StatCard label="Talent aktif" value={talentStats.active} />
+                    <StatCard label="Prospek" value={talentStats.prospect} />
+                    <StatCard label="Terhubung ke portal" value={talentStats.portal} />
                 </div>
             )}
 
@@ -126,76 +98,7 @@ export default function Dashboard({ talentStats, admin, system, finance, filters
             {finance && filters && filterOptions && <FinanceSection data={finance} filters={filters} options={filterOptions} />}
 
             {admin && filters && filterOptions && <AdminSection data={admin} filters={filters} options={filterOptions} />}
-
-            <SectionCard title="Akses cepat" icon={Layers} tone="sky" description="Menu yang sering dipakai.">
-                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                    {can('talents.view') && (
-                        <QuickLink href={route('internal.talent.index')} icon={Contact} title="Data talent" text="Cari dan kelola KOL & affiliate." />
-                    )}
-                    {can('campaigns.view') && (
-                        <QuickLink
-                            href={route('internal.campaign.index')}
-                            icon={Megaphone}
-                            title="Campaign"
-                            text="Periode, tujuan, dan PIC campaign."
-                        />
-                    )}
-                    {can('collaborations.view') && (
-                        <QuickLink
-                            href={route('internal.collaboration.index')}
-                            icon={Handshake}
-                            title="Kerja sama"
-                            text="Kesepakatan, dokumen, dan status kerja sama."
-                        />
-                    )}
-                    {can('products.view') && (
-                        <QuickLink
-                            href={route('internal.produk.index')}
-                            icon={Package}
-                            title="Produk"
-                            text="Master produk barter dan rekap alokasinya."
-                        />
-                    )}
-                    {can('master.view') && (
-                        <QuickLink
-                            href={route('internal.pengaturan.master.home')}
-                            icon={Database}
-                            title="Master data"
-                            text="Platform, niche, ekspedisi, dan lainnya."
-                        />
-                    )}
-                    {can('users.manage') && (
-                        <QuickLink
-                            href={route('internal.pengaturan.pengguna.index')}
-                            icon={Users}
-                            title="Pengguna"
-                            text="Kelola akun tim internal dan role."
-                        />
-                    )}
-                </div>
-            </SectionCard>
         </InternalLayout>
-    );
-}
-
-function QuickLink({ href, icon: Icon, title, text }: { href: string; icon: LucideIcon; title: string; text: string }) {
-    return (
-        <Link
-            href={href}
-            className="group border-outline-variant hover:border-primary/30 hover:bg-primary-soft/40 flex items-start gap-3 rounded-xl border p-4 transition-colors"
-        >
-            <span className="bg-surface-container-low text-primary inline-flex size-9 shrink-0 items-center justify-center rounded-lg">
-                <Icon className="size-[18px]" aria-hidden="true" />
-            </span>
-            <span className="min-w-0 flex-1">
-                <span className="text-title-sm text-on-surface block">{title}</span>
-                <span className="text-body-sm text-on-surface-variant block">{text}</span>
-            </span>
-            <ArrowRight
-                className="text-outline group-hover:text-primary mt-1 size-4 shrink-0 transition-transform group-hover:translate-x-0.5"
-                aria-hidden="true"
-            />
-        </Link>
     );
 }
 
@@ -219,37 +122,30 @@ function AdminSection({
             <DashboardFilterBar filters={filters} campaigns={options.campaigns} pics={options.pics} />
 
             <div className="grid gap-3 sm:grid-cols-2 md:gap-4 xl:grid-cols-4">
-                <StatLink href={route('internal.collaboration.index', scope)}>
-                    <StatCard
-                        icon={Handshake}
-                        label="Kerja sama aktif"
-                        value={stats.active_collaborations}
-                        tone="primary"
-                        hint="Disepakati & berjalan"
-                    />
-                </StatLink>
-                <StatLink href={route('internal.pengiriman.index', picOnly)}>
-                    <StatCard icon={Truck} label="Pengiriman berjalan" value={stats.shipments_open} tone="sky" hint="Dikemas sampai dikirim" />
-                </StatLink>
-                <StatLink href={route('internal.konten.index', scope)}>
-                    <StatCard icon={FileVideo} label="Konten berjalan" value={stats.deliverables_open} tone="violet" hint="Belum tayang" />
-                </StatLink>
-                <StatLink href={route('internal.keuangan.pengajuan.index', scope)}>
-                    <StatCard
-                        icon={Wallet}
-                        label="Pengajuan belum lunas"
-                        value={stats.payments_open}
-                        tone="amber"
-                        hint={<span className="tabular">{formatRupiah(stats.payments_outstanding)} tersisa</span>}
-                    />
-                </StatLink>
+                <StatCard
+                    href={route('internal.collaboration.index', scope)}
+                    label="Kerja sama aktif"
+                    value={stats.active_collaborations}
+                    hint="Disepakati & berjalan"
+                />
+                <StatCard
+                    href={route('internal.pengiriman.index', picOnly)}
+                    label="Pengiriman berjalan"
+                    value={stats.shipments_open}
+                    hint="Dikemas sampai dikirim"
+                />
+                <StatCard href={route('internal.konten.index', scope)} label="Konten berjalan" value={stats.deliverables_open} hint="Belum tayang" />
+                <StatCard
+                    href={route('internal.keuangan.pengajuan.index', scope)}
+                    label="Pengajuan belum lunas"
+                    value={stats.payments_open}
+                    hint={<span className="tabular">{formatRupiah(stats.payments_outstanding)} tersisa</span>}
+                />
             </div>
 
             <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
                 <SectionCard
                     title="Perlu tindakan"
-                    icon={ClipboardList}
-                    tone="rose"
                     description={pending.length > 0 ? `${pending.length} hal menunggu ditindaklanjuti.` : 'Tidak ada yang menunggu saat ini.'}
                 >
                     {pending.length > 0 ? (
@@ -261,8 +157,8 @@ function AdminSection({
                             ))}
                         </ul>
                     ) : (
-                        <div className="bg-emerald-soft/50 text-on-emerald-soft flex items-center gap-3 rounded-xl p-4">
-                            <BadgeCheck className="size-5 shrink-0" aria-hidden="true" />
+                        <div className="bg-success-container text-on-success-container flex items-center gap-3 rounded-xl p-4">
+                            <SealCheckIcon className="size-5 shrink-0" aria-hidden="true" />
                             <p className="text-body-md">Semua beres. Tidak ada pekerjaan tertunda untuk filter ini.</p>
                         </div>
                     )}
@@ -273,12 +169,7 @@ function AdminSection({
                     )}
                 </SectionCard>
 
-                <SectionCard
-                    title="Hasil periode"
-                    icon={ChartColumn}
-                    tone="emerald"
-                    description={`${formatDate(filters.dari)} – ${formatDate(filters.sampai)}`}
-                >
+                <SectionCard title="Hasil periode" description={`${formatDate(filters.dari)} – ${formatDate(filters.sampai)}`}>
                     <div className="flex flex-col gap-6">
                         <PeriodColumns
                             title="Paket diterima talent"
@@ -310,13 +201,13 @@ function AdminSection({
             </div>
 
             <div className="grid items-start gap-6 lg:grid-cols-3">
-                <SectionCard title="Status pengiriman" icon={Truck} tone="sky" description="Semua pengiriman, tanpa batas periode.">
+                <SectionCard title="Status pengiriman" description="Semua pengiriman, tanpa batas periode.">
                     <StatusBars items={data.distributions.shipments} caption="Jumlah pengiriman per status" />
                 </SectionCard>
-                <SectionCard title="Status konten" icon={FileVideo} tone="violet" description="Semua konten, tanpa batas periode.">
+                <SectionCard title="Status konten" description="Semua konten, tanpa batas periode.">
                     <StatusBars items={data.distributions.deliverables} caption="Jumlah konten per status" />
                 </SectionCard>
-                <SectionCard title="Status pengajuan" icon={Wallet} tone="amber" description="Semua pengajuan pembayaran.">
+                <SectionCard title="Status pengajuan" description="Semua pengajuan pembayaran.">
                     <StatusBars items={data.distributions.payments} caption="Jumlah pengajuan pembayaran per status" />
                 </SectionCard>
             </div>
@@ -324,16 +215,11 @@ function AdminSection({
     );
 }
 
-function StatLink({ href, children }: { href: string; children: React.ReactNode }) {
-    return (
-        <Link
-            href={href}
-            className="focus-visible:ring-ring rounded-lg transition-shadow hover:shadow-[var(--shadow-raised)] focus-visible:ring-2 focus-visible:outline-none [&>*]:h-full"
-        >
-            {children}
-        </Link>
-    );
-}
+const URGENCY: Record<ActionItem['tone'], string> = {
+    critical: 'bg-error-container text-on-error-container',
+    warning: 'bg-warning-container text-on-warning-container',
+    neutral: 'bg-surface-container text-on-surface',
+};
 
 function ActionRow({ action }: { action: ActionItem }) {
     return (
@@ -345,10 +231,10 @@ function ActionRow({ action }: { action: ActionItem }) {
                 <span className="text-title-sm text-on-surface block">{action.label}</span>
                 <span className="text-body-sm text-on-surface-variant block">{action.hint}</span>
             </span>
-            <span className={cn('text-label-lg tabular inline-flex min-w-8 justify-center rounded-full px-2.5 py-0.5', SECTION_TONES[action.tone])}>
+            <span className={cn('text-label-lg tabular inline-flex min-w-8 justify-center rounded-full px-2.5 py-0.5', URGENCY[action.tone])}>
                 {formatNumber(action.count)}
             </span>
-            <ChevronRight className="text-outline group-hover:text-primary size-4 shrink-0" aria-hidden="true" />
+            <CaretRightIcon className="text-outline group-hover:text-primary size-4 shrink-0" aria-hidden="true" />
         </Link>
     );
 }

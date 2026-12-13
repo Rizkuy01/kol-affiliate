@@ -17,7 +17,7 @@ import { formatNumber, formatPhone } from '@/lib/format';
 import { type Option, type Paginated } from '@/types';
 import { type TalentListItem } from '@/types/talent';
 import { Head, Link } from '@inertiajs/react';
-import { BadgeCheck, ChevronRight, Plus, Search, UserRoundSearch, Users } from 'lucide-react';
+import { CaretRightIcon, MagnifyingGlassIcon, PlusIcon } from '@phosphor-icons/react';
 import { type FormEventHandler } from 'react';
 
 interface Filters {
@@ -70,7 +70,7 @@ export default function TalentIndex({ talents, filters, presetFilter, summary, s
                         {canCreate && (
                             <Button asChild>
                                 <Link href={route('internal.talent.create')}>
-                                    <Plus />
+                                    <PlusIcon />
                                     Tambah Talent
                                 </Link>
                             </Button>
@@ -80,9 +80,9 @@ export default function TalentIndex({ talents, filters, presetFilter, summary, s
             />
 
             <div className="grid gap-4 sm:grid-cols-3">
-                <StatCard icon={Users} label="Total talent" value={summary.total} tone="primary" />
-                <StatCard icon={BadgeCheck} label="Aktif" value={summary.active} tone="emerald" />
-                <StatCard icon={UserRoundSearch} label="Prospek" value={summary.prospect} tone="amber" />
+                <StatCard label="Total talent" value={summary.total} />
+                <StatCard label="Aktif" value={summary.active} />
+                <StatCard label="Prospek" value={summary.prospect} />
             </div>
 
             <PresetFilterChip filter={presetFilter} />
@@ -104,7 +104,10 @@ export default function TalentIndex({ talents, filters, presetFilter, summary, s
                             Cari talent
                         </Label>
                         <div className="relative">
-                            <Search className="text-on-surface-variant absolute top-1/2 left-3 size-4 -translate-y-1/2" aria-hidden="true" />
+                            <MagnifyingGlassIcon
+                                className="text-on-surface-variant absolute top-1/2 left-3 size-4 -translate-y-1/2"
+                                aria-hidden="true"
+                            />
                             <Input
                                 id="cari"
                                 type="search"
@@ -162,7 +165,7 @@ export default function TalentIndex({ talents, filters, presetFilter, summary, s
                         <div className="hidden overflow-x-auto md:block">
                             <table className="w-full text-left">
                                 <thead className="bg-surface-container-low/60 border-outline-variant border-y">
-                                    <tr className="text-label-sm text-outline tracking-wider uppercase">
+                                    <tr className="text-label-md text-on-surface-variant">
                                         <th scope="col" className="px-5 py-3.5">
                                             Talent
                                         </th>
@@ -209,7 +212,7 @@ export default function TalentIndex({ talents, filters, presetFilter, summary, s
                                                 <Button variant="ghost" size="sm" asChild className="text-primary hover:text-primary">
                                                     <Link href={route('internal.talent.show', talent.ulid)}>
                                                         Detail
-                                                        <ChevronRight />
+                                                        <CaretRightIcon />
                                                     </Link>
                                                 </Button>
                                             </td>
@@ -239,7 +242,7 @@ export default function TalentIndex({ talents, filters, presetFilter, summary, s
                                                 {[talent.platforms.join(', '), talent.niches.join(', ')].filter(Boolean).join(' · ') || '—'}
                                             </p>
                                         </div>
-                                        <ChevronRight className="text-on-surface-variant mt-2 size-5 shrink-0" aria-hidden="true" />
+                                        <CaretRightIcon className="text-on-surface-variant mt-2 size-5 shrink-0" aria-hidden="true" />
                                     </Link>
                                 </li>
                             ))}

@@ -20,7 +20,7 @@ import { cn } from '@/lib/utils';
 import { type Option, type Paginated } from '@/types';
 import { type ShipmentListItem, type ShipmentStatus } from '@/types/shipment';
 import { Head, Link } from '@inertiajs/react';
-import { CircleCheckBig, Clock, PackageCheck, PackageOpen, RefreshCw, Search, TriangleAlert, Truck, X } from 'lucide-react';
+import { ArrowsClockwiseIcon, ClockIcon, MagnifyingGlassIcon, PackageIcon, XIcon } from '@phosphor-icons/react';
 import { type FormEventHandler, useEffect, useMemo, useState } from 'react';
 
 interface Filters {
@@ -102,16 +102,14 @@ export default function ShipmentIndex({
             />
 
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                <StatCard icon={PackageOpen} label="Perlu dikirim" value={summary.preparing} tone="violet" hint="Dikemas atau siap kirim" />
-                <StatCard icon={Truck} label="Dalam pengiriman" value={summary.in_transit} tone="primary" />
+                <StatCard label="Perlu dikirim" value={summary.preparing} hint="Dikemas atau siap kirim" />
+                <StatCard label="Dalam pengiriman" value={summary.in_transit} />
                 <StatCard
-                    icon={TriangleAlert}
                     label="Macet atau bermasalah"
                     value={summary.stuck + summary.problem}
-                    tone="amber"
                     hint={`${summary.stuck} macet > ${stuckDays} hari · ${summary.problem} gagal/kembali`}
                 />
-                <StatCard icon={CircleCheckBig} label="Diterima bulan ini" value={summary.delivered_this_month} tone="emerald" />
+                <StatCard label="Diterima bulan ini" value={summary.delivered_this_month} />
             </div>
 
             <PresetFilterChip filter={presetFilter} />
@@ -133,7 +131,7 @@ export default function ShipmentIndex({
                             aria-pressed={form.konfirmasi === '1'}
                             onClick={() => setFilter('konfirmasi', form.konfirmasi === '1' ? '' : '1')}
                         >
-                            <PackageCheck />
+                            <PackageIcon />
                             Menunggu verifikasi
                             {summary.awaiting_confirmation > 0 && (
                                 <span className="bg-error tabular rounded-full px-1.5 text-[11px] leading-4 font-semibold text-white">
@@ -148,7 +146,7 @@ export default function ShipmentIndex({
                             aria-pressed={form.macet === '1'}
                             onClick={() => setFilter('macet', form.macet === '1' ? '' : '1')}
                         >
-                            <Clock />
+                            <ClockIcon />
                             Hanya yang macet
                         </Button>
                     </div>
@@ -160,7 +158,10 @@ export default function ShipmentIndex({
                             Cari pengiriman
                         </Label>
                         <div className="relative">
-                            <Search className="text-on-surface-variant absolute top-1/2 left-3 size-4 -translate-y-1/2" aria-hidden="true" />
+                            <MagnifyingGlassIcon
+                                className="text-on-surface-variant absolute top-1/2 left-3 size-4 -translate-y-1/2"
+                                aria-hidden="true"
+                            />
                             <Input
                                 id="cari"
                                 type="search"
@@ -197,7 +198,7 @@ export default function ShipmentIndex({
                                 aria-label="Hapus filter periode"
                                 onClick={() => setFilters({ dari: '', sampai: '' })}
                             >
-                                <X />
+                                <XIcon />
                             </Button>
                         )}
                     </fieldset>
@@ -231,7 +232,7 @@ export default function ShipmentIndex({
                         <div className="hidden overflow-x-auto md:block">
                             <table className="w-full text-left">
                                 <thead className="bg-surface-container-low/60 border-outline-variant border-y">
-                                    <tr className="text-label-sm text-outline tracking-wider uppercase">
+                                    <tr className="text-label-md text-on-surface-variant">
                                         {canBulkChangeStatus && (
                                             <th scope="col" className="w-10 py-3.5 pr-0 pl-5">
                                                 <Checkbox
@@ -405,7 +406,7 @@ export default function ShipmentIndex({
                         Batal pilih
                     </Button>
                     <Button type="button" size="sm" onClick={() => setBulkOpen(true)}>
-                        <RefreshCw />
+                        <ArrowsClockwiseIcon />
                         Ubah status
                     </Button>
                 </div>

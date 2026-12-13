@@ -20,20 +20,15 @@ import { type ActivityEntry } from '@/types';
 import { type ShipmentDetail, type ShipmentFormOptions, type ShipmentStatus } from '@/types/shipment';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import {
-    Clock,
-    Download,
-    FileCheck2,
-    History,
-    Info,
-    LoaderCircle,
-    MapPin,
-    MessageSquareWarning,
-    Package,
-    Pencil,
-    RefreshCw,
-    Trash2,
-    Upload,
-} from 'lucide-react';
+    ArrowsClockwiseIcon,
+    CircleNotchIcon,
+    ClockIcon,
+    DownloadSimpleIcon,
+    InfoIcon,
+    PencilSimpleIcon,
+    TrashIcon,
+    UploadSimpleIcon,
+} from '@phosphor-icons/react';
 import { useState, type FormEventHandler, type ReactNode } from 'react';
 
 interface Proof {
@@ -127,13 +122,13 @@ export default function ShipmentShow({
                         <div className="flex shrink-0 flex-wrap gap-2">
                             {can.update && formOptions && (
                                 <Button variant="outline" onClick={() => setEditing(true)}>
-                                    <Pencil />
+                                    <PencilSimpleIcon />
                                     Ubah
                                 </Button>
                             )}
                             {can.changeStatus && nextStatuses.length > 0 && (
                                 <Button variant={isFinal ? 'outline' : 'default'} onClick={() => setStatusOpen(true)}>
-                                    <RefreshCw />
+                                    <ArrowsClockwiseIcon />
                                     {isFinal ? 'Koreksi status' : 'Ubah status'}
                                 </Button>
                             )}
@@ -142,13 +137,13 @@ export default function ShipmentShow({
                 </div>
 
                 {shipment.is_stuck && (
-                    <Notice tone="warning" icon={Clock}>
+                    <Notice tone="warning" icon={ClockIcon}>
                         Status tidak berubah selama {shipment.stuck_days} hari. Cek resi di situs ekspedisi, lalu perbarui status atau catat
                         kendalanya.
                     </Notice>
                 )}
                 {suggestCollaborationStart && (
-                    <Notice tone="info" icon={Info}>
+                    <Notice tone="info" icon={InfoIcon}>
                         Barang sudah dikirim, tetapi kerja sama masih berstatus Disepakati.{' '}
                         {can.viewCollaboration && (
                             <Link
@@ -190,8 +185,6 @@ export default function ShipmentShow({
                 <div className="flex min-w-0 flex-col gap-6">
                     <SectionCard
                         title="Barang dikirim"
-                        icon={Package}
-                        tone="violet"
                         description={`${totalQuantity} unit${allowsItemChanges ? ' · masih dapat diubah sebelum diserahkan ke ekspedisi' : ''}`}
                     >
                         <ul className="divide-outline-variant/60 divide-y">
@@ -215,7 +208,7 @@ export default function ShipmentShow({
                         </ul>
                     </SectionCard>
 
-                    <SectionCard title="Alamat tujuan" icon={MapPin} tone="emerald" description="Disimpan saat pengiriman dibuat.">
+                    <SectionCard title="Alamat tujuan" description="Disimpan saat pengiriman dibuat.">
                         <p className="text-title-sm text-on-surface">{shipment.recipient_name}</p>
                         <p className="text-body-md text-on-surface tabular">{formatPhone(shipment.recipient_phone)}</p>
                         <p className="text-body-md text-on-surface-variant mt-1 whitespace-pre-line">{shipment.address_text}</p>
@@ -239,7 +232,7 @@ export default function ShipmentShow({
             </div>
 
             {activities && (
-                <SectionCard title="Riwayat perubahan" icon={History} tone="sky">
+                <SectionCard title="Riwayat perubahan">
                     <ActivityTimeline activities={activities} />
                 </SectionCard>
             )}
@@ -280,13 +273,13 @@ export default function ShipmentShow({
     );
 }
 
-function Notice({ tone, icon: Icon, children }: { tone: 'warning' | 'info'; icon: typeof Info; children: ReactNode }) {
+function Notice({ tone, icon: Icon, children }: { tone: 'warning' | 'info'; icon: typeof InfoIcon; children: ReactNode }) {
     return (
         <div
             role="note"
             className={cn(
                 'text-body-md flex gap-2.5 rounded-xl px-4 py-3',
-                tone === 'warning' ? 'bg-warning-container text-on-warning-container' : 'bg-sky-soft text-on-sky-soft',
+                tone === 'warning' ? 'bg-warning-container text-on-warning-container' : 'bg-primary-soft text-on-primary-soft',
             )}
         >
             <Icon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
@@ -313,7 +306,7 @@ function NotesCard({ shipmentUlid, notes, canAdd }: { shipmentUlid: string; note
     };
 
     return (
-        <SectionCard title="Kendala & follow-up" icon={MessageSquareWarning} tone="amber" description="Catatan tim tentang kendala pengiriman.">
+        <SectionCard title="Kendala & follow-up" description="Catatan tim tentang kendala pengiriman.">
             <div className="flex flex-col gap-4">
                 {canAdd && (
                     <form onSubmit={submit} className="flex flex-col gap-2">
@@ -330,7 +323,7 @@ function NotesCard({ shipmentUlid, notes, canAdd }: { shipmentUlid: string; note
                         />
                         <InputError message={errors.body} />
                         <Button type="submit" size="sm" className="self-end" disabled={processing || data.body.trim() === ''}>
-                            {processing && <LoaderCircle className="animate-spin" />}
+                            {processing && <CircleNotchIcon className="animate-spin" />}
                             Tambah catatan
                         </Button>
                     </form>
@@ -377,7 +370,7 @@ function ProofsCard({
     };
 
     return (
-        <SectionCard title="Bukti terima" icon={FileCheck2} tone="sky" description="Foto atau dokumen tanda terima dari talent.">
+        <SectionCard title="Bukti terima" description="Foto atau dokumen tanda terima dari talent.">
             <div className="flex flex-col gap-4">
                 {proofs.length === 0 ? (
                     <p className="text-body-md text-on-surface-variant">Belum ada bukti terima.</p>
@@ -393,7 +386,7 @@ function ProofsCard({
                                 </div>
                                 <Button variant="ghost" size="icon" asChild>
                                     <a href={proof.url} aria-label={`Unduh ${proof.original_name}`}>
-                                        <Download />
+                                        <DownloadSimpleIcon />
                                     </a>
                                 </Button>
                                 {canManage && (
@@ -404,7 +397,7 @@ function ProofsCard({
                                         onClick={() => onDelete(proof)}
                                         aria-label={`Hapus ${proof.original_name}`}
                                     >
-                                        <Trash2 />
+                                        <TrashIcon />
                                     </Button>
                                 )}
                             </li>
@@ -427,7 +420,7 @@ function ProofsCard({
                             <InputError message={errors.file} />
                         </div>
                         <Button type="submit" variant="outline" disabled={processing || data.file === null}>
-                            {processing ? <LoaderCircle className="animate-spin" /> : <Upload />}
+                            {processing ? <CircleNotchIcon className="animate-spin" /> : <UploadSimpleIcon />}
                             Unggah
                         </Button>
                     </form>

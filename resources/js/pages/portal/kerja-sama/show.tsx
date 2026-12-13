@@ -8,7 +8,7 @@ import { formatDate, formatRupiah } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { type PortalCollaboration, type PortalDeliverable, type PortalPayment, type PortalProduct, type PortalShipment } from '@/types/portal';
 import { Head } from '@inertiajs/react';
-import { ImageOff, MessageSquareText, Truck, Video, Wallet } from 'lucide-react';
+import { ChatTextIcon, ImageBrokenIcon, TruckIcon, VideoCameraIcon, WalletIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 
 interface Props {
@@ -56,7 +56,7 @@ export default function PortalCollaborationShow({ collaboration, products, shipm
             </section>
 
             {/* Tab menempel di bawah header saat menggulir. */}
-            <div className="bg-surface/95 sticky top-14 z-10 -mx-4 px-4 py-2 backdrop-blur-md">
+            <div className="bg-surface sticky top-14 z-10 -mx-4 px-4 py-2">
                 <div role="tablist" aria-label="Bagian kerja sama" className="bg-surface-container grid grid-cols-4 gap-1 rounded-xl p-1">
                     {tabs.map((item) => {
                         const active = item.value === tab;
@@ -88,7 +88,7 @@ export default function PortalCollaborationShow({ collaboration, products, shipm
                 <div className="flex flex-col gap-4">
                     {collaboration.notes_for_talent && (
                         <section className="bg-primary-soft/60 text-on-surface flex gap-3 rounded-2xl p-4">
-                            <MessageSquareText className="text-primary mt-0.5 size-5 shrink-0" aria-hidden="true" />
+                            <ChatTextIcon className="text-primary mt-0.5 size-5 shrink-0" aria-hidden="true" />
                             <div className="min-w-0">
                                 <h2 className="text-title-sm">Catatan dari tim</h2>
                                 <p className="text-body-md mt-1 whitespace-pre-line">{collaboration.notes_for_talent}</p>
@@ -114,7 +114,7 @@ export default function PortalCollaborationShow({ collaboration, products, shipm
                                                 className="bg-surface-container text-on-surface-variant flex size-14 shrink-0 items-center justify-center rounded-xl"
                                                 aria-hidden="true"
                                             >
-                                                <ImageOff className="size-5" />
+                                                <ImageBrokenIcon className="size-5" />
                                             </span>
                                         )}
                                         <div className="min-w-0 flex-1">
@@ -153,7 +153,7 @@ export default function PortalCollaborationShow({ collaboration, products, shipm
 
             {tab === 'pengiriman' &&
                 (shipments.length === 0 ? (
-                    <PortalEmpty icon={Truck} title="Belum ada pengiriman" text="Anda akan dikabari saat produk mulai dikirim." />
+                    <PortalEmpty icon={TruckIcon} title="Belum ada pengiriman" text="Anda akan dikabari saat produk mulai dikirim." />
                 ) : (
                     <div className="flex flex-col gap-3">
                         {shipments.map((shipment) => (
@@ -165,7 +165,7 @@ export default function PortalCollaborationShow({ collaboration, products, shipm
             {tab === 'konten' &&
                 (deliverables.length === 0 ? (
                     <PortalEmpty
-                        icon={Video}
+                        icon={VideoCameraIcon}
                         title="Belum ada konten"
                         text="Daftar konten yang perlu dibuat akan tampil di sini beserta brief-nya."
                     />
@@ -179,7 +179,7 @@ export default function PortalCollaborationShow({ collaboration, products, shipm
 
             {tab === 'pembayaran' &&
                 (payments.length === 0 ? (
-                    <PortalEmpty icon={Wallet} title="Belum ada pembayaran" text="Pengajuan pembayaran dari tim akan tampil di sini." />
+                    <PortalEmpty icon={WalletIcon} title="Belum ada pembayaran" text="Pengajuan pembayaran dari tim akan tampil di sini." />
                 ) : (
                     <div className="flex flex-col gap-3">
                         {payments.map((payment) => (

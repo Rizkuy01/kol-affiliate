@@ -1,5 +1,5 @@
 import AppLogoIcon from '@/components/app-logo-icon';
-import { ShieldCheck } from 'lucide-react';
+import { ShieldCheckIcon } from '@phosphor-icons/react';
 import { type ReactNode } from 'react';
 
 interface GuestLayoutProps {
@@ -16,12 +16,7 @@ interface GuestLayoutProps {
  */
 export default function GuestLayout({ children, title, description, showAccessNotice = false }: GuestLayoutProps) {
     return (
-        <main className="bg-surface relative isolate flex min-h-svh flex-col items-center justify-center overflow-hidden p-6">
-            <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
-                <div className="absolute -top-40 left-1/2 size-[560px] -translate-x-1/2 rounded-full bg-[#bfe8f3]/60 blur-3xl" />
-                <div className="absolute -right-32 -bottom-40 size-[420px] rounded-full bg-[#e4dcff]/60 blur-3xl" />
-                <div className="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgb(15_23_42/0.05)_1px,transparent_0)] [background-size:22px_22px]" />
-            </div>
+        <main className="bg-surface flex min-h-svh flex-col items-center justify-center p-6">
             <div className="flex w-full max-w-md flex-col gap-6">
                 <div className="flex flex-col items-center gap-3 text-center">
                     <AppLogoIcon size="lg" />
@@ -31,12 +26,12 @@ export default function GuestLayout({ children, title, description, showAccessNo
                     </div>
                 </div>
 
-                <section className="panel flex flex-col gap-6 p-6 shadow-[var(--shadow-raised)] md:p-8">
+                <section className="panel flex flex-col gap-6 p-6 md:p-8">
                     {children}
 
                     {showAccessNotice && (
                         <div className="border-outline-variant flex items-start gap-2.5 border-t pt-4">
-                            <ShieldCheck className="text-primary mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                            <ShieldCheckIcon className="text-primary mt-0.5 size-4 shrink-0" aria-hidden="true" />
                             <p className="text-body-sm text-on-surface-variant text-pretty">
                                 Akun internal dikelola oleh Superadmin. Akun talent diaktifkan melalui undangan Admin; pendaftaran publik tidak
                                 tersedia.

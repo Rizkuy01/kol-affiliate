@@ -3,6 +3,7 @@
 namespace App\Domain\Dashboard;
 
 use App\Domain\ActivityLog\ActivityRecorder;
+use App\Domain\Setting\Models\SystemError;
 use App\Domain\Talent\Models\Talent;
 use App\Domain\User\Enums\Role;
 use App\Models\User;
@@ -95,6 +96,7 @@ class SuperadminDashboard
             'sync_in_production' => config('queue.default') === 'sync' && app()->environment('production'),
             'stale' => $oldestAt !== null && $oldestAt->lt(CarbonImmutable::now()->subMinutes(self::STALE_JOB_MINUTES)),
             'failed_total' => DB::table('failed_jobs')->count(),
+            'errors_unresolved' => SystemError::query()->unresolved()->count(),
             'failed_recent' => $failed,
         ];
     }

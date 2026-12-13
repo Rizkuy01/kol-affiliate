@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils';
 import { type Option } from '@/types';
 import { type Collaboration, type TalentOption } from '@/types/collaboration';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { Handshake, LoaderCircle, Lock, MessageSquareText } from 'lucide-react';
+import { CircleNotchIcon, LockIcon } from '@phosphor-icons/react';
 import { useState, type FormEventHandler } from 'react';
 
 interface Props {
@@ -110,7 +110,7 @@ export default function CollaborationFormPage({
             />
 
             <form onSubmit={submit} className="flex max-w-3xl flex-col gap-6" noValidate>
-                <SectionCard title="Kesepakatan" icon={Handshake} description="Talent, campaign, jenis, dan penanggung jawab.">
+                <SectionCard title="Kesepakatan" description="Talent, campaign, jenis, dan penanggung jawab.">
                     <div className="flex flex-col gap-5">
                         <FormField id="talent" label="Talent" error={errors.talent_id}>
                             <TalentPicker
@@ -208,7 +208,7 @@ export default function CollaborationFormPage({
                     </div>
                 </SectionCard>
 
-                <SectionCard title="Catatan" icon={MessageSquareText} tone="amber">
+                <SectionCard title="Catatan">
                     <div className="flex flex-col gap-5">
                         <FormField
                             id="notes_for_talent"
@@ -231,7 +231,7 @@ export default function CollaborationFormPage({
                             error={errors.internal_notes}
                             hint={
                                 <span className="inline-flex items-center gap-1">
-                                    <Lock className="size-3.5" aria-hidden="true" />
+                                    <LockIcon className="size-3.5" aria-hidden="true" />
                                     Hanya untuk tim internal; tidak pernah tampil di Portal Talent.
                                 </span>
                             }
@@ -248,7 +248,7 @@ export default function CollaborationFormPage({
 
                 <div className="flex flex-wrap gap-2">
                     <Button type="submit" disabled={processing}>
-                        {processing && <LoaderCircle className="animate-spin" />}
+                        {processing && <CircleNotchIcon className="animate-spin" />}
                         {isEdit ? 'Simpan perubahan' : 'Simpan sebagai Draft'}
                     </Button>
                     <Button variant="outline" asChild>

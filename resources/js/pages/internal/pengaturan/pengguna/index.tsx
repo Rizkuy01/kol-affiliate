@@ -13,7 +13,7 @@ import InternalLayout from '@/layouts/internal-layout';
 import { formatDateTime } from '@/lib/format';
 import { type Option, type Paginated } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
-import { Ellipsis, Mail, Pencil, Plus, Power, Search } from 'lucide-react';
+import { DotsThreeIcon, EnvelopeIcon, MagnifyingGlassIcon, PencilSimpleIcon, PlusIcon, PowerIcon } from '@phosphor-icons/react';
 import { type FormEventHandler, useState } from 'react';
 
 export interface InternalUser {
@@ -82,7 +82,7 @@ export default function PenggunaIndex({ users, filters, roles }: Props) {
                 actions={
                     <Button asChild>
                         <Link href={route('internal.pengaturan.pengguna.create')}>
-                            <Plus />
+                            <PlusIcon />
                             Tambah Pengguna
                         </Link>
                     </Button>
@@ -96,7 +96,10 @@ export default function PenggunaIndex({ users, filters, roles }: Props) {
                             Cari pengguna
                         </Label>
                         <div className="relative">
-                            <Search className="text-on-surface-variant absolute top-1/2 left-3 size-4 -translate-y-1/2" aria-hidden="true" />
+                            <MagnifyingGlassIcon
+                                className="text-on-surface-variant absolute top-1/2 left-3 size-4 -translate-y-1/2"
+                                aria-hidden="true"
+                            />
                             <Input
                                 id="cari"
                                 type="search"
@@ -145,7 +148,7 @@ export default function PenggunaIndex({ users, filters, roles }: Props) {
                         <div className="hidden overflow-x-auto md:block">
                             <table className="w-full text-left">
                                 <thead className="bg-surface-container-low/60 border-outline-variant border-y">
-                                    <tr className="text-label-sm text-outline tracking-wider uppercase">
+                                    <tr className="text-label-md text-on-surface-variant">
                                         <th scope="col" className="px-5 py-3.5">
                                             Nama
                                         </th>
@@ -275,19 +278,19 @@ function UserActions({ user, onAction }: { user: InternalUser; onAction: (action
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon-sm" aria-label={`Aksi untuk ${user.name}`}>
-                    <Ellipsis />
+                    <DotsThreeIcon />
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56">
                 <DropdownMenuItem asChild>
                     <Link href={route('internal.pengaturan.pengguna.edit', user.ulid)} className="cursor-pointer">
-                        <Pencil className="mr-2 size-4" />
+                        <PencilSimpleIcon className="mr-2 size-4" />
                         Ubah
                     </Link>
                 </DropdownMenuItem>
                 {user.is_active && (
                     <DropdownMenuItem className="cursor-pointer" onSelect={() => onAction({ type: 'link', user })}>
-                        <Mail className="mr-2 size-4" />
+                        <EnvelopeIcon className="mr-2 size-4" />
                         Kirim tautan password
                     </DropdownMenuItem>
                 )}
@@ -296,7 +299,7 @@ function UserActions({ user, onAction }: { user: InternalUser; onAction: (action
                         className={user.is_active ? 'text-error focus:text-error cursor-pointer' : 'cursor-pointer'}
                         onSelect={() => onAction({ type: 'status', user })}
                     >
-                        <Power className="mr-2 size-4" />
+                        <PowerIcon className="mr-2 size-4" />
                         {user.is_active ? 'Nonaktifkan' : 'Aktifkan'}
                     </DropdownMenuItem>
                 )}

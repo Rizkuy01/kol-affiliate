@@ -6,7 +6,7 @@ import StatCard from '@/components/stat-card';
 import { Badge, type BadgeProps } from '@/components/ui/badge';
 import { formatDateTime, formatNumber } from '@/lib/format';
 import { Link } from '@inertiajs/react';
-import { ArrowRight, ChartPie, Clock, PackageCheck, TrendingUp, TriangleAlert, Truck } from 'lucide-react';
+import { ArrowRightIcon, TruckIcon, WarningIcon } from '@phosphor-icons/react';
 
 interface CourierRow {
     key: string;
@@ -52,36 +52,28 @@ export default function ShipmentReport({ stats, statuses, byCourier, problems, s
             basis="Periode memakai tanggal kirim, atau tanggal dibuat untuk paket yang belum dikirim"
         >
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                <StatCard icon={Truck} label="Total pengiriman" value={stats.total} hint={`${formatNumber(stats.in_progress)} masih diproses`} />
-                <StatCard icon={PackageCheck} label="Diterima talent" value={stats.delivered} tone="emerald" />
+                <StatCard label="Total pengiriman" value={stats.total} hint={`${formatNumber(stats.in_progress)} masih diproses`} />
+                <StatCard label="Diterima talent" value={stats.delivered} />
                 <StatCard
-                    icon={Clock}
                     label="Rata-rata lama kirim"
                     value={days(stats.avg_days)}
-                    tone="sky"
                     hint={`Dari tanggal kirim ke diterima · ${formatNumber(stats.measured)} paket`}
                 />
-                <StatCard
-                    icon={TriangleAlert}
-                    label="Bermasalah"
-                    value={stats.problem}
-                    tone="rose"
-                    hint={`Macet > ${stuckDays} hari, gagal, dikembalikan`}
-                />
+                <StatCard label="Bermasalah" value={stats.problem} hint={`Macet > ${stuckDays} hari, gagal, dikembalikan`} />
             </div>
 
             <div className="grid gap-4 lg:grid-cols-2">
-                <SectionCard title="Sebaran status" icon={ChartPie} description="Klik untuk membuka daftar pengiriman">
+                <SectionCard title="Sebaran status" description="Klik untuk membuka daftar pengiriman">
                     <StatusBars items={statuses} caption="Pengiriman per status" />
                 </SectionCard>
-                <SectionCard title="Pengiriman per periode" icon={TrendingUp} tone="violet">
+                <SectionCard title="Pengiriman per periode">
                     <PeriodColumns title="Paket dalam periode" total={stats.total} unit="paket" buckets={series} grouping={grouping} />
                 </SectionCard>
             </div>
 
             <ReportTablePanel
                 title="Per ekspedisi"
-                icon={Truck}
+                icon={TruckIcon}
                 rows={byCourier}
                 rowKey={(r) => r.key}
                 minWidth={560}
@@ -96,7 +88,7 @@ export default function ShipmentReport({ stats, statuses, byCourier, problems, s
 
             <ReportTablePanel
                 title="Pengiriman bermasalah saat ini"
-                icon={TriangleAlert}
+                icon={WarningIcon}
                 description="Kondisi terkini sesuai filter campaign & PIC, tidak dibatasi periode"
                 rows={problems.rows}
                 total={problems.count}
@@ -107,7 +99,7 @@ export default function ShipmentReport({ stats, statuses, byCourier, problems, s
                 action={
                     <Link href={problems.href} className="text-label-md text-primary hover:text-primary-strong inline-flex items-center gap-1">
                         Buka daftar
-                        <ArrowRight className="size-3.5" aria-hidden="true" />
+                        <ArrowRightIcon className="size-3.5" aria-hidden="true" />
                     </Link>
                 }
                 columns={[
