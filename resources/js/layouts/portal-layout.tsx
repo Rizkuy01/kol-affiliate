@@ -27,15 +27,30 @@ interface PortalNavItem {
 /** Navigasi bawah Portal Talent (FR-PTL-02, SRS §6.2). */
 const portalNavigation: PortalNavItem[] = [
     { title: 'Beranda', routeName: 'portal.home', active: 'portal.home', icon: HouseIcon },
-    { title: 'Kerja Sama', routeName: 'portal.kerja-sama', active: 'portal.kerja-sama*', icon: HandshakeIcon },
+    { title: 'Kerja sama', routeName: 'portal.kerja-sama', active: 'portal.kerja-sama*', icon: HandshakeIcon },
     { title: 'Konten', routeName: 'portal.konten', active: 'portal.konten*', icon: VideoCameraIcon },
     { title: 'Pembayaran', routeName: 'portal.pembayaran', active: 'portal.pembayaran*', icon: WalletIcon },
     { title: 'Profil', routeName: 'portal.profil', active: 'portal.profil*', icon: UserIcon },
 ];
 
 /** Layout Portal Talent (`/portal`), mobile-first (SRS §3.3, BR-TPL-10). */
-/** `back`: tautan kembali untuk halaman detail; menggantikan logo di header. */
-export default function PortalLayout({ children, title, back }: { children: ReactNode; title?: string; back?: string }) {
+/**
+ * `back`: tautan kembali untuk halaman detail; menggantikan logo di header.
+ * `heading`: judul di header menjadi h1 untuk halaman yang tidak punya judul sendiri.
+ */
+export default function PortalLayout({
+    children,
+    title,
+    back,
+    heading = false,
+}: {
+    children: ReactNode;
+    title?: string;
+    back?: string;
+    heading?: boolean;
+}) {
+    const TitleTag = heading ? 'h1' : 'p';
+
     return (
         <div className="bg-surface flex min-h-svh flex-col">
             <header className="bg-surface/80 border-outline-variant/70 sticky top-0 z-20 border-b backdrop-blur-md">
@@ -49,11 +64,11 @@ export default function PortalLayout({ children, title, back }: { children: Reac
                             <ArrowLeftIcon className="size-5" aria-hidden="true" />
                         </Link>
                     ) : (
-                        <Link href={route('portal.home')} className="flex items-center gap-2.5" aria-label="Beranda">
+                        <Link href={route('portal.home')} className="-ml-1.5 flex size-11 items-center justify-center" aria-label="Beranda">
                             <AppLogoIcon size="sm" />
                         </Link>
                     )}
-                    <p className="text-title-md text-on-surface min-w-0 flex-1 truncate">{title ?? 'KOL & Affiliate'}</p>
+                    <TitleTag className="text-title-md text-on-surface min-w-0 flex-1 truncate">{title ?? 'KOL & Affiliate'}</TitleTag>
                     <NotificationBell area="portal" className="size-11 rounded-full" />
                     <PortalUserMenu />
                 </div>

@@ -4,7 +4,7 @@ import { Head } from '@inertiajs/react';
 
 export default function PortalNotifications(props: NotificationFeedProps) {
     return (
-        <PortalLayout title="Notifikasi">
+        <PortalLayout title="Notifikasi" heading>
             <Head title="Notifikasi" />
             <NotificationFeed area="portal" {...props} />
         </PortalLayout>

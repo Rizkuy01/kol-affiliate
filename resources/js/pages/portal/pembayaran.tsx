@@ -11,7 +11,7 @@ export default function PortalPayments({ payments, summary }: { payments: Portal
     const outstanding = Math.max(0, summary.total - summary.paid);
 
     return (
-        <PortalLayout title="Pembayaran">
+        <PortalLayout title="Pembayaran" heading>
             <Head title="Pembayaran" />
 
             {payments.length === 0 ? (

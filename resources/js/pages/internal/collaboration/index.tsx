@@ -76,7 +76,7 @@ export default function CollaborationIndex({
                             <Button asChild>
                                 <Link href={route('internal.collaboration.create')}>
                                     <PlusIcon />
-                                    Buat Kerja Sama
+                                    Buat kerja sama
                                 </Link>
                             </Button>
                         )}

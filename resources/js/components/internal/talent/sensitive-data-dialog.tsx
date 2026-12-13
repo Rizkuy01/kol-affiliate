@@ -195,7 +195,7 @@ function FileField({
                 className="h-auto py-2"
             />
             <p className="text-body-sm text-on-surface-variant">
-                PDF, JPG, atau PNG, maksimal 5 MB.{current ? ` File saat ini: ${current} — mengunggah file baru akan menggantikannya.` : ''}
+                PDF, JPG, atau PNG, maksimal 5 MB.{current ? ` File saat ini: ${current}. Mengunggah file baru akan menggantikannya.` : ''}
             </p>
             <InputError message={error} />
         </div>

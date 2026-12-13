@@ -2,7 +2,7 @@ import { cn } from '@/lib/utils';
 import { CaretDownIcon } from '@phosphor-icons/react';
 import * as React from 'react';
 
-/** Select bawaan browser bergaya design system — ringan dan nyaman di mobile. */
+/** Select bawaan browser bergaya design system, ringan dan nyaman di mobile. */
 const NativeSelect = React.forwardRef<HTMLSelectElement, React.ComponentProps<'select'>>(({ className, children, ...props }, ref) => (
     <div className="relative">
         <select

@@ -67,7 +67,7 @@ export default function MasterDataIndex({ jenis, rows, filters, canManage, docum
 
     return (
         <InternalLayout breadcrumbs={[{ title: 'Master data' }, { title: jenis.label }]}>
-            <Head title={`Master data — ${jenis.label}`} />
+            <Head title={`Master data: ${jenis.label}`} />
 
             <PageHeader
                 title={jenis.label}

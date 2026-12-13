@@ -83,7 +83,7 @@ export default function PenggunaIndex({ users, filters, roles }: Props) {
                     <Button asChild>
                         <Link href={route('internal.pengaturan.pengguna.create')}>
                             <PlusIcon />
-                            Tambah Pengguna
+                            Tambah pengguna
                         </Link>
                     </Button>
                 }

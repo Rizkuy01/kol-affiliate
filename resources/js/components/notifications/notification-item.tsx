@@ -84,7 +84,10 @@ export default function NotificationItem({
                 <Icon className="size-4" />
             </span>
             <div className="min-w-0 flex-1">
-                <Link href={notification.href} className="block after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none">
+                <Link
+                    href={notification.href}
+                    className="focus-visible:after:ring-primary block after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:ring-2"
+                >
                     <span className={cn('text-title-sm text-on-surface block', compact && 'truncate')}>
                         {notification.title}
                         {unread && <span className="sr-only"> (belum dibaca)</span>}

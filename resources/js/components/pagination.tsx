@@ -60,7 +60,7 @@ export default function Pagination({ meta }: { meta: Paginated<unknown> }) {
                         {meta.links.map((link, index) => {
                             const label = decodeLabel(link.label);
                             const className = cn(
-                                'text-label-md tabular flex h-8 min-w-8 items-center justify-center rounded-lg px-2.5 transition-colors duration-150',
+                                'text-label-md tabular pointer-coarse:h-11 pointer-coarse:min-w-11 flex h-8 min-w-8 items-center justify-center rounded-lg px-2.5 transition-colors duration-150',
                                 link.active
                                     ? 'bg-primary text-primary-foreground shadow-[0_1px_2px_rgba(0,83,106,0.3)]'
                                     : 'text-on-surface-variant hover:bg-surface-container',

@@ -82,7 +82,7 @@ export default function ProductIndex({ products, filters, categories, summary, c
                             <Button asChild>
                                 <Link href={route('internal.produk.create')}>
                                     <PlusIcon />
-                                    Tambah Produk
+                                    Tambah produk
                                 </Link>
                             </Button>
                         )}
@@ -270,7 +270,7 @@ export default function ProductIndex({ products, filters, categories, summary, c
 
 function ProductIdentity({ product }: { product: ProductRow }) {
     return (
-        <Link href={route('internal.produk.show', product.ulid)} className="group flex min-w-0 items-center gap-3">
+        <Link href={route('internal.produk.show', product.ulid)} className="group pointer-coarse:min-h-11 flex min-w-0 items-center gap-3">
             <ProductThumb url={product.cover_url} />
             <div className="min-w-0">
                 <p className="text-title-sm text-on-surface group-hover:text-primary truncate">{product.name}</p>

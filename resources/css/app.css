@@ -9,6 +9,7 @@
 
 /* Mode gelap lewat kelas `.dark` di <html> (lihat hooks/use-appearance.ts). */
 @custom-variant dark (&:where(.dark, .dark *));
+@custom-variant pointer-coarse (@media (pointer: coarse));
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 
@@ -318,6 +319,45 @@
 
     body {
         @apply bg-background text-foreground font-sans antialiased;
+    }
+
+    /* Tailwind v4 tidak lagi memberi kursor tangan pada tombol. Semua kontrol aktif
+       menunjuk dengan kursor tangan, kontrol nonaktif dengan tanda larangan (R-39). */
+    button:not(:disabled),
+    [role='button']:not([aria-disabled='true']),
+    [role='tab'],
+    [role='menuitem']:not([data-disabled]),
+    [role='menuitemradio']:not([data-disabled]),
+    [role='menuitemcheckbox']:not([data-disabled]),
+    [role='option']:not([data-disabled]),
+    [role='checkbox']:not(:disabled),
+    [role='switch']:not(:disabled),
+    [role='radio']:not(:disabled),
+    select:not(:disabled),
+    summary,
+    label[for],
+    input[type='checkbox']:not(:disabled),
+    input[type='radio']:not(:disabled),
+    input[type='file']:not(:disabled),
+    ::file-selector-button {
+        cursor: pointer;
+    }
+
+    :disabled,
+    [aria-disabled='true'],
+    [data-disabled] {
+        cursor: not-allowed;
+    }
+
+    /* Di layar sentuh, setiap kontrol minimal 44px agar mudah diketuk (R-03).
+       Dengan mouse ukuran tetap rapat. min-height mengalahkan kelas tinggi seperti h-10. */
+    @media (pointer: coarse) {
+        button:not([role='checkbox'], [role='switch'], [role='radio']),
+        [role='tab'],
+        select,
+        input:not([type='checkbox'], [type='radio'], [type='hidden'], [type='range']) {
+            min-height: 44px;
+        }
     }
 
     h1,

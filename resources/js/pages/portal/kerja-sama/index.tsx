@@ -11,8 +11,8 @@ export default function PortalCollaborations({ collaborations }: { collaboration
     const past = collaborations.filter((c) => !c.is_active);
 
     return (
-        <PortalLayout title="Kerja Sama">
-            <Head title="Kerja Sama" />
+        <PortalLayout title="Kerja sama" heading>
+            <Head title="Kerja sama" />
 
             {collaborations.length === 0 ? (
                 <PortalEmpty

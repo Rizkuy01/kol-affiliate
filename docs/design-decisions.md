@@ -90,6 +90,18 @@ Motif identitas: nomor referensi (`KS-2026-0001`, `ERR-3F9A21C0`) dalam huruf mo
 | Warna grafik punya set sendiri untuk mode gelap | Divalidasi ulang terhadap latar panel gelap dengan validator palet; teal "belum dibayar" dibuat lebih gelap (lebih dekat ke latar), kebalikan dari mode terang. |
 | Pratinjau konten dari Instagram/TikTok/YouTube tidak diubah | Isinya dimuat dari situs pihak ketiga dan tidak bisa diberi tema dari aplikasi ini. |
 
+## Interaksi dan aksesibilitas
+
+| Keputusan | Alasan |
+|---|---|
+| Semua kontrol aktif berkursor tangan, kontrol nonaktif bertanda larangan | Tailwind v4 tidak lagi memberi kursor tangan pada tombol; aturan dasarnya dipasang sekali di `app.css` agar komponen baru otomatis ikut. |
+| Tombol nonaktif tetap bisa disorot, tetapi tidak bergeser saat ditekan | Kursor larangan baru terlihat bila tombol menerima pointer; efek tekan hanya untuk tombol yang bisa dipakai. |
+| Placeholder input memakai warna teks sekunder penuh | Versi pudar (70%) turun di bawah kontras 4.5:1; nilai yang diketik tetap lebih tegas karena memakai warna teks utama. |
+| Label tombol dan judul memakai huruf kapital di awal saja ("Tambah talent") | Sama dengan gaya kalimat di seluruh aplikasi; huruf kapital tiap kata terasa seperti iklan. |
+| Halaman portal tanpa judul sendiri memakai judul di header sebagai `h1` | Pembaca layar tetap menemukan satu judul utama di setiap halaman. |
+| Di layar sentuh setiap kontrol minimal 44px; dengan mouse tetap rapat | Jari butuh target lebih besar daripada kursor. Aturannya memakai `pointer: coarse` sehingga tabel padat di desktop tidak ikut membengkak. Checkbox tetap 20px, tetapi area ketuknya diperluas. |
+| Item notifikasi menampilkan bingkai fokus di seluruh kartu | Seluruh kartu dapat diklik, jadi penanda fokusnya juga meliputi seluruh kartu. |
+
 ## Yang sengaja dipertahankan
 
 | Hal | Alasan |
@@ -98,3 +110,6 @@ Motif identitas: nomor referensi (`KS-2026-0001`, `ERR-3F9A21C0`) dalam huruf mo
 | Blur di bingkai foto produk | Mengisi ruang kosong saat rasio foto tidak sama dengan bingkai. |
 | Tanda "—" di sel tabel kosong | Konvensi tabel yang umum untuk "tidak ada nilai". Di kalimat, em dash tidak dipakai. |
 | Lingkaran ikon pada fakta di halaman detail (email, telepon) | Membantu memindai baris fakta yang panjang; ukurannya kecil dan warnanya netral. |
+| Blur di header (internal dan portal) | Satu elemen per layout, menjaga isi yang tergulung di bawah header tetap samar dan tidak bertabrakan dengan judul. |
+| Gambar di penampil foto produk tanpa ukuran tetap | Rasio foto berbeda-beda dan penampil baru dibuka setelah diklik, jadi tidak menggeser isi halaman. |
+| Laporan tidak terbuka untuk Superadmin secara bawaan | Hak akses laporan diberikan ke Admin, Finance, dan Management; Superadmin dapat menambahkannya lewat Hak akses bila perlu. |

@@ -239,7 +239,7 @@ function ActionRow({ action }: { action: ActionItem }) {
     );
 }
 
-/** Meter persentase setengah lingkaran — satu nilai, bukan pembanding. */
+/** Meter persentase setengah lingkaran: satu nilai, bukan pembanding. */
 function OnTimeMeter({ rate }: { rate: number | null }) {
     const value = rate ?? 0;
     const radius = 22;
