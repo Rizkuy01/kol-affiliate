@@ -23,15 +23,15 @@ Perubahan langsung berlaku untuk semua pengguna di role itu, termasuk menu sideb
   Bagian ini **tidak** ikut berubah lewat toggle; dicatat di halaman sebagai keterangan.
 - Bahaya: menjalankan ulang `RolePermissionSeeder` (mis. saat deploy) akan **menimpa** pengaturan dari UI.
 
-## 3. Keputusan yang perlu dikonfirmasi besok
+## 3. Keputusan
 
-Kolom "Usulan" adalah default yang akan dipakai jika tidak ada arahan lain.
+K3 dan pemisahan tugas (§4) **sudah dikonfirmasi user (13 Des 2026)**. Yang lain: kolom "Usulan" dipakai jika tidak ada arahan lain.
 
 | # | Topik | Usulan |
 |---|---|---|
 | K1 | Yang boleh mengatur | Hanya Superadmin (`settings.manage`). Tambah permission baru `roles.manage` khusus Superadmin, terkunci |
 | K2 | Role yang bisa diatur | Admin, Finance, Management, Superadmin. Role **Talent tidak ditampilkan** (akses portal tidak berubah) |
-| K3 | Tambah/hapus role baru | **Tidak** di V1.0; hanya mengatur 5 role yang ada (dashboard & notifikasi masih terikat nama role) |
+| K3 | Tambah/hapus role baru | ✅ **Disetujui: tidak ada role baru.** Hanya mengatur role yang ada (dashboard & notifikasi masih terikat nama role) |
 | K4 | Hak akses terkunci (tidak bisa di-toggle) | Lihat §4. Tampil dengan ikon gembok + alasan |
 | K5 | Cara simpan | Satu tombol **Simpan** per halaman (bukan auto-save per toggle), dengan ringkasan perubahan dan konfirmasi |
 | K6 | Reset | Tombol "Kembalikan ke default" per role, mengacu matriks default di seeder |
@@ -47,7 +47,7 @@ Diterapkan di server (bukan hanya disembunyikan di UI):
 | `payments.mark_paid` tidak boleh diberikan ke Superadmin | BRL-17 / NFR-SEC-11 |
 | `talents.view_sensitive`, `payments.view_bank` tidak boleh diberikan ke Superadmin | BRL-17 |
 | `portal.access` hanya Talent, tidak tampil di matriks internal | Pemisahan portal |
-| `payments.mark_paid` dan `payments.create` tidak boleh dimiliki role yang sama | Pemisahan tugas BRL-09 (pengaju ≠ pembayar). *Konfirmasi besok* |
+| `payments.mark_paid` dan `payments.create` tidak boleh dimiliki role yang sama | Pemisahan tugas BRL-09 (pengaju ≠ pembayar). ✅ Disetujui user |
 | Ketergantungan: aksi `*.manage` / `*.create` otomatis butuh `*.view` yang sama | Mencegah tombol tampil tapi halaman 403. Centang `manage` otomatis mencentang `view`; mencabut `view` otomatis mencabut `manage` |
 
 ## 5. Database & data
