@@ -58,7 +58,7 @@ export default function CampaignIndex({ campaigns, filters, summary, statuses, p
                             <Button asChild>
                                 <Link href={route('internal.campaign.create')}>
                                     <PlusIcon />
-                                    Buat Campaign
+                                    Buat campaign
                                 </Link>
                             </Button>
                         )}

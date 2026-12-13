@@ -150,7 +150,7 @@ Campaign (opsional)
    └── Kerja sama ──── Talent ──── Akun portal (User role Talent)
           │                 ├── Akun sosial media (platform + username)
           │                 ├── Alamat pengiriman (satu alamat utama)
-          │                 └── Data sensitif (NPWP, rekening, file KTP/NPWP) — terenkripsi
+          │                 └── Data sensitif (NPWP, rekening, file KTP/NPWP) (terenkripsi)
           │
           ├── Alokasi produk ──── Produk (master produk + gambar)
           ├── Pengiriman ──── item (dari alokasi) + snapshot alamat + bukti terima

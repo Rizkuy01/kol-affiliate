@@ -71,7 +71,7 @@ export default function TalentIndex({ talents, filters, presetFilter, summary, s
                             <Button asChild>
                                 <Link href={route('internal.talent.create')}>
                                     <PlusIcon />
-                                    Tambah Talent
+                                    Tambah talent
                                 </Link>
                             </Button>
                         )}

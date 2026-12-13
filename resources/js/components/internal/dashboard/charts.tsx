@@ -34,7 +34,7 @@ export function StatusBars({ items, caption }: { items: StatusBarItem[]; caption
                         <li key={item.value}>
                             <RowShell
                                 href={item.href}
-                                className="group hover:bg-surface-container-low focus-visible:ring-ring -mx-2 grid grid-cols-[minmax(0,7.5rem)_minmax(0,1fr)_2.5rem] items-center gap-3 rounded-lg px-2 py-1.5 focus-visible:ring-2 focus-visible:outline-none"
+                                className="group pointer-coarse:min-h-11 hover:bg-surface-container-low focus-visible:ring-ring -mx-2 grid grid-cols-[minmax(0,7.5rem)_minmax(0,1fr)_2.5rem] items-center gap-3 rounded-lg px-2 py-1.5 focus-visible:ring-2 focus-visible:outline-none"
                                 title={`${item.label}: ${formatNumber(item.count)}`}
                             >
                                 <span className={cn('text-body-sm truncate', item.count > 0 ? 'text-on-surface' : 'text-on-surface-variant')}>

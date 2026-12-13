@@ -24,7 +24,7 @@ export default function PortalDeliverables({ deliverables }: { deliverables: Por
     const current = GROUPS.find((g) => g.value === group)!;
 
     return (
-        <PortalLayout title="Konten">
+        <PortalLayout title="Konten" heading>
             <Head title="Konten" />
 
             {deliverables.length === 0 ? (
