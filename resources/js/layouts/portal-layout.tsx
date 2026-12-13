@@ -1,5 +1,6 @@
 import AppLogoIcon from '@/components/app-logo-icon';
 import AppToaster from '@/components/app-toaster';
+import AppearanceMenu from '@/components/appearance-menu';
 import InitialsAvatar from '@/components/initials-avatar';
 import NotificationBell from '@/components/notifications/notification-bell';
 import {
@@ -119,6 +120,8 @@ function PortalUserMenu() {
                     <p className="text-title-sm text-on-surface truncate">{auth.user.name}</p>
                     <p className="text-body-sm text-on-surface-variant truncate">{auth.user.email}</p>
                 </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <AppearanceMenu />
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
                     <Link href={route('logout')} method="post" as="button" className="min-h-11 w-full cursor-pointer">

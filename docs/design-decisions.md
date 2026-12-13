@@ -78,6 +78,18 @@ Motif identitas: nomor referensi (`KS-2026-0001`, `ERR-3F9A21C0`) dalam huruf mo
 | Baris rincian dan legenda status dapat diklik untuk menyaring daftar di bawahnya | Grafik menjadi jalan pintas ke data, bukan sekadar pajangan. |
 | Grafik mengikuti cakupan yang sama dengan kartu angka di atasnya | Angka di kartu, grafik, dan tabel selalu cocok satu sama lain. |
 
+## Mode gelap
+
+| Keputusan | Alasan |
+|---|---|
+| Dark mode dengan mengganti nilai token di `.dark`, bukan menambah kelas `dark:` di komponen | Semua warna sudah lewat token, sehingga satu blok di `app.css` cukup dan komponen baru otomatis ikut. |
+| Bawaan "Ikuti perangkat", pilihan disimpan per perangkat | Pengguna yang sudah memakai mode gelap di sistemnya langsung mendapat tampilan yang sesuai tanpa mencari pengaturan. |
+| Skrip kecil di `app.blade.php` memasang tema sebelum halaman tampil | Mencegah kedipan putih saat membuka halaman dalam mode gelap. |
+| Permukaan gelap kebiruan (`#0f1416` → `#161c1f` untuk panel), bukan hitam murni | Menjaga nuansa teal merek dan membuat panel tetap terlihat berlapis tanpa bayangan. |
+| Teal di mode gelap lebih terang (`#4cbfdc`) dengan teks gelap di atasnya | Teal asli terlalu gelap untuk dibaca sebagai tautan di latar gelap. Token `on-primary`, `on-error`, dan `on-success` menggantikan `text-white` agar teks di atas blok warna tetap kontras di kedua tema. |
+| Warna grafik punya set sendiri untuk mode gelap | Divalidasi ulang terhadap latar panel gelap dengan validator palet; teal "belum dibayar" dibuat lebih gelap (lebih dekat ke latar), kebalikan dari mode terang. |
+| Pratinjau konten dari Instagram/TikTok/YouTube tidak diubah | Isinya dimuat dari situs pihak ketiga dan tidak bisa diberi tema dari aplikasi ini. |
+
 ## Yang sengaja dipertahankan
 
 | Hal | Alasan |

@@ -318,7 +318,7 @@ export default function HakAkses({ roles, groups, matrix, defaults, requires, co
                         type="button"
                         variant="ghost"
                         size="sm"
-                        className="text-inverse-on-surface hover:text-inverse-on-surface hover:bg-white/10"
+                        className="text-inverse-on-surface hover:text-inverse-on-surface hover:bg-inverse-on-surface/10"
                         onClick={() => setDraft(matrix)}
                         disabled={processing}
                     >

@@ -63,7 +63,7 @@ function ImageTile({
             <div className="relative aspect-square">
                 <ProductImageFrame src={src} alt={name} className="size-full" />
                 {isCover && (
-                    <span className="bg-primary text-label-sm absolute top-2 left-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-white">
+                    <span className="bg-primary text-label-sm text-on-primary absolute top-2 left-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5">
                         <StarIcon weight="fill" className="size-3" aria-hidden="true" />
                         Utama
                     </span>

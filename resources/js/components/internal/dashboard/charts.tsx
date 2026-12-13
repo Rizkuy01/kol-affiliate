@@ -4,7 +4,7 @@ import { Link } from '@inertiajs/react';
 import { type ReactNode, useState } from 'react';
 
 /** Warna mark chart: teal merek, lolos uji lightness/chroma/kontras pada permukaan putih. */
-const MARK = '#0a8fb0';
+const MARK = 'var(--color-chart-1)';
 
 export interface StatusBarItem {
     value: string;

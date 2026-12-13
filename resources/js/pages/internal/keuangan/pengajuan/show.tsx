@@ -267,7 +267,7 @@ function TermItem({
             <span
                 className={cn(
                     'text-label-md flex size-7 shrink-0 items-center justify-center rounded-full',
-                    paid ? 'bg-success text-white' : 'bg-surface-container-high text-on-surface-variant',
+                    paid ? 'bg-success text-on-success' : 'bg-surface-container-high text-on-surface-variant',
                 )}
                 aria-hidden="true"
             >

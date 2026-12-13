@@ -8,6 +8,7 @@ import '@fontsource/red-hat-text/500.css';
 import '@fontsource/red-hat-text/600.css';
 import '@fontsource/red-hat-text/700.css';
 import '../css/app.css';
+import { initializeAppearance } from './hooks/use-appearance';
 
 import { createInertiaApp } from '@inertiajs/react';
 import { IconContext } from '@phosphor-icons/react';
@@ -35,6 +36,8 @@ createInertiaApp({
         );
     },
     progress: {
-        color: '#00647C',
+        color: 'var(--color-primary)',
     },
 });
+
+initializeAppearance();

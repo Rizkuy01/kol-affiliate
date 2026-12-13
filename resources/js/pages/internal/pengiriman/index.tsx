@@ -134,7 +134,7 @@ export default function ShipmentIndex({
                             <PackageIcon />
                             Menunggu verifikasi
                             {summary.awaiting_confirmation > 0 && (
-                                <span className="bg-error tabular rounded-full px-1.5 text-[11px] leading-4 font-semibold text-white">
+                                <span className="bg-error tabular text-on-error rounded-full px-1.5 text-[11px] leading-4 font-semibold">
                                     {summary.awaiting_confirmation}
                                 </span>
                             )}
@@ -400,7 +400,7 @@ export default function ShipmentIndex({
                         type="button"
                         variant="ghost"
                         size="sm"
-                        className="text-inverse-on-surface hover:text-inverse-on-surface hover:bg-white/10"
+                        className="text-inverse-on-surface hover:text-inverse-on-surface hover:bg-inverse-on-surface/10"
                         onClick={() => setSelected([])}
                     >
                         Batal pilih

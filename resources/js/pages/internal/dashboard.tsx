@@ -254,7 +254,7 @@ function OnTimeMeter({ rate }: { rate: number | null }) {
                         cy="28"
                         r={radius}
                         fill="none"
-                        stroke="#0a8fb0"
+                        stroke="var(--color-chart-1)"
                         strokeWidth="6"
                         strokeLinecap="round"
                         strokeDasharray={`${(value / 100) * circumference} ${circumference}`}

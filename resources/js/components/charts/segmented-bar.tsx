@@ -1,4 +1,3 @@
-import { textOn } from '@/lib/chart';
 import { formatNumber } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
@@ -7,6 +6,8 @@ export interface Segment {
     label: string;
     value: number;
     color: string;
+    /** Warna teks persentase di dalam blok (lihat CHART_TEXT). */
+    textColor: string;
 }
 
 interface SegmentedBarProps {
@@ -39,7 +40,7 @@ export default function SegmentedBar({ segments, unit, activeKey, onSelect }: Se
                                 'text-label-md flex items-center overflow-hidden rounded-[4px] px-2 font-semibold',
                                 activeKey && activeKey !== s.key && 'opacity-40',
                             )}
-                            style={{ width: `${share}%`, backgroundColor: s.color, color: textOn(s.color) }}
+                            style={{ width: `${share}%`, backgroundColor: s.color, color: s.textColor }}
                         >
                             {share >= 12 && <span className="tabular">{Math.round(share)}%</span>}
                         </div>

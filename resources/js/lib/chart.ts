@@ -1,21 +1,30 @@
 /**
  * Warna dan format grafik. Satu warna merek untuk data biasa; merah/kuning/hijau hanya
  * untuk kondisi (lihat docs/design-decisions.md). Teks grafik tetap memakai warna teks,
- * bukan warna data.
+ * bukan warna data. Warna berupa variabel CSS (resources/css/app.css) sehingga
+ * otomatis berganti di mode gelap.
  */
 export const CHART_COLORS = {
     /** Seri utama: teal merek. */
-    primary: '#00647c',
-    /** Tingkat terang teal (lolos kontras 2:1 terhadap putih) untuk pasangan "belum". */
-    primaryLight: '#7fbccc',
-    critical: '#ba1a1a',
-    warning: '#e0a030',
-    success: '#2e9e55',
+    primary: 'var(--color-chart-1)',
+    /** Tingkat teal yang lebih dekat ke latar untuk pasangan "belum". */
+    primaryLight: 'var(--color-chart-1-soft)',
+    critical: 'var(--color-chart-critical)',
+    warning: 'var(--color-chart-warning)',
+    success: 'var(--color-chart-success)',
     /** Netral untuk data yang sengaja tidak menonjol (mis. dibatalkan, tanpa jatuh tempo). */
-    muted: '#b8c2c8',
-    grid: '#e3e8ec',
-    axisText: '#566369',
-    surface: '#ffffff',
+    muted: 'var(--color-chart-muted)',
+    grid: 'var(--color-chart-grid)',
+    axisText: 'var(--color-chart-axis)',
+} as const;
+
+/**
+ * Warna teks di dalam blok berwarna. Nilainya variabel CSS yang ikut berganti di mode gelap:
+ * "light" untuk blok berwarna terang (teks gelap), "dark" untuk blok berwarna gelap.
+ */
+export const CHART_TEXT = {
+    onLight: 'var(--color-chart-on-light)',
+    onDark: 'var(--color-chart-on-dark)',
 } as const;
 
 export type ChartTone = 'primary' | 'critical' | 'warning' | 'success' | 'neutral' | 'muted';
@@ -38,15 +47,4 @@ export function formatRupiahCompact(value: number): string {
     if (abs >= 1e6) return `Rp${compactFormatter.format(value / 1e6)} jt`;
     if (abs >= 1e3) return `Rp${compactFormatter.format(value / 1e3)} rb`;
     return `Rp${compactFormatter.format(value)}`;
-}
-
-/** Warna teks di dalam blok berwarna: putih untuk warna gelap, hampir hitam untuk warna terang. */
-export function textOn(hex: string): string {
-    const n = parseInt(hex.slice(1), 16);
-    const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => {
-        const s = c / 255;
-        return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-    });
-    const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-    return luminance > 0.35 ? '#171c1e' : '#ffffff';
 }

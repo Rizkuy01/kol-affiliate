@@ -11,7 +11,7 @@ export default function AppLogoIcon({ className, size = 'md' }: { className?: st
     return (
         <span
             className={cn(
-                'bg-primary font-heading inline-flex shrink-0 items-center justify-center font-bold tracking-tight text-white',
+                'bg-primary font-heading text-on-primary inline-flex shrink-0 items-center justify-center font-bold tracking-tight',
                 box,
                 className,
             )}

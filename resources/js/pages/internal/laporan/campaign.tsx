@@ -46,7 +46,7 @@ function Progress({ value, published, total }: { value: number | null; published
         <span className="flex min-w-32 items-center justify-end gap-2.5">
             <span className="bg-surface-container-low h-2 w-16 overflow-hidden rounded-full" aria-hidden="true">
                 {value !== null && value > 0 && (
-                    <span className="block h-full rounded-full" style={{ width: `${value * 100}%`, backgroundColor: '#0a8fb0' }} />
+                    <span className="block h-full rounded-full" style={{ width: `${value * 100}%`, backgroundColor: 'var(--color-chart-1)' }} />
                 )}
             </span>
             <span className="tabular w-16 text-right" title={`${published} dari ${total} konten tayang`}>

@@ -14,7 +14,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useListFilters } from '@/hooks/use-list-filters';
 import InternalLayout from '@/layouts/internal-layout';
-import { CHART_COLORS } from '@/lib/chart';
+import { CHART_COLORS, CHART_TEXT } from '@/lib/chart';
 import { formatNumber, formatRupiah } from '@/lib/format';
 import { type Option, type Paginated } from '@/types';
 import { type PaymentRequestSummary } from '@/types/payment';
@@ -48,11 +48,11 @@ interface Props {
     pics: Option[];
 }
 
-const STATUS_COLORS: Record<string, string> = {
-    unpaid: CHART_COLORS.warning,
-    partially_paid: CHART_COLORS.primary,
-    paid: CHART_COLORS.success,
-    cancelled: CHART_COLORS.muted,
+const STATUS_COLORS: Record<string, { color: string; textColor: string }> = {
+    unpaid: { color: CHART_COLORS.warning, textColor: CHART_TEXT.onLight },
+    partially_paid: { color: CHART_COLORS.primary, textColor: CHART_TEXT.onDark },
+    paid: { color: CHART_COLORS.success, textColor: CHART_TEXT.onDark },
+    cancelled: { color: CHART_COLORS.muted, textColor: CHART_TEXT.onLight },
 };
 
 const MONTHLY_SERIES = [
@@ -129,7 +129,7 @@ export default function PaymentRequestIndex({ requests, filters, presetFilter, s
                 >
                     <SegmentedBar
                         unit="pengajuan"
-                        segments={charts.statuses.map((s) => ({ key: s.value, label: s.label, value: s.count, color: STATUS_COLORS[s.value] }))}
+                        segments={charts.statuses.map((s) => ({ key: s.value, label: s.label, value: s.count, ...STATUS_COLORS[s.value] }))}
                         activeKey={form.status || undefined}
                         onSelect={(key) => setFilter('status', key)}
                     />

@@ -393,7 +393,7 @@ export default function ContentIndex({
                         type="button"
                         variant="ghost"
                         size="sm"
-                        className="text-inverse-on-surface hover:text-inverse-on-surface hover:bg-white/10"
+                        className="text-inverse-on-surface hover:text-inverse-on-surface hover:bg-inverse-on-surface/10"
                         onClick={() => setSelected([])}
                     >
                         Batal pilih

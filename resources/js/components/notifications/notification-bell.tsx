@@ -76,7 +76,7 @@ export default function NotificationBell({ area, className }: { area: Notificati
                 <Button variant="ghost" size="icon" className={cn('text-on-surface-variant relative', className)} aria-label={label}>
                     <BellIcon className="size-5" />
                     {unread > 0 && (
-                        <span className="bg-error ring-surface absolute top-0.5 right-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[10px] leading-none font-semibold text-white tabular-nums ring-2">
+                        <span className="bg-error ring-surface text-on-error absolute top-0.5 right-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[10px] leading-none font-semibold tabular-nums ring-2">
                             {unread > 99 ? '99+' : unread}
                         </span>
                     )}

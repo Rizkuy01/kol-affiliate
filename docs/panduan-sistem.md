@@ -131,6 +131,16 @@ Catatan:
 - **Talent** mendapat akun lewat **undangan email** dari Admin (lihat §6.3).
 - Semua pengguna bisa mengubah profil dan password sendiri (`/app/akun`, atau `/portal/profil` untuk talent). Lupa password tersedia lewat tautan reset di email.
 
+### 3.4 Tema terang dan gelap
+
+Setiap pengguna, internal maupun talent, bisa memilih tema lewat menu akun di kanan atas → **Tema**:
+
+- **Terang**
+- **Gelap**
+- **Ikuti perangkat** (bawaan): mengikuti pengaturan terang/gelap sistem operasi dan ikut berganti otomatis bila pengaturan itu berubah.
+
+Pilihan disimpan di browser perangkat itu, jadi bisa berbeda antara laptop dan ponsel. Halaman login juga mengikuti pilihan terakhir di perangkat tersebut. Pratinjau konten Instagram/TikTok/YouTube tetap bertampilan aslinya karena dimuat dari situs masing-masing.
+
 ---
 
 ## 4. Data utama dan hubungannya

@@ -1,5 +1,6 @@
 import AppLogo from '@/components/app-logo';
 import AppToaster from '@/components/app-toaster';
+import AppearanceMenu from '@/components/appearance-menu';
 import InitialsAvatar from '@/components/initials-avatar';
 import { mainNavigation, settingsNavigation } from '@/components/internal/navigation';
 import NotificationBell from '@/components/notifications/notification-bell';
@@ -216,7 +217,7 @@ function NavBadge({ badge }: { badge?: { count: number; label: string } }) {
     return (
         <span
             title={badge.label}
-            className="bg-error text-label-sm tabular inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 font-semibold text-white"
+            className="bg-error text-label-sm tabular text-on-error inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 font-semibold"
         >
             <span aria-hidden="true">{badge.count > 99 ? '99+' : badge.count}</span>
             <span className="sr-only">{badge.label}</span>
@@ -294,6 +295,8 @@ function UserMenu() {
                         Akun saya
                     </Link>
                 </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <AppearanceMenu />
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
                     <Link href={route('logout')} method="post" as="button" className="w-full cursor-pointer">

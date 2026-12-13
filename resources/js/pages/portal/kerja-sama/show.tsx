@@ -74,7 +74,7 @@ export default function PortalCollaborationShow({ collaboration, products, shipm
                             >
                                 {item.label}
                                 {item.count ? (
-                                    <span className="bg-primary text-label-sm absolute -top-1 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 leading-none text-white">
+                                    <span className="bg-primary text-label-sm text-on-primary absolute -top-1 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 leading-none">
                                         {item.count}
                                     </span>
                                 ) : null}
