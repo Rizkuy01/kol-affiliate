@@ -43,7 +43,7 @@ class SendTalentInvitation
             return $talent->invitations()->create([
                 'email' => $talent->email,
                 'token_hash' => TalentInvitation::hashToken($token),
-                'expires_at' => now()->addHours(TalentInvitation::VALID_HOURS),
+                'expires_at' => now()->addHours(TalentInvitation::validHours()),
                 'sent_by' => $sender->id,
             ]);
         });

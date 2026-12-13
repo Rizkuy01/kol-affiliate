@@ -12,3 +12,5 @@ Artisan::command('inspire', function () {
 Schedule::command('app:kirim-pengingat')->dailyAt('07:00')->timezone('Asia/Jakarta')->withoutOverlapping();
 // FR-NTF-04: retensi notifikasi 90 hari.
 Schedule::command('app:hapus-notifikasi-lama')->dailyAt('02:30')->timezone('Asia/Jakarta');
+// SCH-08: pangkas job gagal yang lebih dari 30 hari.
+Schedule::command('queue:prune-failed', ['--hours' => 720])->weeklyOn(0, '03:00')->timezone('Asia/Jakarta');

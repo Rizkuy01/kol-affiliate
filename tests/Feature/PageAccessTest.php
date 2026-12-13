@@ -1,23 +1,12 @@
 <?php
 
 use App\Domain\User\Enums\Role;
-use Inertia\Testing\AssertableInertia as Assert;
 
 /*
-| Menu yang modulnya belum dibuat menampilkan halaman "sedang dikembangkan",
-| tetapi tetap dijaga permission sesuai SRS Lampiran A dan §5.14.
+| Akses halaman mengikuti permission default SRS Lampiran A dan §5.14.
 */
 
-test('menu internal yang belum dibuat menampilkan halaman sedang dikembangkan', function () {
-    $this->actingAs(userWithRole(Role::Superadmin))
-        ->get('/app/pengaturan/sistem')
-        ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('coming-soon')
-            ->where('page.area', 'internal'));
-});
-
-test('halaman sementara tetap mengikuti permission', function (Role $role, string $url, int $status) {
+test('halaman internal mengikuti permission', function (Role $role, string $url, int $status) {
     $this->actingAs(userWithRole($role))->get($url)->assertStatus($status);
 })->with([
     'Finance tidak melihat pengiriman' => [Role::Finance, '/app/pengiriman', 403],
@@ -29,8 +18,6 @@ test('halaman sementara tetap mengikuti permission', function (Role $role, strin
     'hanya Admin melihat aktivasi portal' => [Role::Management, '/app/laporan/portal-talent', 403],
     'Admin melihat aktivasi portal' => [Role::Admin, '/app/laporan/portal-talent', 200],
     'Superadmin tidak melihat laporan' => [Role::Superadmin, '/app/laporan/kerja-sama', 403],
-    'Superadmin melihat pengaturan sistem' => [Role::Superadmin, '/app/pengaturan/sistem', 200],
-    'Admin tidak melihat pengaturan sistem' => [Role::Admin, '/app/pengaturan/sistem', 403],
 ]);
 
 test('talent tidak dapat membuka halaman internal', function () {

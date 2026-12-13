@@ -25,7 +25,7 @@
 15. [Dashboard per role](#15-dashboard-per-role)
 16. [Laporan dan export](#16-laporan-dan-export)
 17. [Riwayat dan log aktivitas](#17-riwayat-dan-log-aktivitas)
-18. [Pengaturan: pengguna, hak akses, dan master data](#18-pengaturan-pengguna-hak-akses-dan-master-data)
+18. [Pengaturan: pengguna, hak akses, master data, dan sistem](#18-pengaturan-pengguna-hak-akses-master-data-dan-sistem)
 19. [Aturan bisnis ringkas](#19-aturan-bisnis-ringkas)
 20. [Belum tersedia / rencana berikutnya](#20-belum-tersedia--rencana-berikutnya)
 
@@ -71,8 +71,8 @@ Prinsip utama:
 | **Kiriman konten (Submission)** | Link draft atau link tayang yang dikirim talent dari portal, menunggu dicek tim. |
 | **Pengajuan pembayaran (Payment Request)** | Permintaan pembayaran ke talent, dibuat Admin. Nomor `PAY-YYYY-NNNNN`. |
 | **Termin** | Bagian dari pengajuan (mis. DP 50% dan Pelunasan 50%), masing-masing dengan nominal dan jatuh tempo. |
-| **Macet** | Pengiriman "Dalam pengiriman" yang tidak berubah status lebih dari **3 hari**. |
-| **Mendekati deadline** | Konten belum selesai dengan deadline dalam **3 hari** ke depan. |
+| **Macet** | Pengiriman "Dalam pengiriman" yang tidak berubah status lebih dari **3 hari** (default, diatur di Pengaturan → Sistem). |
+| **Mendekati deadline** | Konten belum selesai dengan deadline dalam **3 hari** ke depan (default, diatur di Pengaturan → Sistem). |
 | **Terlambat** | Konten belum selesai yang deadline-nya sudah lewat (WIB). |
 | **Master data** | Daftar pilihan: Ekspedisi, Platform, Format konten, Niche, Jenis pembayaran. |
 
@@ -98,7 +98,7 @@ Prinsip utama:
 |---|:-:|:-:|:-:|:-:|:-:|
 | Kelola pengguna internal | ✓ | | | | |
 | Atur hak akses role | ✓ | | | | |
-| Kelola master data / pengaturan | ✓ | | | | |
+| Kelola master data & ambang batas | ✓ | | | | |
 | Lihat master data | ✓ | ✓ | ✓ | ✓ | |
 | Lihat talent | ✓ | ✓ | ✓ | ✓ | |
 | Tambah/ubah talent | ✓ | ✓ | | | |
@@ -244,7 +244,7 @@ Label di layar: *Belum diundang, Diundang (menunggu), Undangan kedaluwarsa, Akti
 Aturan undangan:
 
 - Talent harus punya email. Email tidak boleh sudah dipakai akun lain.
-- Undangan berlaku **72 jam**. Undangan baru otomatis membatalkan undangan sebelumnya.
+- Undangan berlaku **72 jam** (default, diatur di Pengaturan → Sistem; berlaku untuk undangan yang dikirim sesudahnya). Undangan baru otomatis membatalkan undangan sebelumnya.
 - Token undangan hanya disimpan dalam bentuk hash; satu tautan hanya bisa dipakai sekali.
 - Saat menerima undangan, talent membuat password dan **menyetujui kebijakan privasi** (persetujuan dicatat, FR-PDP-02). Akun talent lalu tertaut ke data talent.
 - Talent yang sudah punya akun tidak bisa diundang lagi; gunakan aktif/nonaktif.
@@ -426,7 +426,7 @@ sequenceDiagram
 
 ### 10.4 Pengiriman bermasalah
 
-- **Macet:** *Dalam pengiriman* tanpa perubahan status lebih dari **3 hari**. PIC menerima **N-08** (sekali per periode macet; dihitung ulang bila status berubah lagi).
+- **Macet:** *Dalam pengiriman* tanpa perubahan status lebih dari **3 hari** (default, lihat §18.4). PIC menerima **N-08** (sekali per periode macet; dihitung ulang bila status berubah lagi).
 - **Bermasalah** = macet, gagal kirim, atau dikembalikan. Daftar pengiriman punya filter *Bermasalah* dan *Konfirmasi menunggu*.
 
 ---
@@ -514,7 +514,7 @@ Aturan kiriman:
 
 ### 11.4 Penanda waktu
 
-- **Mendekati deadline:** konten belum final dengan deadline ≤ 3 hari lagi. PIC dan talent menerima **N-06** sekali per konten.
+- **Mendekati deadline:** konten belum final dengan deadline ≤ 3 hari lagi (default, lihat §18.4). PIC dan talent menerima **N-06** sekali per konten.
 - **Terlambat:** deadline sudah lewat (WIB) dan konten belum final. PIC dan talent menerima **N-07** sekali per konten.
 - Daftar konten punya filter penanda *Terlambat* dan *Mendekati deadline*.
 
@@ -633,7 +633,7 @@ Notifikasi tampil di ikon lonceng (aplikasi internal dan portal). Notifikasi leb
 | N-05 | Talent mengirim link konten (draft/tayang) | PIC | Portal talent |
 | N-06 | Konten mendekati deadline | PIC, talent | Terjadwal 07.00 WIB, sekali per konten |
 | N-07 | Konten terlambat | PIC, talent | Terjadwal 07.00 WIB, sekali per konten |
-| N-08 | Pengiriman macet (> 3 hari) | PIC | Terjadwal 07.00 WIB, sekali per periode macet |
+| N-08 | Pengiriman macet (melewati batas macet) | PIC | Terjadwal 07.00 WIB, sekali per periode macet |
 | N-09 | Pengiriman gagal kirim / dikembalikan | PIC | Perubahan status pengiriman |
 | N-10 | Kerja sama baru (keluar dari Draft) | Talent | Perubahan status kerja sama |
 | N-11 | Produk mulai dikirim | Talent | Status → Dalam pengiriman |
@@ -654,6 +654,7 @@ Jadwal otomatis (perlu **scheduler** berjalan di server):
 |---|---|---|
 | Setiap hari 07.00 WIB | `app:kirim-pengingat` | N-06, N-07, N-08 |
 | Setiap hari 02.30 WIB | `app:hapus-notifikasi-lama` | Hapus notifikasi > 90 hari |
+| Setiap Minggu 03.00 WIB | `queue:prune-failed --hours=720` | Hapus job gagal > 30 hari (SCH-08) |
 
 ---
 
@@ -736,7 +737,7 @@ Aturan export:
 
 ---
 
-## 18. Pengaturan: pengguna, hak akses, dan master data
+## 18. Pengaturan: pengguna, hak akses, master data, dan sistem
 
 ### 18.1 Pengguna internal (Superadmin)
 
@@ -762,7 +763,7 @@ Aturan pengaman (diperiksa di server; sel bergembok di layar):
 | Aturan | Alasan |
 |---|---|
 | *Kelola pengguna* dan *Atur hak akses* hanya untuk Superadmin, tidak bisa dicabut atau diberikan ke role lain | Mencegah sistem terkunci dan role lain menaikkan aksesnya sendiri |
-| *Kelola master data* selalu dimiliki Superadmin (boleh juga diberikan ke role lain) | Superadmin tetap bisa mengurus master data |
+| *Kelola master data & ambang batas* selalu dimiliki Superadmin (boleh juga diberikan ke role lain) | Superadmin tetap bisa mengurus master data dan ambang batas |
 | Superadmin tidak bisa diberi *data sensitif*, *rekening lengkap*, atau *tandai dibayar* | BRL-17 |
 | *Buat pengajuan* dan *Tandai dibayar* tidak boleh dimiliki satu role | Pemisahan tugas BRL-09 (pengaju ≠ pembayar) |
 | Hak *kelola* otomatis membutuhkan hak *lihat* yang sama (mis. Kelola konten → Lihat konten; Lihat pengiriman/konten → Lihat kerja sama). Mencentang menambah yang dibutuhkan; mencabut ikut mencabut yang bergantung | Tombol tidak tampil di halaman yang tidak bisa dibuka |
@@ -784,6 +785,26 @@ Catatan teknis: menjalankan ulang seeder saat deploy **tidak** menimpa pengatura
 | **Jenis pembayaran** | Jenis pengajuan beserta **dokumen wajib** yang harus dilampirkan. |
 
 Data master tidak dihapus, hanya dinonaktifkan. Data lama yang sudah memakainya tetap utuh.
+
+### 18.4 Sistem
+
+`/app/pengaturan/sistem`. Terbuka untuk pemilik hak **Kelola master data & ambang batas** (`settings.manage`) atau **Pantau sistem** (`system.jobs.view`); default keduanya Superadmin.
+
+**Ambang batas** (FR-SET-03). Diubah hanya oleh pemilik `settings.manage`; perubahan langsung berlaku dan tercatat di *Riwayat perubahan* (nilai lama → baru).
+
+| Nilai | Default | Rentang | Dipakai untuk |
+|---|---|---|---|
+| Batas mendekati deadline | 3 hari | 1–30 | Penanda *Mendekati deadline* di daftar konten/dashboard dan pengingat N-06 |
+| Batas pengiriman macet | 3 hari | 1–30 | Penanda *Macet* di daftar pengiriman/laporan dan pengingat N-08 |
+| Masa berlaku undangan portal | 72 jam | 1–168 | Undangan yang dikirim **setelah** nilai diubah; undangan lama tetap memakai masa berlakunya sendiri |
+
+Mengubah batas tidak mengirim ulang pengingat yang sudah terkirim. Pengingat baru mengikuti nilai baru pada jadwal 07.00 WIB berikutnya.
+
+**Antrean dan job gagal** (FR-SET-04), hanya untuk pemilik `system.jobs.view`:
+
+- **Antrean:** jumlah job yang menunggu dan umur job tertua. Bila ada job menunggu lebih dari 10 menit, muncul peringatan bahwa *queue worker* kemungkinan mati (email dan notifikasi tertunda).
+- **Job gagal:** job yang tetap gagal setelah dicoba ulang otomatis (biasanya email gagal terkirim). Klik untuk melihat error lengkap; tombol *Salin detail* untuk diteruskan ke developer. Halaman ini hanya untuk melihat: coba ulang dilakukan developer di server. Entri lebih dari 30 hari dihapus otomatis.
+- **Info server:** lingkungan, mode debug (peringatan merah bila aktif di production), zona waktu, driver email dan antrean, versi PHP/Laravel.
 
 ---
 
@@ -816,7 +837,6 @@ Daftar lengkap ada di BRD §BRL-01..20.
 
 | Hal | Status |
 |---|---|
-| Pengaturan → **Sistem** (pengaturan umum, pantau antrean) | Halaman masih "segera hadir". |
 | **Dashboard Management** lengkap | Ditunda ke V2. |
 | **Anonimisasi talent** (hak akses `talents.anonymize`) | Hak akses sudah ada, fiturnya belum dibuat. |
 | **Insight konten** (views, engagement) | V2. |

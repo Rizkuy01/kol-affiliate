@@ -243,8 +243,8 @@ describe('status (FR-CNT-02..04)', function () {
 describe('penanda deadline (FR-CNT-06)', function () {
     test('terlambat dan mendekati deadline dihitung dari tanggal WIB', function () {
         $overdue = deliverableFor($this->collaboration, DeliverableStatus::InProgress, ['deadline' => Deliverable::today()->subDay()]);
-        $soon = deliverableFor($this->collaboration, DeliverableStatus::NotStarted, ['deadline' => Deliverable::today()->addDays(Deliverable::DUE_SOON_DAYS)]);
-        $later = deliverableFor($this->collaboration, DeliverableStatus::NotStarted, ['deadline' => Deliverable::today()->addDays(Deliverable::DUE_SOON_DAYS + 1)]);
+        $soon = deliverableFor($this->collaboration, DeliverableStatus::NotStarted, ['deadline' => Deliverable::today()->addDays(Deliverable::dueSoonDays())]);
+        $later = deliverableFor($this->collaboration, DeliverableStatus::NotStarted, ['deadline' => Deliverable::today()->addDays(Deliverable::dueSoonDays() + 1)]);
         $publishedLate = deliverableFor($this->collaboration, DeliverableStatus::Published, ['deadline' => Deliverable::today()->subDays(5)]);
 
         expect($overdue->deadlineFlag())->toBe(Deliverable::FLAG_OVERDUE)

@@ -2,7 +2,6 @@
 
 use App\Domain\MasterData\Enums\MasterDataType;
 use App\Domain\User\Enums\Role;
-use App\Http\Controllers\ComingSoonController;
 use App\Http\Controllers\Internal\Akun\PasswordController;
 use App\Http\Controllers\Internal\Akun\ProfileController;
 use App\Http\Controllers\Internal\Campaign\CampaignController;
@@ -15,6 +14,7 @@ use App\Http\Controllers\Internal\Payment\PaymentRequestController;
 use App\Http\Controllers\Internal\Payment\PaymentTermController;
 use App\Http\Controllers\Internal\Pengaturan\MasterDataController;
 use App\Http\Controllers\Internal\Pengaturan\RolePermissionController;
+use App\Http\Controllers\Internal\Pengaturan\SystemController;
 use App\Http\Controllers\Internal\Pengaturan\UserController;
 use App\Http\Controllers\Internal\Product\AllocationReportController;
 use App\Http\Controllers\Internal\Product\ProductController;
@@ -188,12 +188,6 @@ Route::prefix('app')
             Route::post('{notification}/dibaca', 'markRead')->name('dibaca');
         });
 
-        // Menu yang modulnya belum dibuat (SRS §6.1). Diganti controller sebenarnya saat modul selesai.
-        $comingSoon = fn (string $uri, string $page, string $name, ?string $permission = null) => Route::get($uri, ComingSoonController::class)
-            ->defaults('page', $page)
-            ->middleware($permission ? ["permission:{$permission}"] : [])
-            ->name($name);
-
         // Laporan RPT-01 s.d. RPT-07 (FR-RPT) dan export-nya: akses per laporan mengikuti SRS §5.14.
         foreach (ReportController::REPORTS as $jenis => $report) {
             Route::middleware("permission:{$report['permission']}")->group(function () use ($jenis) {
@@ -202,7 +196,7 @@ Route::prefix('app')
             });
         }
 
-        Route::prefix('pengaturan')->name('pengaturan.')->group(function () use ($comingSoon) {
+        Route::prefix('pengaturan')->name('pengaturan.')->group(function () {
             // Pengguna internal (Superadmin)
             Route::middleware('permission:users.manage')->group(function () {
                 Route::get('pengguna', [UserController::class, 'index'])->name('pengguna.index');
@@ -223,7 +217,13 @@ Route::prefix('app')
                 Route::post('{role}/default', 'reset')->middleware('throttle:20,1')->name('reset');
             });
 
-            $comingSoon('sistem', 'pengaturan.sistem', 'sistem', 'settings.manage|system.jobs.view');
+            // Sistem: ambang batas (FR-SET-03) dan antrean/job gagal (FR-SET-04).
+            Route::get('sistem', [SystemController::class, 'index'])
+                ->middleware('permission:settings.manage|system.jobs.view')
+                ->name('sistem');
+            Route::put('sistem', [SystemController::class, 'update'])
+                ->middleware(['permission:settings.manage', 'throttle:20,1'])
+                ->name('sistem.update');
 
             // Master data (FR-SET-02): dibaca `master.view`, diubah `settings.manage`
             Route::prefix('master')->name('master.')->group(function () {

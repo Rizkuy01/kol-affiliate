@@ -55,6 +55,8 @@ interface Props {
     deliverables: DeliverableSummary[] | null;
     deliverableCounts: DeliverableCounts | null;
     can: { update: boolean; delete: boolean; updateSensitive: boolean; managePortalAccount: boolean };
+    /** Masa berlaku tautan undangan portal, dari Pengaturan → Sistem. */
+    invitationValidHours: number;
 }
 
 type PendingAction = 'delete' | 'invite' | 'toggle-portal' | null;
@@ -71,6 +73,7 @@ export default function TalentShow({
     deliverables,
     deliverableCounts,
     can,
+    invitationValidHours,
 }: Props) {
     // ?tab=konten dsb. membuka tab tertentu.
     const [tab, setTab] = useState<Tab>(() => {
@@ -421,7 +424,7 @@ export default function TalentShow({
                         </>
                     ) : pending === 'invite' ? (
                         <>
-                            Email undangan dikirim ke <strong>{talent.email}</strong> dan berlaku 72 jam.
+                            Email undangan dikirim ke <strong>{talent.email}</strong> dan berlaku {invitationValidHours} jam.
                             {resend && ' Tautan undangan sebelumnya tidak dapat dipakai lagi.'}
                         </>
                     ) : portalActive ? (

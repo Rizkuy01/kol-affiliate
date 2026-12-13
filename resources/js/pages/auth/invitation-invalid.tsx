@@ -12,7 +12,7 @@ interface Props {
 const MESSAGES: Record<Props['reason'], { title: string; body: string }> = {
     expired: {
         title: 'Undangan sudah kedaluwarsa',
-        body: 'Tautan undangan hanya berlaku 72 jam. Hubungi admin untuk meminta undangan baru.',
+        body: 'Masa berlaku tautan undangan sudah habis. Hubungi admin untuk meminta undangan baru.',
     },
     used: {
         title: 'Undangan sudah dipakai',

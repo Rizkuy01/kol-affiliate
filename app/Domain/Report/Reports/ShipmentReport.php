@@ -71,7 +71,7 @@ class ShipmentReport extends Report
             ],
             'series' => $this->series(),
             'grouping' => $this->filters->grouping(),
-            'stuckDays' => Shipment::STUCK_DAYS,
+            'stuckDays' => Shipment::stuckAfterDays(),
         ];
     }
 

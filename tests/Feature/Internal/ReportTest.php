@@ -91,7 +91,7 @@ it('menghitung rata-rata lama kirim dan daftar pengiriman bermasalah', function 
     Shipment::factory()->for($collaboration)->status(ShipmentStatus::Delivered)->create([
         'shipped_at' => now()->subDays(3)->toDateString(), 'received_at' => now()->subDays(1)->toDateString(),
     ]);
-    Shipment::factory()->for($collaboration)->status(ShipmentStatus::InTransit)->unchangedFor(Shipment::STUCK_DAYS + 1)->create();
+    Shipment::factory()->for($collaboration)->status(ShipmentStatus::InTransit)->unchangedFor(Shipment::stuckAfterDays() + 1)->create();
     Shipment::factory()->for($collaboration)->status(ShipmentStatus::Failed)->create();
 
     $this->actingAs(userWithRole(Role::Admin))

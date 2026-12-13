@@ -23,7 +23,7 @@ class ShipmentStuck extends AppNotification
     protected function body(User $notifiable): string
     {
         $shipment = $this->shipment;
-        $days = $shipment->stuckDays() ?? Shipment::STUCK_DAYS;
+        $days = $shipment->stuckDays() ?? Shipment::stuckAfterDays();
 
         return "{$shipment->reference_no} · {$shipment->collaboration->talent->name}: status {$shipment->status->label()} tidak berubah selama {$days} hari. Cek resi di situs ekspedisi.";
     }

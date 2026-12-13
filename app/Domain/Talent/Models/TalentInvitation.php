@@ -2,6 +2,8 @@
 
 namespace App\Domain\Talent\Models;
 
+use App\Domain\Setting\Enums\SettingKey;
+use App\Domain\Setting\Settings;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -23,8 +25,11 @@ use Illuminate\Support\Carbon;
  */
 class TalentInvitation extends Model
 {
-    /** FR-INV-03 [DEFAULT]. */
-    public const VALID_HOURS = 72;
+    /** Masa berlaku tautan undangan (FR-INV-03), diatur di Pengaturan → Sistem. */
+    public static function validHours(): int
+    {
+        return Settings::int(SettingKey::InvitationExpiryHours);
+    }
 
     /**
      * @var list<string>

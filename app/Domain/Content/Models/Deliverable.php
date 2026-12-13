@@ -7,6 +7,8 @@ use App\Domain\Collaboration\Models\Collaboration;
 use App\Domain\Content\Enums\DeliverableStatus;
 use App\Domain\MasterData\Models\ContentFormat;
 use App\Domain\MasterData\Models\Platform;
+use App\Domain\Setting\Enums\SettingKey;
+use App\Domain\Setting\Settings;
 use App\Domain\Shared\Concerns\HasPublicUlid;
 use App\Domain\Shipment\Enums\ShipmentStatus;
 use App\Models\User;
@@ -46,12 +48,6 @@ class Deliverable extends Model
 {
     /** @use HasFactory<DeliverableFactory> */
     use HasFactory, HasPublicUlid, LogsBusinessActivity;
-
-    /**
-     * Batas hari sebelum deadline untuk penanda Mendekati Deadline (SRS §5.16 `deadline_warning_days`).
-     * Dipindah ke Pengaturan sistem saat halaman itu dibuat.
-     */
-    public const DUE_SOON_DAYS = 3;
 
     /** Tanggal "hari ini" untuk deadline mengikuti WIB (FR-CNT-06). */
     public const TIMEZONE = 'Asia/Jakarta';
@@ -194,6 +190,12 @@ class Deliverable extends Model
         return $this->status->tracksDeadline() && $this->deadline->toDateString() < self::today()->toDateString();
     }
 
+    /** Batas hari sebelum deadline untuk penanda Mendekati Deadline (Pengaturan → Sistem). */
+    public static function dueSoonDays(): int
+    {
+        return Settings::int(SettingKey::DeadlineWarningDays);
+    }
+
     /** Mendekati deadline: deadline dalam ≤ N hari dan konten belum final. */
     public function isDueSoon(): bool
     {
@@ -201,7 +203,7 @@ class Deliverable extends Model
             return false;
         }
 
-        return $this->deadline->toDateString() <= self::today()->addDays(self::DUE_SOON_DAYS)->toDateString();
+        return $this->deadline->toDateString() <= self::today()->addDays(self::dueSoonDays())->toDateString();
     }
 
     public function deadlineFlag(): ?string
@@ -255,7 +257,7 @@ class Deliverable extends Model
         // Batas atas memakai "<" hari berikutnya: kolom tanggal bisa tersimpan beserta jam (mis. SQLite).
         $query->open()
             ->where('deadline', '>=', self::today()->toDateString())
-            ->where('deadline', '<', self::today()->addDays(self::DUE_SOON_DAYS + 1)->toDateString());
+            ->where('deadline', '<', self::today()->addDays(self::dueSoonDays() + 1)->toDateString());
     }
 
     // --- Activity log (FR-LOG): perubahan data tercatat di riwayat konten ---

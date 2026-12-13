@@ -5,6 +5,8 @@ namespace App\Domain\Shipment\Models;
 use App\Domain\ActivityLog\Concerns\LogsBusinessActivity;
 use App\Domain\Collaboration\Models\Collaboration;
 use App\Domain\MasterData\Models\Courier;
+use App\Domain\Setting\Enums\SettingKey;
+use App\Domain\Setting\Settings;
 use App\Domain\Shared\Concerns\HasPublicUlid;
 use App\Domain\Shared\Models\Attachment;
 use App\Domain\Shipment\Enums\ShipmentStatus;
@@ -46,12 +48,6 @@ class Shipment extends Model
 {
     /** @use HasFactory<ShipmentFactory> */
     use HasFactory, HasPublicUlid, LogsBusinessActivity;
-
-    /**
-     * Batas hari tanpa perubahan status sebelum ditandai Macet (SRS §5.16 `shipment_stuck_days`).
-     * Dipindah ke Pengaturan sistem saat halaman itu dibuat.
-     */
-    public const STUCK_DAYS = 3;
 
     /**
      * Status, nomor referensi, dan pembuat diisi lewat action.
@@ -171,9 +167,15 @@ class Shipment extends Model
         return $this->morphMany(Attachment::class, 'attachable')->latest('id');
     }
 
+    /** Batas hari tanpa perubahan status sebelum ditandai Macet (Pengaturan → Sistem). */
+    public static function stuckAfterDays(): int
+    {
+        return Settings::int(SettingKey::ShipmentStuckDays);
+    }
+
     public static function stuckThreshold(): CarbonImmutable
     {
-        return CarbonImmutable::now()->subDays(self::STUCK_DAYS);
+        return CarbonImmutable::now()->subDays(self::stuckAfterDays());
     }
 
     /** Macet: masih dalam pengiriman dan statusnya tidak berubah lebih dari N hari (FR-SHP-08). */

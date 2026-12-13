@@ -152,7 +152,7 @@ describe('pengingat terjadwal', function () {
         Deliverable::factory()->deadlineIn(-1)->create(['collaboration_id' => $this->collaboration->id]);
         Deliverable::factory()->deadlineIn(10)->create(['collaboration_id' => $this->collaboration->id]);
         Deliverable::factory()->status(DeliverableStatus::Published)->deadlineIn(-5)->create(['collaboration_id' => $this->collaboration->id]);
-        Shipment::factory()->status(ShipmentStatus::InTransit)->unchangedFor(Shipment::STUCK_DAYS + 1)->create(['collaboration_id' => $this->collaboration->id]);
+        Shipment::factory()->status(ShipmentStatus::InTransit)->unchangedFor(Shipment::stuckAfterDays() + 1)->create(['collaboration_id' => $this->collaboration->id]);
         // Kerja sama ditunda tidak diingatkan.
         $onHold = Collaboration::factory()->status(CollaborationStatus::OnHold)->create(['pic_user_id' => $this->pic->id]);
         Deliverable::factory()->deadlineIn(-1)->create(['collaboration_id' => $onHold->id]);
@@ -177,7 +177,7 @@ describe('pengingat terjadwal', function () {
     });
 
     test('pengiriman yang macet lagi setelah status berubah diingatkan lagi', function () {
-        $shipment = Shipment::factory()->status(ShipmentStatus::InTransit)->unchangedFor(Shipment::STUCK_DAYS + 1)->create(['collaboration_id' => $this->collaboration->id]);
+        $shipment = Shipment::factory()->status(ShipmentStatus::InTransit)->unchangedFor(Shipment::stuckAfterDays() + 1)->create(['collaboration_id' => $this->collaboration->id]);
         $this->artisan('app:kirim-pengingat');
         $this->artisan('app:kirim-pengingat');
         expect($this->pic->notifications()->where('type', 'N-08')->count())->toBe(1);
@@ -186,7 +186,7 @@ describe('pengingat terjadwal', function () {
         $change = app(ChangeShipmentStatus::class);
         $change->handle($shipment->fresh(), ShipmentStatus::Failed, [], $this->admin);
         $change->handle($shipment->fresh(), ShipmentStatus::InTransit, [], $this->admin);
-        $shipment->refresh()->forceFill(['last_status_changed_at' => now()->subDays(Shipment::STUCK_DAYS + 1)])->save();
+        $shipment->refresh()->forceFill(['last_status_changed_at' => now()->subDays(Shipment::stuckAfterDays() + 1)])->save();
         $this->artisan('app:kirim-pengingat');
 
         expect($this->pic->notifications()->where('type', 'N-08')->count())->toBe(2);

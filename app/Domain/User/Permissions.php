@@ -59,11 +59,11 @@ final class Permissions
         'Data & sistem' => [
             'export.data' => ['Export data', 'Mengunduh daftar dan laporan dalam format XLSX/CSV.'],
             'activity_log.view' => ['Lihat riwayat', 'Membuka tab Riwayat (log aktivitas) di halaman detail.'],
-            'system.jobs.view' => ['Pantau sistem', 'Membuka halaman pengaturan sistem dan antrean.'],
+            'system.jobs.view' => ['Pantau sistem', 'Melihat status antrean dan job yang gagal di halaman Sistem.'],
         ],
         'Pengaturan' => [
             'master.view' => ['Lihat master data', 'Membuka daftar ekspedisi, platform, format konten, niche, dan jenis pembayaran.'],
-            'settings.manage' => ['Kelola master data', 'Menambah, mengubah, dan menonaktifkan master data.'],
+            'settings.manage' => ['Kelola master data & ambang batas', 'Menambah, mengubah, dan menonaktifkan master data, serta mengubah ambang batas di halaman Sistem.'],
             'users.manage' => ['Kelola pengguna', 'Menambah, mengubah, menonaktifkan pengguna internal.'],
             'roles.manage' => ['Atur hak akses', 'Membuka dan mengubah halaman ini.'],
         ],

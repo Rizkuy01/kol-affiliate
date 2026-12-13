@@ -91,7 +91,7 @@ class ShipmentController extends Controller
                     ->whereBetween('received_at', [CarbonImmutable::now()->startOfMonth()->toDateString(), CarbonImmutable::now()->endOfMonth()->toDateString()])
                     ->count(),
             ],
-            'stuckDays' => Shipment::STUCK_DAYS,
+            'stuckDays' => Shipment::stuckAfterDays(),
             'presetFilter' => ($filters['masalah'] ?? false) ? ['param' => 'masalah', 'label' => 'Pengiriman bermasalah'] : null,
             'statuses' => ShipmentStatus::options(),
             'statusOptions' => array_map(fn (ShipmentStatus $s) => ShipmentPresenter::status($s), ShipmentStatus::cases()),

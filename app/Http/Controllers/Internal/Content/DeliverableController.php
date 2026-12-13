@@ -86,7 +86,7 @@ class DeliverableController extends Controller
                     ->whereBetween('published_at', [$today->startOfMonth()->toDateString(), $today->endOfMonth()->toDateString()])
                     ->count(),
             ],
-            'dueSoonDays' => Deliverable::DUE_SOON_DAYS,
+            'dueSoonDays' => Deliverable::dueSoonDays(),
             'statuses' => DeliverableStatus::options(),
             'statusOptions' => DeliverablePresenter::statusOptions(),
             'platforms' => Platform::query()->orderBy('name')->get(['id', 'name'])
@@ -183,7 +183,7 @@ class DeliverableController extends Controller
             'submission' => $this->submissionProps($deliverable),
             'nextStatuses' => array_map(fn (DeliverableStatus $s) => DeliverablePresenter::status($s), $deliverable->status->nextStatuses()),
             'isFinal' => $deliverable->status->isFinal(),
-            'dueSoonDays' => Deliverable::DUE_SOON_DAYS,
+            'dueSoonDays' => Deliverable::dueSoonDays(),
             'formOptions' => $user->can('update', $deliverable) ? DeliverablePresenter::formOptions($deliverable) : null,
             'activities' => $user->can('viewActivity', $deliverable)
                 ? ActivityResource::collection($history->for($deliverable))->resolve($request)

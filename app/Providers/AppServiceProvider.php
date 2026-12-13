@@ -13,6 +13,7 @@ use App\Domain\Payment\Models\PaymentRequest;
 use App\Domain\Payment\Policies\PaymentRequestPolicy;
 use App\Domain\Product\Models\Product;
 use App\Domain\Product\Policies\ProductPolicy;
+use App\Domain\Setting\Settings;
 use App\Domain\Shipment\Models\Shipment;
 use App\Domain\Shipment\Policies\ShipmentPolicy;
 use App\Domain\Talent\Models\Talent;
@@ -29,7 +30,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Ambang batas diingat per request/job; queue worker membaca ulang setiap job.
+        $this->app->scoped(Settings::class);
     }
 
     /**

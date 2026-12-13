@@ -6,6 +6,7 @@ use App\Domain\ActivityLog\ActivityRecorder;
 use App\Domain\Talent\Actions\SendTalentInvitation;
 use App\Domain\Talent\Exceptions\TalentInvitationException;
 use App\Domain\Talent\Models\Talent;
+use App\Domain\Talent\Models\TalentInvitation;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -26,7 +27,7 @@ class PortalAccountController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
-        return back()->with('success', "Undangan dikirim ke {$invitation->email}. Tautan berlaku 72 jam.");
+        return back()->with('success', "Undangan dikirim ke {$invitation->email}. Tautan berlaku ".TalentInvitation::validHours().' jam.');
     }
 
     /**

@@ -19,6 +19,7 @@ use App\Domain\Talent\Actions\SaveTalent;
 use App\Domain\Talent\Enums\TalentStatus;
 use App\Domain\Talent\Enums\TalentType;
 use App\Domain\Talent\Models\Talent;
+use App\Domain\Talent\Models\TalentInvitation;
 use App\Domain\Talent\Support\DuplicateTalentFinder;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Internal\TalentRequest;
@@ -226,6 +227,7 @@ class TalentController extends Controller
                 )->resolve($request)
                 : null,
             'canCreateCollaboration' => $user->can('create', Collaboration::class),
+            'invitationValidHours' => TalentInvitation::validHours(),
             'deliverables' => $deliverables?->map(fn (Deliverable $d) => DeliverablePresenter::summary($d))->all(),
             'deliverableCounts' => $deliverables ? DeliverablePresenter::counts($deliverables) : null,
             'sensitive' => $user->can('viewSensitive', $talent)

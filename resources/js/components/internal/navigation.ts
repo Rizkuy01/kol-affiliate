@@ -19,8 +19,7 @@ const masterDataRoute = 'internal.pengaturan.master.index';
 
 /**
  * Menu sidebar Area Internal, mengikuti peta halaman SRS §6.1. Item hanya
- * tampil jika user memiliki `permission` (Lampiran A). Menu yang modulnya
- * belum dibuat mengarah ke halaman "sedang dikembangkan" (ComingSoonController).
+ * tampil jika user memiliki `permission` (Lampiran A).
  */
 export const mainNavigation: NavItem[] = [
     { title: 'Dashboard', routeName: 'internal.dashboard', active: 'internal.dashboard', icon: LayoutDashboard },

@@ -251,7 +251,7 @@ describe('status pengiriman', function () {
     });
 
     test('perubahan status memperbarui waktu perubahan terakhir dan penanda Macet', function () {
-        $stuck = Shipment::factory()->status(ShipmentStatus::InTransit)->unchangedFor(Shipment::STUCK_DAYS + 1)->create();
+        $stuck = Shipment::factory()->status(ShipmentStatus::InTransit)->unchangedFor(Shipment::stuckAfterDays() + 1)->create();
         $fresh = Shipment::factory()->status(ShipmentStatus::InTransit)->unchangedFor(1)->create();
         $packing = Shipment::factory()->unchangedFor(10)->create();
 

@@ -128,7 +128,7 @@ class AdminDashboard
             [
                 'key' => 'due_soon',
                 'label' => 'Konten mendekati deadline',
-                'hint' => 'Deadline dalam '.Deliverable::DUE_SOON_DAYS.' hari',
+                'hint' => 'Deadline dalam '.Deliverable::dueSoonDays().' hari',
                 'count' => $this->deliverables()->dueSoon()->count(),
                 'href' => $content('mendekati'),
                 'tone' => 'amber',

@@ -373,7 +373,7 @@ class RealisticDemoSeeder extends Seeder
                 $this->at($invited, $admin, fn () => $plan->model->invitations()->create([
                     'email' => $plan->email,
                     'token_hash' => TalentInvitation::hashToken(Str::random(64)),
-                    'expires_at' => now()->addHours(TalentInvitation::VALID_HOURS),
+                    'expires_at' => now()->addHours(TalentInvitation::validHours()),
                     'sent_by' => $admin->id,
                 ]));
             }
