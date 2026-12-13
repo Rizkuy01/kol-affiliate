@@ -608,6 +608,18 @@ Aturan pembayaran:
 - **Catatan Finance:** Finance bisa menambah catatan (mis. "invoice kurang tanda tangan"). Admin pembuat dan PIC menerima **N-03**. Dashboard Admin menampilkan pengajuan dengan catatan Finance yang perlu ditindaklanjuti.
 - **Termin terlambat:** termin belum dibayar yang jatuh temponya sudah lewat (WIB). Tampil di dashboard Finance dan laporan pembayaran.
 
+### 12.4 Pengingat jatuh tempo
+
+- **Angka merah di menu.** Menu *Keuangan → Termin belum dibayar* menampilkan jumlah termin yang lewat jatuh tempo, untuk semua pengguna dengan akses pembayaran. Saat submenu Keuangan tertutup, angkanya pindah ke menu Keuangan.
+- **Ringkasan di lonceng.** Setiap pagi pukul 07.00 WIB:
+  - **N-18** bila ada termin yang baru masuk batas *mendekati jatuh tempo* (bawaan 3 hari, diatur di Pengaturan → Sistem).
+  - **N-19** bila ada termin yang baru lewat jatuh tempo.
+- **Satu baris per jenis, bukan per termin.** Isinya jumlah termin, total nominal, dan termin yang paling mendesak, misalnya "5 termin, total Rp8.550.000 sudah lewat jatuh tempo. Terlama: PAY-2026-00001 · Pelunasan (lewat 5 hari)."
+  - Selama ringkasan itu **belum dibaca**, pengingat berikutnya memperbarui baris yang sama dan menaikkannya ke atas, tidak menambah baris baru.
+  - Setelah dibaca, pengingat berikutnya membuat baris baru.
+- **Penerima.** Finance menerima ringkasan semua termin. Admin pembuat pengajuan dan PIC kerja sama menerima ringkasan pengajuan miliknya saja ("… dari pengajuan Anda"). Talent tidak menerima.
+- **Kapan diingatkan lagi.** Setiap termin memicu pengingat sekali per kondisi. Termin dapat memicu lagi bila jatuh temponya diubah atau tanda dibayarnya dikoreksi. Termin yang sudah terlambat tidak diberi pengingat "mendekati jatuh tempo".
+
 ---
 
 ## 13. Portal Talent
@@ -653,6 +665,8 @@ Notifikasi tampil di ikon lonceng (aplikasi internal dan portal). Notifikasi leb
 | N-15 | Link tayang ditolak | Talent | Tim menolak kiriman tayang |
 | N-16 | Error aplikasi baru (atau muncul lagi setelah ditandai selesai) | Pemilik *Pantau sistem* | Otomatis saat error server terjadi |
 | N-17 | Job antrean gagal setelah semua percobaan | Pemilik *Pantau sistem* | Otomatis, paling banyak sekali per jam per jenis job |
+| N-18 | Ringkasan termin mendekati jatuh tempo | Semua Finance; Admin pembuat dan PIC (hanya pengajuan miliknya) | Terjadwal 07.00 WIB, bila ada termin yang baru masuk batas |
+| N-19 | Ringkasan termin lewat jatuh tempo | Semua Finance; Admin pembuat dan PIC (hanya pengajuan miliknya) | Terjadwal 07.00 WIB, bila ada termin yang baru terlambat |
 
 Catatan:
 
@@ -664,7 +678,7 @@ Jadwal otomatis (perlu **scheduler** berjalan di server):
 
 | Jadwal | Perintah | Fungsi |
 |---|---|---|
-| Setiap hari 07.00 WIB | `app:kirim-pengingat` | N-06, N-07, N-08 |
+| Setiap hari 07.00 WIB | `app:kirim-pengingat` | N-06, N-07, N-08, N-18, N-19 |
 | Setiap hari 02.30 WIB | `app:hapus-notifikasi-lama` | Hapus notifikasi > 90 hari |
 | Setiap Minggu 03.00 WIB | `queue:prune-failed --hours=720` | Hapus job gagal > 30 hari (SCH-08) |
 | Setiap Minggu 03.15 WIB | `model:prune` (SystemError) | Hapus error yang selesai > 30 hari atau tidak muncul lagi > 90 hari |
@@ -808,6 +822,7 @@ Data master tidak dihapus, hanya dinonaktifkan. Data lama yang sudah memakainya 
 | Nilai | Default | Rentang | Dipakai untuk |
 |---|---|---|---|
 | Batas mendekati deadline | 3 hari | 1–30 | Penanda *Mendekati deadline* di daftar konten/dashboard dan pengingat N-06 |
+| Batas mendekati jatuh tempo pembayaran | 3 hari | 1–30 | Pengingat N-18 untuk termin belum dibayar |
 | Batas pengiriman macet | 3 hari | 1–30 | Penanda *Macet* di daftar pengiriman/laporan dan pengingat N-08 |
 | Masa berlaku undangan portal | 72 jam | 1–168 | Undangan yang dikirim **setelah** nilai diubah; undangan lama tetap memakai masa berlakunya sendiri |
 

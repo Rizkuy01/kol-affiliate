@@ -35,6 +35,28 @@ class Notifier
     }
 
     /**
+     * Kirim ringkasan ke satu penerima. Bila penerima masih punya notifikasi tak terbaca
+     * dengan kode yang sama, notifikasi itu diperbarui dan dinaikkan ke atas, bukan ditambah,
+     * sehingga pengingat harian tidak menumpuk menjadi banyak baris.
+     */
+    public function sendDigest(User $user, AppNotification $notification): void
+    {
+        if (! $user->is_active) {
+            return;
+        }
+
+        $existing = $user->unreadNotifications()->where('type', $notification->code())->latest()->first();
+
+        if ($existing) {
+            $existing->forceFill(['data' => $notification->toDatabase($user), 'created_at' => now(), 'updated_at' => now()])->save();
+
+            return;
+        }
+
+        $user->notify($notification);
+    }
+
+    /**
      * PIC kerja sama; bila kosong, semua Admin (keputusan user 2026-12-11, mengikuti aturan N-13).
      *
      * @return Collection<int, User>

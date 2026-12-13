@@ -9,6 +9,7 @@ namespace App\Domain\Setting\Enums;
 enum SettingKey: string
 {
     case DeadlineWarningDays = 'deadline_warning_days';
+    case PaymentDueWarningDays = 'payment_due_warning_days';
     case ShipmentStuckDays = 'shipment_stuck_days';
     case InvitationExpiryHours = 'invitation_expiry_hours';
 
@@ -16,6 +17,7 @@ enum SettingKey: string
     {
         return match ($this) {
             self::DeadlineWarningDays => 'Batas mendekati deadline',
+            self::PaymentDueWarningDays => 'Batas mendekati jatuh tempo pembayaran',
             self::ShipmentStuckDays => 'Batas pengiriman macet',
             self::InvitationExpiryHours => 'Masa berlaku undangan portal',
         };
@@ -25,6 +27,7 @@ enum SettingKey: string
     {
         return match ($this) {
             self::DeadlineWarningDays => 'Konten yang belum tayang ditandai Mendekati Deadline saat deadline tinggal sekian hari. PIC dan talent diberi pengingat (N-06).',
+            self::PaymentDueWarningDays => 'Finance, Admin pembuat, dan PIC diberi ringkasan pengingat (N-18) saat termin belum dibayar tinggal sekian hari dari jatuh tempo.',
             self::ShipmentStuckDays => 'Pengiriman ditandai Macet bila statusnya tidak berubah lebih dari sekian hari. PIC diberi pengingat (N-08).',
             self::InvitationExpiryHours => 'Lama tautan undangan portal talent dapat dipakai. Berlaku untuk undangan yang dikirim setelah nilai diubah.',
         };
@@ -33,7 +36,7 @@ enum SettingKey: string
     public function unit(): string
     {
         return match ($this) {
-            self::DeadlineWarningDays, self::ShipmentStuckDays => 'hari',
+            self::DeadlineWarningDays, self::PaymentDueWarningDays, self::ShipmentStuckDays => 'hari',
             self::InvitationExpiryHours => 'jam',
         };
     }
@@ -41,7 +44,7 @@ enum SettingKey: string
     public function default(): int
     {
         return match ($this) {
-            self::DeadlineWarningDays, self::ShipmentStuckDays => 3,
+            self::DeadlineWarningDays, self::PaymentDueWarningDays, self::ShipmentStuckDays => 3,
             self::InvitationExpiryHours => 72,
         };
     }
@@ -54,7 +57,7 @@ enum SettingKey: string
     public function max(): int
     {
         return match ($this) {
-            self::DeadlineWarningDays, self::ShipmentStuckDays => 30,
+            self::DeadlineWarningDays, self::PaymentDueWarningDays, self::ShipmentStuckDays => 30,
             self::InvitationExpiryHours => 168,
         };
     }

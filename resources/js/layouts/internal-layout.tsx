@@ -163,12 +163,19 @@ function NavGroup({ item }: { item: NavItem }) {
     const isActive = route().current(item.active);
     const [open, setOpen] = useState(isActive);
     const Icon = item.icon;
+    const { navBadges = {} } = usePage<SharedData>().props;
+    const groupBadges = item.children!.map((child) => navBadges[child.routeName]).filter((b) => b !== undefined);
+    const groupBadge = groupBadges.length
+        ? { count: groupBadges.reduce((sum, b) => sum + b.count, 0), label: groupBadges.map((b) => b.label).join(', ') }
+        : undefined;
 
     return (
         <Collapsible open={open} onOpenChange={setOpen}>
             <CollapsibleTrigger className={navItemClass(false)}>
                 <Icon weight={isActive ? 'fill' : 'regular'} className={cn('size-[18px]', isActive && 'text-primary')} aria-hidden="true" />
                 <span className={cn('flex-1 text-left', isActive && 'text-on-surface')}>{item.title}</span>
+                {/* Saat submenu tertutup, angka penanda dipindah ke menu induk agar tetap terlihat. */}
+                {!open && <NavBadge badge={groupBadge} />}
                 <CaretDownIcon className={cn('size-4 transition-transform duration-200', open && 'rotate-180')} aria-hidden="true" />
             </CollapsibleTrigger>
             <CollapsibleContent className="overflow-hidden">
@@ -184,13 +191,14 @@ function NavGroup({ item }: { item: NavItem }) {
                                     href={route(child.routeName, child.params)}
                                     aria-current={childActive ? 'page' : undefined}
                                     className={cn(
-                                        'text-body-md block rounded-lg px-2.5 py-1.5 transition-colors duration-150',
+                                        'text-body-md flex items-center gap-2 rounded-lg px-2.5 py-1.5 transition-colors duration-150',
                                         childActive
                                             ? 'bg-surface-container-lowest text-on-surface font-semibold shadow-[0_1px_2px_rgba(15,40,55,0.08)]'
                                             : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface',
                                     )}
                                 >
-                                    {child.title}
+                                    <span className="flex-1">{child.title}</span>
+                                    <NavBadge badge={navBadges[child.routeName]} />
                                 </Link>
                             </li>
                         );
@@ -198,6 +206,21 @@ function NavGroup({ item }: { item: NavItem }) {
                 </ul>
             </CollapsibleContent>
         </Collapsible>
+    );
+}
+
+/** Angka penanda merah di menu, mis. jumlah termin lewat jatuh tempo. */
+function NavBadge({ badge }: { badge?: { count: number; label: string } }) {
+    if (!badge || badge.count <= 0) return null;
+
+    return (
+        <span
+            title={badge.label}
+            className="bg-error text-label-sm tabular inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 font-semibold text-white"
+        >
+            <span aria-hidden="true">{badge.count > 99 ? '99+' : badge.count}</span>
+            <span className="sr-only">{badge.label}</span>
+        </span>
     );
 }
 

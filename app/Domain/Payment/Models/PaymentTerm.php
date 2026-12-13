@@ -3,10 +3,13 @@
 namespace App\Domain\Payment\Models;
 
 use App\Domain\Payment\Enums\PaymentTermStatus;
+use App\Domain\Setting\Enums\SettingKey;
+use App\Domain\Setting\Settings;
 use App\Domain\Shared\Concerns\HasPublicUlid;
 use App\Domain\Shared\Models\Attachment;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
@@ -48,6 +51,8 @@ class PaymentTerm extends Model
             'status' => PaymentTermStatus::class,
             'paid_at' => 'immutable_date',
             'marked_paid_at' => 'immutable_datetime',
+            'due_soon_notified_at' => 'immutable_datetime',
+            'overdue_notified_at' => 'immutable_datetime',
         ];
     }
 
@@ -75,6 +80,46 @@ class PaymentTerm extends Model
     public function markedPaidBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'marked_paid_by');
+    }
+
+    /** Batas hari "mendekati jatuh tempo" (Pengaturan → Sistem). */
+    public static function dueWarningDays(): int
+    {
+        return Settings::int(SettingKey::PaymentDueWarningDays);
+    }
+
+    /**
+     * Termin yang masih harus dibayar: belum dibayar, dari pengajuan yang belum lunas dan masih terlihat.
+     *
+     * @param  Builder<PaymentTerm>  $query
+     */
+    public function scopeOutstanding(Builder $query): void
+    {
+        $query->where('payment_terms.status', PaymentTermStatus::Unpaid->value)
+            ->whereHas('paymentRequest', fn (Builder $r) => $r->open()->visible());
+    }
+
+    /**
+     * @param  Builder<PaymentTerm>  $query
+     */
+    public function scopeOverdue(Builder $query): void
+    {
+        $query->outstanding()->where('due_date', '<', PaymentRequest::today()->toDateString());
+    }
+
+    /**
+     * Jatuh tempo hari ini sampai N hari lagi. Batas atas "<" hari berikutnya karena
+     * SQLite menyimpan tanggal beserta jam.
+     *
+     * @param  Builder<PaymentTerm>  $query
+     */
+    public function scopeDueSoon(Builder $query): void
+    {
+        $today = PaymentRequest::today();
+
+        $query->outstanding()
+            ->where('due_date', '>=', $today->toDateString())
+            ->where('due_date', '<', $today->addDays(self::dueWarningDays() + 1)->toDateString());
     }
 
     /** Lewat jatuh tempo: belum dibayar dan jatuh tempo sebelum hari ini (WIB). */

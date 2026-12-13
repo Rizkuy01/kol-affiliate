@@ -57,6 +57,9 @@ class RevertTermPaid
             $term->payment_reference = null;
             $term->marked_paid_by = null;
             $term->marked_paid_at = null;
+            // Kembali belum dibayar: pengingat jatuh tempo berlaku lagi.
+            $term->due_soon_notified_at = null;
+            $term->overdue_notified_at = null;
             $term->save();
 
             // Bukti transfer milik pembayaran yang dikoreksi tidak berlaku lagi.

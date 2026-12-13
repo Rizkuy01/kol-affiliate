@@ -217,7 +217,12 @@ class SavePaymentRequest
                     'name' => trim((string) $data['name']),
                     'amount' => Money::fromCents(Money::toCents($data['amount'])),
                     'due_date' => $data['due_date'] ?? null,
-                ])->save();
+                ]);
+                if ($term->isDirty('due_date')) {
+                    // Jatuh tempo baru: termin boleh masuk ringkasan pengingat lagi.
+                    $term->forceFill(['due_soon_notified_at' => null, 'overdue_notified_at' => null]);
+                }
+                $term->save();
                 $keep[] = $term->id;
             } else {
                 $this->newTerm($request, $index + 1, $data)->save();

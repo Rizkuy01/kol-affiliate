@@ -9,6 +9,7 @@ import {
     CalendarXIcon,
     ChatTextIcon,
     HandshakeIcon,
+    HourglassMediumIcon,
     type Icon,
     LinkBreakIcon,
     MagnifyingGlassIcon,
@@ -21,6 +22,7 @@ import {
     TruckIcon,
     UserGearIcon,
     VideoCameraIcon,
+    WarningCircleIcon,
 } from '@phosphor-icons/react';
 
 /** Warna mengikuti sifat kejadian: masalah, perlu perhatian, selesai, atau informasi. */
@@ -45,6 +47,8 @@ const META: Record<string, { icon: Icon; tone: Tone }> = {
     'N-15': { icon: LinkBreakIcon, tone: 'warning' },
     'N-16': { icon: BugIcon, tone: 'critical' },
     'N-17': { icon: TrayIcon, tone: 'critical' },
+    'N-18': { icon: HourglassMediumIcon, tone: 'warning' },
+    'N-19': { icon: WarningCircleIcon, tone: 'critical' },
 };
 
 const TONES: Record<Tone, string> = {

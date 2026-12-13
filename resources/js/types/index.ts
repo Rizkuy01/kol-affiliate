@@ -36,6 +36,8 @@ export interface SharedData {
     errors: Record<string, string>;
     /** Hanya untuk pemilik `system.jobs.view`; null bila tidak ada masalah. */
     systemAlert?: { errors: number; failedJobs: number } | null;
+    /** Angka penanda menu per nama route, mis. termin lewat jatuh tempo. */
+    navBadges?: Record<string, { count: number; label: string }>;
     [key: string]: unknown;
 }
 

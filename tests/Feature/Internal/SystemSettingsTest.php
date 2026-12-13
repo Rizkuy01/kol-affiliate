@@ -30,6 +30,7 @@ function defaultSettings(array $overrides = []): array
 {
     return [
         'deadline_warning_days' => 3,
+        'payment_due_warning_days' => 3,
         'shipment_stuck_days' => 3,
         'invitation_expiry_hours' => 72,
         ...$overrides,
@@ -66,10 +67,11 @@ describe('akses halaman', function () {
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('internal/pengaturan/sistem')
-                ->has('settings', 3)
+                ->has('settings', 4)
                 ->where('settings.0.key', 'deadline_warning_days')
                 ->where('settings.0.value', 3)
-                ->where('settings.2.value', 72)
+                ->where('settings.1.key', 'payment_due_warning_days')
+                ->where('settings.3.value', 72)
                 ->where('canManageSettings', true)
                 ->where('queue.failed', 0)
                 ->has('failedJobs.data', 0)
@@ -132,7 +134,7 @@ describe('ambang batas (FR-SET-03)', function () {
         $this->actingAs($this->superadmin)
             ->get('/app/pengaturan/sistem')
             ->assertInertia(fn (Assert $page) => $page
-                ->where('settings.1.value', 5)
+                ->where('settings.2.value', 5)
                 ->has('activities', 1)
                 ->where('activities.0.description', 'Batas pengiriman macet diubah')
                 ->where('activities.0.changes.0.old', '3 hari')
