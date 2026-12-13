@@ -25,7 +25,7 @@
 15. [Dashboard per role](#15-dashboard-per-role)
 16. [Laporan dan export](#16-laporan-dan-export)
 17. [Riwayat dan log aktivitas](#17-riwayat-dan-log-aktivitas)
-18. [Pengaturan: pengguna dan master data](#18-pengaturan-pengguna-dan-master-data)
+18. [Pengaturan: pengguna, hak akses, dan master data](#18-pengaturan-pengguna-hak-akses-dan-master-data)
 19. [Aturan bisnis ringkas](#19-aturan-bisnis-ringkas)
 20. [Belum tersedia / rencana berikutnya](#20-belum-tersedia--rencana-berikutnya)
 
@@ -92,11 +92,12 @@ Prinsip utama:
 
 ### 3.2 Matriks hak akses
 
-✓ = punya akses. Sumber: `database/seeders/RolePermissionSeeder.php`.
+✓ = punya akses. Ini matriks **default** (`app/Domain/User/Permissions.php`). Superadmin dapat mengubahnya dari **Pengaturan → Hak akses** (lihat §18.2).
 
 | Hak akses | Superadmin | Admin | Finance | Management | Talent |
 |---|:-:|:-:|:-:|:-:|:-:|
 | Kelola pengguna internal | ✓ | | | | |
+| Atur hak akses role | ✓ | | | | |
 | Kelola master data / pengaturan | ✓ | | | | |
 | Lihat master data | ✓ | ✓ | ✓ | ✓ | |
 | Lihat talent | ✓ | ✓ | ✓ | ✓ | |
@@ -719,6 +720,7 @@ Aturan export:
 - Kolom rekening/data sensitif hanya muncul utuh untuk role yang berhak. Role lain mendapat nilai tersamar.
 - Isi sel yang diawali `=`, `+`, `-`, atau `@` diamankan, agar tidak dieksekusi sebagai rumus oleh Excel.
 - Setiap export **tercatat di log aktivitas**: siapa, kapan, data apa, dan filter apa.
+- Tombol Export hanya tampil bagi role yang punya hak *Export data*; tanpa hak itu, alamat export juga ditolak.
 - Dibatasi 20 export per menit per pengguna.
 
 ---
@@ -734,7 +736,7 @@ Aturan export:
 
 ---
 
-## 18. Pengaturan: pengguna dan master data
+## 18. Pengaturan: pengguna, hak akses, dan master data
 
 ### 18.1 Pengguna internal (Superadmin)
 
@@ -744,7 +746,32 @@ Aturan export:
 - Ubah data dan role, aktif/nonaktifkan, kirim ulang tautan password.
 - Pengguna nonaktif tidak bisa login dan tidak bisa dipilih sebagai PIC baru.
 
-### 18.2 Master data
+### 18.2 Hak akses role (Superadmin)
+
+`/app/pengaturan/hak-akses`: matriks hak akses × role (Superadmin, Admin, Finance, Management) dengan kotak centang.
+
+- Hak akses dikelompokkan per modul, masing-masing dengan penjelasan singkat.
+- **Menu, halaman, dan tombol mengikuti hak akses**, jadi perubahan langsung berlaku pada klik berikutnya bagi semua pengguna di role itu. Tidak perlu logout.
+- Cara simpan: centang/hapus centang → sel berubah ditandai kuning → **Simpan** → dialog ringkasan perubahan (+ ditambahkan, − dicabut) → konfirmasi.
+- **Kembalikan ke default** per role (menu ⋯ di judul kolom), dengan pratinjau perubahannya.
+- **Riwayat perubahan** tampil di bawah tabel: siapa, kapan, hak apa yang ditambahkan/dicabut.
+- Role Talent tidak diatur di sini; akses portal tetap. Tidak ada penambahan role baru (keputusan V1.0).
+
+Aturan pengaman (diperiksa di server; sel bergembok di layar):
+
+| Aturan | Alasan |
+|---|---|
+| *Kelola pengguna* dan *Atur hak akses* hanya untuk Superadmin, tidak bisa dicabut atau diberikan ke role lain | Mencegah sistem terkunci dan role lain menaikkan aksesnya sendiri |
+| *Kelola master data* selalu dimiliki Superadmin (boleh juga diberikan ke role lain) | Superadmin tetap bisa mengurus master data |
+| Superadmin tidak bisa diberi *data sensitif*, *rekening lengkap*, atau *tandai dibayar* | BRL-17 |
+| *Buat pengajuan* dan *Tandai dibayar* tidak boleh dimiliki satu role | Pemisahan tugas BRL-09 (pengaju ≠ pembayar) |
+| Hak *kelola* otomatis membutuhkan hak *lihat* yang sama (mis. Kelola konten → Lihat konten; Lihat pengiriman/konten → Lihat kerja sama). Mencentang menambah yang dibutuhkan; mencabut ikut mencabut yang bergantung | Tombol tidak tampil di halaman yang tidak bisa dibuka |
+
+Yang **tidak** ikut diatur lewat halaman ini (masih ditentukan jenis role): isi dashboard, notifikasi pengajuan baru ke semua Finance, Finance hanya melihat kerja sama yang punya pengajuan, dan akses portal talent.
+
+Catatan teknis: menjalankan ulang seeder saat deploy **tidak** menimpa pengaturan dari halaman ini; seeder hanya memasang default untuk hak akses yang baru ditambahkan.
+
+### 18.3 Master data
 
 `/app/pengaturan/master`. Superadmin bisa mengubah; role internal lain hanya melihat.
 

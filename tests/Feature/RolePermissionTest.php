@@ -1,19 +1,20 @@
 <?php
 
 use App\Domain\User\Enums\Role;
+use App\Domain\User\Permissions;
 use Database\Seeders\RolePermissionSeeder;
 use Spatie\Permission\Models\Permission;
 
 test('seeder membuat seluruh role dan permission SRS Lampiran A', function () {
     expect(Spatie\Permission\Models\Role::pluck('name')->sort()->values()->all())
         ->toBe(collect(Role::values())->sort()->values()->all())
-        ->and(Permission::count())->toBe(count(RolePermissionSeeder::MATRIX));
+        ->and(Permission::count())->toBe(count(Permissions::DEFAULTS));
 });
 
 test('seeder aman dijalankan berulang kali', function () {
     $this->seed(RolePermissionSeeder::class);
 
-    expect(Permission::count())->toBe(count(RolePermissionSeeder::MATRIX));
+    expect(Permission::count())->toBe(count(Permissions::DEFAULTS));
 });
 
 test('Finance dapat menandai Paid tetapi tidak dapat membuat pengajuan', function () {

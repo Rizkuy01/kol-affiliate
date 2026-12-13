@@ -1,5 +1,19 @@
 import { type NavItem } from '@/types';
-import { ChartColumn, Contact, Database, Handshake, LayoutDashboard, Megaphone, Package, Settings2, Truck, Users, Video, Wallet } from 'lucide-react';
+import {
+    ChartColumn,
+    Contact,
+    Database,
+    Handshake,
+    LayoutDashboard,
+    Megaphone,
+    Package,
+    Settings2,
+    ShieldCheck,
+    Truck,
+    Users,
+    Video,
+    Wallet,
+} from 'lucide-react';
 
 const masterDataRoute = 'internal.pengaturan.master.index';
 
@@ -70,6 +84,13 @@ export const settingsNavigation: NavItem[] = [
         active: 'internal.pengaturan.pengguna.*',
         icon: Users,
         permission: 'users.manage',
+    },
+    {
+        title: 'Hak akses',
+        routeName: 'internal.pengaturan.hak-akses.index',
+        active: 'internal.pengaturan.hak-akses.*',
+        icon: ShieldCheck,
+        permission: 'roles.manage',
     },
     {
         title: 'Master data',

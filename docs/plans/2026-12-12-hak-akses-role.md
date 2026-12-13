@@ -1,6 +1,6 @@
 # Implementation Plan — Pengaturan Hak Akses per Role (V1.0)
 
-Tanggal rencana: 11 Des 2026 · Dikerjakan: 12 Des 2026
+Tanggal rencana: 11 Des 2026 · Dikerjakan: 13 Des 2026 (selesai)
 Branch: `feature/hak-akses` (dari `feature/laporan`). Commit dan push boleh, **jangan merge**.
 Acuan: SRS v0.2 Lampiran A (matriks hak akses), FR-SET, BRL-09, BRL-17, NFR-SEC-11.
 

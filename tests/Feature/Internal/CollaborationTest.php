@@ -349,7 +349,12 @@ describe('daftar dan keterkaitan', function () {
     test('pencarian global dan filter', function () {
         $campaign = Campaign::factory()->create(['name' => 'Launching Serum']);
         Collaboration::factory()->create(['talent_id' => $this->talent->id, 'campaign_id' => $campaign->id]);
-        Collaboration::factory()->status(CollaborationStatus::Agreed)->create(['type' => CollaborationType::Affiliate]);
+        // Nama tetap: nama acak faker (mis. "Marina") dapat ikut cocok dengan pencarian "rina".
+        Collaboration::factory()->status(CollaborationStatus::Agreed)->create([
+            'type' => CollaborationType::Affiliate,
+            'talent_id' => Talent::factory()->create(['name' => 'Budi Santoso'])->id,
+            'pic_user_id' => userWithRole(Role::Admin, ['name' => 'Dewi Lestari'])->id,
+        ]);
 
         $count = fn (string $query) => $this->actingAs($this->admin)->get("/app/collaboration?{$query}")
             ->assertOk()

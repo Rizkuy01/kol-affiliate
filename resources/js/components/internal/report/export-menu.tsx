@@ -1,5 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { useCan } from '@/hooks/use-can';
 import { usePage } from '@inertiajs/react';
 import { ChevronDown, Download, FileSpreadsheet, FileText } from 'lucide-react';
 
@@ -16,11 +17,17 @@ function currentQuery(url: string): Record<string, string> {
  * Tombol export XLSX/CSV (FR-DAT-03). Unduhan memakai tautan biasa, bukan Inertia;
  * bila data melebihi batas, server kembali ke halaman ini dengan pesan error.
  * Tanpa `params`, filter diambil dari URL halaman (termasuk filter preset).
+ * Tidak tampil bagi role tanpa hak `export.data`.
  */
 export default function ExportMenu({ routeName, params }: { routeName: string; params?: Record<string, string> }) {
     const { url } = usePage();
+    const can = useCan();
     const query = Object.fromEntries(Object.entries(params ?? currentQuery(url)).filter(([, v]) => v !== ''));
     const href = (format: 'xlsx' | 'csv') => route(routeName, { ...query, format });
+
+    if (!can('export.data')) {
+        return null;
+    }
 
     return (
         <DropdownMenu>
