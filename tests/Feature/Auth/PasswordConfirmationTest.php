@@ -1,44 +1,24 @@
 <?php
 
-namespace Tests\Feature\Auth;
+use App\Domain\User\Enums\Role;
+use Inertia\Testing\AssertableInertia as Assert;
 
-use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\TestCase;
+test('halaman konfirmasi password dapat ditampilkan', function () {
+    $this->actingAs(userWithRole(Role::Admin))
+        ->get('/confirm-password')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->component('auth/confirm-password'));
+});
 
-class PasswordConfirmationTest extends TestCase
-{
-    use RefreshDatabase;
+test('password dapat dikonfirmasi', function () {
+    $this->actingAs(userWithRole(Role::Admin))
+        ->post('/confirm-password', ['password' => 'password'])
+        ->assertRedirect('/app')
+        ->assertSessionHasNoErrors();
+});
 
-    public function test_confirm_password_screen_can_be_rendered()
-    {
-        $user = User::factory()->create();
-
-        $response = $this->actingAs($user)->get('/confirm-password');
-
-        $response->assertStatus(200);
-    }
-
-    public function test_password_can_be_confirmed()
-    {
-        $user = User::factory()->create();
-
-        $response = $this->actingAs($user)->post('/confirm-password', [
-            'password' => 'password',
-        ]);
-
-        $response->assertRedirect();
-        $response->assertSessionHasNoErrors();
-    }
-
-    public function test_password_is_not_confirmed_with_invalid_password()
-    {
-        $user = User::factory()->create();
-
-        $response = $this->actingAs($user)->post('/confirm-password', [
-            'password' => 'wrong-password',
-        ]);
-
-        $response->assertSessionHasErrors();
-    }
-}
+test('password salah tidak terkonfirmasi', function () {
+    $this->actingAs(userWithRole(Role::Admin))
+        ->post('/confirm-password', ['password' => 'salah-password'])
+        ->assertSessionHasErrors('password');
+});

@@ -1,0 +1,25 @@
+<?php
+
+use App\Domain\User\Enums\Role;
+
+/*
+| Akses halaman mengikuti permission default SRS Lampiran A dan §5.14.
+*/
+
+test('halaman internal mengikuti permission', function (Role $role, string $url, int $status) {
+    $this->actingAs(userWithRole($role))->get($url)->assertStatus($status);
+})->with([
+    'Finance tidak melihat pengiriman' => [Role::Finance, '/app/pengiriman', 403],
+    'Finance tidak melihat konten' => [Role::Finance, '/app/konten', 403],
+    'Finance melihat rekap produk barter' => [Role::Finance, '/app/laporan/produk-barter', 200],
+    'Finance melihat laporan pembayaran' => [Role::Finance, '/app/laporan/pembayaran', 200],
+    'Finance tidak melihat rekap kerja sama' => [Role::Finance, '/app/laporan/kerja-sama', 403],
+    'Management melihat ringkasan campaign' => [Role::Management, '/app/laporan/campaign', 200],
+    'hanya Admin melihat aktivasi portal' => [Role::Management, '/app/laporan/portal-talent', 403],
+    'Admin melihat aktivasi portal' => [Role::Admin, '/app/laporan/portal-talent', 200],
+    'Superadmin tidak melihat laporan' => [Role::Superadmin, '/app/laporan/kerja-sama', 403],
+]);
+
+test('talent tidak dapat membuka halaman internal', function () {
+    $this->actingAs(userWithRole(Role::Talent))->get('/app/pengiriman')->assertForbidden();
+});

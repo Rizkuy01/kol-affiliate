@@ -13,11 +13,38 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        $this->call([
+            RolePermissionSeeder::class,
+            MasterDataSeeder::class,
         ]);
+
+        if (! app()->environment('local')) {
+            return;
+        }
+
+        $users = [
+            ['Super Admin', 'superadmin@kol.test', 'superadmin'],
+            ['Admin KOL', 'admin@kol.test', 'admin'],
+            ['Finance', 'finance@kol.test', 'finance'],
+            ['Management', 'management@kol.test', 'management'],
+            // Ditautkan ke talent "Nadia Kusuma" oleh TalentDemoSeeder.
+            ['Talent Uji', 'talent@kol.test', 'talent'],
+        ];
+
+        foreach ($users as [$name, $email, $role]) {
+            User::firstOrCreate(
+                ['email' => $email],
+                [
+                    'name' => $name,
+                    'password' => 'password',
+                    'email_verified_at' => now(),
+                ],
+            )->syncRoles([$role]);
+        }
+
+        $this->call([TalentDemoSeeder::class, CampaignDemoSeeder::class, CollaborationDemoSeeder::class, ProductDemoSeeder::class, ShipmentDemoSeeder::class, ContentDemoSeeder::class, PaymentDemoSeeder::class]);
+
+        // Data operasional ± 6 bulan agar dashboard dan daftar terasa hidup.
+        $this->call(RealisticDemoSeeder::class);
     }
 }

@@ -1,17 +1,17 @@
 <?php
 
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
-Route::get('/', function () {
-    return Inertia::render('welcome');
+/*
+| Halaman bersama (GuestLayout): /login, /forgot-password, /reset-password.
+| Area Internal ada di routes/internal.php (/app), Portal Talent di routes/portal.php (/portal).
+*/
+
+Route::get('/', function (Request $request) {
+    return $request->user()
+        ? redirect($request->user()->homeUrl())
+        : redirect()->route('login');
 })->name('home');
 
-Route::middleware(['auth'])->group(function () {
-    Route::get('dashboard', function () {
-        return Inertia::render('dashboard');
-    })->name('dashboard');
-});
-
-require __DIR__.'/settings.php';
 require __DIR__.'/auth.php';

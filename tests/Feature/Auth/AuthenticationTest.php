@@ -1,54 +1,132 @@
 <?php
 
-namespace Tests\Feature\Auth;
-
+use App\Domain\User\Enums\Role;
 use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\TestCase;
+use Illuminate\Support\Facades\RateLimiter;
+use Inertia\Testing\AssertableInertia as Assert;
 
-class AuthenticationTest extends TestCase
-{
-    use RefreshDatabase;
+test('halaman login dapat ditampilkan', function () {
+    $this->get('/login')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->component('auth/login')->where('canResetPassword', true));
+});
 
-    public function test_login_screen_can_be_rendered()
-    {
-        $response = $this->get('/login');
+test('tamu yang membuka / diarahkan ke login', function () {
+    $this->get('/')->assertRedirect('/login');
+});
 
-        $response->assertStatus(200);
+test('pengguna internal diarahkan ke /app setelah login', function (Role $role) {
+    $user = userWithRole($role);
+
+    $this->post('/login', ['email' => $user->email, 'password' => 'password'])
+        ->assertRedirect('/app');
+
+    $this->assertAuthenticatedAs($user);
+    expect($user->fresh()->last_login_at)->not->toBeNull();
+})->with([Role::Superadmin, Role::Admin, Role::Finance, Role::Management]);
+
+test('talent diarahkan ke /portal setelah login', function () {
+    $user = userWithRole(Role::Talent);
+
+    $this->post('/login', ['email' => $user->email, 'password' => 'password'])
+        ->assertRedirect('/portal');
+});
+
+test('email login tidak peka huruf besar/kecil', function () {
+    $user = userWithRole(Role::Admin, ['email' => 'rani@kol.test']);
+
+    $this->post('/login', ['email' => '  Rani@KOL.test ', 'password' => 'password'])
+        ->assertRedirect('/app');
+
+    $this->assertAuthenticatedAs($user);
+});
+
+test('URL tujuan sebelumnya dipakai jika berada di area role tersebut', function () {
+    $user = userWithRole(Role::Superadmin);
+
+    $this->get('/app/pengaturan/pengguna')->assertRedirect('/login');
+
+    $this->post('/login', ['email' => $user->email, 'password' => 'password'])
+        ->assertRedirect('/app/pengaturan/pengguna');
+});
+
+test('URL tujuan di area lain diabaikan agar tidak berakhir di 403', function () {
+    $talent = userWithRole(Role::Talent);
+
+    $this->get('/app/akun')->assertRedirect('/login');
+
+    $this->post('/login', ['email' => $talent->email, 'password' => 'password'])
+        ->assertRedirect('/portal');
+});
+
+test('login gagal dengan password salah', function () {
+    $user = userWithRole(Role::Admin);
+
+    $this->post('/login', ['email' => $user->email, 'password' => 'salah-password'])
+        ->assertSessionHasErrors(['email' => 'Email atau password salah.']);
+
+    $this->assertGuest();
+});
+
+test('akun nonaktif tidak dapat login (FR-AUTH-03)', function () {
+    $user = User::factory()->role(Role::Admin)->inactive()->create();
+
+    $this->post('/login', ['email' => $user->email, 'password' => 'password'])
+        ->assertSessionHasErrors(['email' => 'Akun tidak aktif. Hubungi admin.']);
+
+    $this->assertGuest();
+});
+
+test('akun yang dinonaktifkan saat sedang login langsung dikeluarkan', function () {
+    $user = userWithRole(Role::Admin);
+
+    $this->actingAs($user)->get('/app')->assertOk();
+
+    $user->update(['is_active' => false]);
+
+    $this->actingAs($user)->get('/app')
+        ->assertRedirect('/login')
+        ->assertSessionHasErrors('email');
+
+    $this->assertGuest();
+});
+
+test('login dibatasi 5 percobaan gagal per email + IP (FR-AUTH-02)', function () {
+    $user = userWithRole(Role::Admin);
+
+    foreach (range(1, 5) as $_) {
+        $this->post('/login', ['email' => $user->email, 'password' => 'salah-password']);
     }
 
-    public function test_users_can_authenticate_using_the_login_screen()
-    {
-        $user = User::factory()->create();
+    $this->post('/login', ['email' => $user->email, 'password' => 'password'])
+        ->assertSessionHasErrors('email');
 
-        $response = $this->post('/login', [
-            'email' => $user->email,
-            'password' => 'password',
-        ]);
+    $this->assertGuest();
+    expect(RateLimiter::tooManyAttempts(strtolower($user->email).'|127.0.0.1', 5))->toBeTrue();
+});
 
-        $this->assertAuthenticated();
-        $response->assertRedirect(route('dashboard', absolute: false));
-    }
+test('"Ingat saya" berlaku 30 hari (FR-AUTH-06)', function () {
+    $user = userWithRole(Role::Talent);
 
-    public function test_users_can_not_authenticate_with_invalid_password()
-    {
-        $user = User::factory()->create();
+    $response = $this->post('/login', ['email' => $user->email, 'password' => 'password', 'remember' => true]);
 
-        $this->post('/login', [
-            'email' => $user->email,
-            'password' => 'wrong-password',
-        ]);
+    $cookie = collect($response->headers->getCookies())
+        ->first(fn ($cookie) => str_starts_with($cookie->getName(), 'remember_web_'));
 
-        $this->assertGuest();
-    }
+    expect($cookie)->not->toBeNull()
+        ->and($cookie->getExpiresTime())->toBeGreaterThan(now()->addDays(29)->timestamp)
+        ->and($cookie->getExpiresTime())->toBeLessThanOrEqual(now()->addDays(30)->timestamp + 5);
+});
 
-    public function test_users_can_logout()
-    {
-        $user = User::factory()->create();
+test('pengguna dapat keluar', function () {
+    $user = userWithRole(Role::Admin);
 
-        $response = $this->actingAs($user)->post('/logout');
+    $this->actingAs($user)->post('/logout')->assertRedirect('/login');
 
-        $this->assertGuest();
-        $response->assertRedirect('/');
-    }
-}
+    $this->assertGuest();
+});
+
+test('pengguna yang sudah login dan membuka /login diarahkan ke halaman awalnya', function () {
+    $this->actingAs(userWithRole(Role::Talent))->get('/login')->assertRedirect('/portal');
+    $this->actingAs(userWithRole(Role::Finance))->get('/')->assertRedirect('/app');
+});

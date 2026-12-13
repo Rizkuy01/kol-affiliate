@@ -1,8 +1,19 @@
 <?php
 
+use App\Domain\Setting\Models\SystemError;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
+
+// SCH-01/SCH-02: pengingat deadline konten dan pengiriman macet (N-06, N-07, N-08).
+Schedule::command('app:kirim-pengingat')->dailyAt('07:00')->timezone('Asia/Jakarta')->withoutOverlapping();
+// FR-NTF-04: retensi notifikasi 90 hari.
+Schedule::command('app:hapus-notifikasi-lama')->dailyAt('02:30')->timezone('Asia/Jakarta');
+// SCH-08: pangkas job gagal yang lebih dari 30 hari.
+Schedule::command('queue:prune-failed', ['--hours' => 720])->weeklyOn(0, '03:00')->timezone('Asia/Jakarta');
+// Error aplikasi: pangkas yang sudah selesai > 30 hari atau tidak muncul lagi > 90 hari.
+Schedule::command('model:prune', ['--model' => [SystemError::class]])->weeklyOn(0, '03:15')->timezone('Asia/Jakarta');

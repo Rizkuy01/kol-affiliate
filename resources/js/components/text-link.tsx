@@ -8,7 +8,7 @@ export default function TextLink({ className = '', children, ...props }: LinkPro
     return (
         <Link
             className={cn(
-                'text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500',
+                'text-label-md text-primary focus-visible:ring-primary rounded-sm hover:underline focus-visible:ring-2 focus-visible:outline-none',
                 className,
             )}
             {...props}

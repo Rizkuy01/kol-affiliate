@@ -61,6 +61,7 @@ Lalu siapkan database dan jalankan aplikasi:
 
 ```bash
 php artisan migrate --seed
+php artisan storage:link   # agar gambar produk dapat ditampilkan
 
 composer dev   # server, queue, log, dan Vite sekaligus
 ```

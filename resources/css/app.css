@@ -1,52 +1,178 @@
+/*
+ * Design system "Cyan Mist" — KOL & Affiliate V1.0
+ * Sumber token: ref/kol_affiliate_v1.0_design_system.md
+ * Font di-self-host melalui @fontsource (lihat resources/js/app.tsx).
+ */
 @import 'tailwindcss';
 
 @plugin 'tailwindcss-animate';
 
+/* Mode gelap lewat kelas `.dark` di <html> (lihat hooks/use-appearance.ts). */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 
-@custom-variant dark (&:is(.dark *));
-
 @theme {
-    --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    /* ---------- Tipografi ---------- */
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-heading: 'Red Hat Text', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'Red Hat Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-    --radius-lg: var(--radius);
-    --radius-md: calc(var(--radius) - 2px);
-    --radius-sm: calc(var(--radius) - 4px);
+    --text-display-lg: 36px;
+    --text-display-lg--line-height: 44px;
+    --text-display-lg--letter-spacing: -0.5px;
+    --text-display-lg--font-weight: 700;
 
+    --text-headline-lg: 28px;
+    --text-headline-lg--line-height: 34px;
+    --text-headline-lg--letter-spacing: -0.25px;
+    --text-headline-lg--font-weight: 700;
+
+    --text-headline-md: 22px;
+    --text-headline-md--line-height: 28px;
+    --text-headline-md--letter-spacing: -0.15px;
+    --text-headline-md--font-weight: 600;
+
+    --text-headline-sm: 18px;
+    --text-headline-sm--line-height: 24px;
+    --text-headline-sm--font-weight: 600;
+
+    --text-title-md: 16px;
+    --text-title-md--line-height: 22px;
+    --text-title-md--font-weight: 600;
+
+    --text-title-sm: 14px;
+    --text-title-sm--line-height: 20px;
+    --text-title-sm--font-weight: 600;
+
+    --text-body-lg: 16px;
+    --text-body-lg--line-height: 24px;
+
+    --text-body-md: 14px;
+    --text-body-md--line-height: 20px;
+
+    --text-body-sm: 12px;
+    --text-body-sm--line-height: 16px;
+    --text-body-sm--letter-spacing: 0.1px;
+
+    --text-label-lg: 14px;
+    --text-label-lg--line-height: 20px;
+    --text-label-lg--letter-spacing: 0.1px;
+    --text-label-lg--font-weight: 600;
+
+    --text-label-md: 12px;
+    --text-label-md--line-height: 16px;
+    --text-label-md--letter-spacing: 0.2px;
+    --text-label-md--font-weight: 600;
+
+    --text-label-sm: 11px;
+    --text-label-sm--line-height: 14px;
+    --text-label-sm--letter-spacing: 0.3px;
+    --text-label-sm--font-weight: 600;
+
+    --text-mono-md: 13px;
+    --text-mono-md--line-height: 18px;
+    --text-mono-md--font-weight: 500;
+
+    /* ---------- Radius ---------- */
+    --radius-sm: 6px;
+    --radius: 10px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 20px;
+
+    /* ---------- Spacing tambahan ---------- */
+    --spacing-gutter-xs: 4px;
+    --spacing-gutter-sm: 8px;
+    --spacing-gutter-md: 16px;
+    --spacing-gutter-lg: 24px;
+    --spacing-gutter-xl: 32px;
+    --spacing-section: 40px;
+    --spacing-page-margin: 24px;
+
+    /* ---------- Shadow ---------- */
+    --shadow-float: 0 12px 32px -8px rgba(15, 40, 55, 0.16);
+    --shadow-card: 0 1px 2px rgba(15, 40, 55, 0.04), 0 2px 8px -2px rgba(15, 40, 55, 0.05);
+    --shadow-raised: 0 1px 2px rgba(15, 40, 55, 0.06), 0 4px 14px -4px rgba(15, 40, 55, 0.1);
+
+    /* ---------- Motion ---------- */
+    --ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);
+    --ease-surface-exit: cubic-bezier(0.3, 0, 1, 1);
+
+    /* ---------- Warna design system (dipakai langsung) ---------- */
+    --color-primary-container: #007f9d;
+    --color-primary-strong: #00536a;
+    --color-on-primary-container: #fafdff;
+    --color-primary-soft: #e3f5fa;
+    --color-on-primary-soft: #00495b;
+    --color-secondary-container: #c3e8f8;
+    --color-on-secondary-container: #133542;
+    --color-tertiary: #894e00;
+    --color-tertiary-container: #ffdcbf;
+    --color-on-tertiary-container: #4b2800;
+    --color-success: #15803d;
+    --color-success-container: #dcf7e6;
+    --color-on-success-container: #166534;
+    --color-warning: #b45309;
+    --color-warning-container: #fdf1d8;
+    --color-on-warning-container: #8a4a06;
+    --color-error: #ba1a1a;
+    --color-error-container: #fde7e7;
+    --color-on-error-container: #93000a;
+    --color-surface: #f4f6f8;
+    --color-surface-dim: #d6dbdd;
+    --color-surface-bright: #ffffff;
+    --color-surface-container-lowest: #ffffff;
+    --color-surface-container-low: #f3f6f8;
+    --color-surface-container: #ecf0f3;
+    --color-surface-container-high: #e5eaee;
+    --color-surface-container-highest: #dfe3e6;
+    --color-on-surface: #171c1e;
+    --color-surface-variant: #d9e4ea;
+    --color-on-surface-variant: #566369;
+    --color-outline: #6e797e;
+    --color-outline-variant: #e3e8ec;
+    --color-outline-input: #d2dae0;
+    --color-inverse-surface: #2c3133;
+    --color-inverse-on-surface: #edf1f4;
+    /* Teks di atas blok warna solid (bg-primary, bg-error, bg-success). */
+    --color-on-primary: #ffffff;
+    --color-on-error: #ffffff;
+    --color-on-success: #ffffff;
+
+    /* ---------- Grafik (divalidasi dengan validator palet dataviz) ---------- */
+    --color-chart-1: #00647c;
+    --color-chart-1-soft: #7fbccc;
+    --color-chart-critical: #ba1a1a;
+    --color-chart-warning: #e0a030;
+    --color-chart-success: #2e9e55;
+    --color-chart-muted: #b8c2c8;
+    --color-chart-grid: #e3e8ec;
+    --color-chart-axis: #566369;
+    /* Teks di dalam blok grafik: gelap untuk warna terang, putih untuk warna gelap. */
+    --color-chart-on-light: #171c1e;
+    --color-chart-on-dark: #ffffff;
+
+    /* ---------- Alias shadcn/ui → token design system ---------- */
     --color-background: var(--background);
     --color-foreground: var(--foreground);
-
     --color-card: var(--card);
     --color-card-foreground: var(--card-foreground);
-
     --color-popover: var(--popover);
     --color-popover-foreground: var(--popover-foreground);
-
     --color-primary: var(--primary);
     --color-primary-foreground: var(--primary-foreground);
-
     --color-secondary: var(--secondary);
     --color-secondary-foreground: var(--secondary-foreground);
-
     --color-muted: var(--muted);
     --color-muted-foreground: var(--muted-foreground);
-
     --color-accent: var(--accent);
     --color-accent-foreground: var(--accent-foreground);
-
     --color-destructive: var(--destructive);
     --color-destructive-foreground: var(--destructive-foreground);
-
     --color-border: var(--border);
     --color-input: var(--input);
     --color-ring: var(--ring);
-
-    --color-chart-1: var(--chart-1);
-    --color-chart-2: var(--chart-2);
-    --color-chart-3: var(--chart-3);
-    --color-chart-4: var(--chart-4);
-    --color-chart-5: var(--chart-5);
 
     --color-sidebar: var(--sidebar-background);
     --color-sidebar-foreground: var(--sidebar-foreground);
@@ -58,101 +184,168 @@
     --color-sidebar-ring: var(--sidebar-ring);
 }
 
-/*
-  The default border color has changed to `currentColor` in Tailwind CSS v4,
-  so we've added these compatibility styles to make sure everything still
-  looks the same as it did with Tailwind CSS v3.
+:root {
+    --background: #f4f6f8;
+    --foreground: #171c1e;
+    --card: #ffffff;
+    --card-foreground: #171c1e;
+    --popover: #ffffff;
+    --popover-foreground: #171c1e;
+    --primary: #00647c;
+    --primary-foreground: #ffffff;
+    --secondary: #c3e8f8;
+    --secondary-foreground: #133542;
+    --muted: #f3f6f8;
+    --muted-foreground: #566369;
+    --accent: #e3f5fa;
+    --accent-foreground: #00495b;
+    --destructive: #ba1a1a;
+    --destructive-foreground: #ffffff;
+    --border: #e3e8ec;
+    --input: #d2dae0;
+    --ring: #00647c;
 
-  If we ever want to remove these styles, we need to add an explicit border
-  color utility to any element that depends on these defaults.
-*/
+    --sidebar-background: #ffffff;
+    --sidebar-foreground: #3e484d;
+    --sidebar-primary: #00647c;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #e3f5fa;
+    --sidebar-accent-foreground: #00495b;
+    --sidebar-border: #e3e8ec;
+    --sidebar-ring: #00647c;
+}
+
+/*
+ * Mode gelap: nilai token yang sama diganti, komponen tidak perlu kelas `dark:`.
+ * Permukaan berjenjang makin terang makin "naik"; teal dibuat lebih terang agar
+ * terbaca di latar gelap, dengan teks gelap di atasnya.
+ */
+.dark {
+    color-scheme: dark;
+
+    --shadow-float: 0 12px 32px -8px rgba(0, 0, 0, 0.6);
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 14px -4px rgba(0, 0, 0, 0.5);
+
+    --color-primary-container: #0a7c97;
+    --color-primary-strong: #8ad6ea;
+    --color-on-primary-container: #e6f8fd;
+    --color-primary-soft: #133a45;
+    --color-on-primary-soft: #a8e3f2;
+    --color-secondary-container: #1d4452;
+    --color-on-secondary-container: #c3e8f8;
+    --color-tertiary: #f0b77a;
+    --color-tertiary-container: #5a3300;
+    --color-on-tertiary-container: #ffdcbf;
+    --color-success: #5cc98a;
+    --color-success-container: #163322;
+    --color-on-success-container: #9fe3b8;
+    --color-warning: #f0a64a;
+    --color-warning-container: #3b2b11;
+    --color-on-warning-container: #f6cd94;
+    --color-error: #f2766d;
+    --color-error-container: #3f1a19;
+    --color-on-error-container: #ffb4ab;
+    --color-surface: #0f1416;
+    --color-surface-dim: #0b0f11;
+    --color-surface-bright: #2a3134;
+    --color-surface-container-lowest: #161c1f;
+    --color-surface-container-low: #1a2124;
+    --color-surface-container: #1f272a;
+    --color-surface-container-high: #253033;
+    --color-surface-container-highest: #2c373a;
+    --color-on-surface: #e1e6e9;
+    --color-surface-variant: #34413f;
+    --color-on-surface-variant: #a4b1b7;
+    --color-outline: #84929a;
+    --color-outline-variant: #283236;
+    --color-outline-input: #3a474c;
+    --color-inverse-surface: #e1e6e9;
+    --color-inverse-on-surface: #2c3133;
+    --color-on-primary: #00222b;
+    --color-on-error: #2b0605;
+    --color-on-success: #06210f;
+
+    --color-chart-1: #2a9bb8;
+    --color-chart-1-soft: #1f5f70;
+    --color-chart-critical: #e5534b;
+    --color-chart-warning: #c98a1c;
+    --color-chart-success: #4aa64a;
+    --color-chart-muted: #6b777d;
+    --color-chart-grid: #283236;
+    --color-chart-axis: #a4b1b7;
+    --color-chart-on-light: #0f1416;
+    --color-chart-on-dark: #0f1416;
+
+    --background: #0f1416;
+    --foreground: #e1e6e9;
+    --card: #161c1f;
+    --card-foreground: #e1e6e9;
+    --popover: #1a2124;
+    --popover-foreground: #e1e6e9;
+    --primary: #4cbfdc;
+    --primary-foreground: #00222b;
+    --secondary: #1d4452;
+    --secondary-foreground: #c3e8f8;
+    --muted: #1a2124;
+    --muted-foreground: #a4b1b7;
+    --accent: #133a45;
+    --accent-foreground: #a8e3f2;
+    --destructive: #f2766d;
+    --destructive-foreground: #2b0605;
+    --border: #283236;
+    --input: #3a474c;
+    --ring: #4cbfdc;
+
+    --sidebar-background: #161c1f;
+    --sidebar-foreground: #c4cfd4;
+    --sidebar-primary: #4cbfdc;
+    --sidebar-primary-foreground: #00222b;
+    --sidebar-accent: #133a45;
+    --sidebar-accent-foreground: #a8e3f2;
+    --sidebar-border: #283236;
+    --sidebar-ring: #4cbfdc;
+}
+
 @layer base {
     *,
     ::after,
     ::before,
     ::backdrop,
     ::file-selector-button {
-        border-color: var(--color-gray-200, currentColor);
-    }
-}
-
-:root {
-    --background: hsl(0, 0%, 100%);
-    --foreground: hsl(0, 0%, 3.9%);
-    --card: hsl(0, 0%, 100%);
-    --card-foreground: hsl(0, 0%, 3.9%);
-    --popover: hsl(0, 0%, 100%);
-    --popover-foreground: hsl(0, 0%, 3.9%);
-    --primary: hsl(0, 0%, 9%);
-    --primary-foreground: hsl(0, 0%, 98%);
-    --secondary: hsl(0, 0%, 96.1%);
-    --secondary-foreground: hsl(0, 0%, 9%);
-    --muted: hsl(0, 0%, 96.1%);
-    --muted-foreground: hsl(0, 0%, 45.1%);
-    --accent: hsl(0, 0%, 96.1%);
-    --accent-foreground: hsl(0, 0%, 9%);
-    --destructive: hsl(0, 84.2%, 60.2%);
-    --destructive-foreground: hsl(0, 0%, 98%);
-    --border: hsl(0, 0%, 92.8%);
-    --input: hsl(0, 0%, 89.8%);
-    --ring: hsl(0, 0%, 3.9%);
-    --chart-1: hsl(12, 76%, 61%);
-    --chart-2: hsl(173, 58%, 39%);
-    --chart-3: hsl(197, 37%, 24%);
-    --chart-4: hsl(43, 74%, 66%);
-    --chart-5: hsl(27, 87%, 67%);
-    --radius: 0.5rem;
-    --sidebar-background: hsl(0, 0%, 98%);
-    --sidebar-foreground: hsl(240, 5.3%, 30%);
-    --sidebar-primary: hsl(0, 0%, 10%);
-    --sidebar-primary-foreground: hsl(0, 0%, 98%);
-    --sidebar-accent: hsl(0, 0%, 94%);
-    --sidebar-accent-foreground: hsl(0, 0%, 30%);
-    --sidebar-border: hsl(0, 0%, 91%);
-    --sidebar-ring: hsl(217.2, 91.2%, 59.8%);
-}
-
-.dark {
-    --background: hsl(0, 0%, 3.9%);
-    --foreground: hsl(0, 0%, 98%);
-    --card: hsl(0, 0%, 3.9%);
-    --card-foreground: hsl(0, 0%, 98%);
-    --popover: hsl(0, 0%, 3.9%);
-    --popover-foreground: hsl(0, 0%, 98%);
-    --primary: hsl(0, 0%, 98%);
-    --primary-foreground: hsl(0, 0%, 9%);
-    --secondary: hsl(0, 0%, 14.9%);
-    --secondary-foreground: hsl(0, 0%, 98%);
-    --muted: hsl(0, 0%, 6.9%);
-    --muted-foreground: hsl(0, 0%, 63.9%);
-    --accent: hsl(0, 0%, 14.9%);
-    --accent-foreground: hsl(0, 0%, 98%);
-    --destructive: hsl(0, 84%, 60%);
-    --destructive-foreground: hsl(0, 0%, 98%);
-    --border: hsl(0, 0%, 14.9%);
-    --input: hsl(0, 0%, 14.9%);
-    --ring: hsl(0, 0%, 83.1%);
-    --chart-1: hsl(220, 70%, 50%);
-    --chart-2: hsl(160, 60%, 45%);
-    --chart-3: hsl(30, 80%, 55%);
-    --chart-4: hsl(280, 65%, 60%);
-    --chart-5: hsl(340, 75%, 55%);
-    --sidebar-background: hsl(0, 0%, 7%);
-    --sidebar-foreground: hsl(0, 0%, 80%);
-    --sidebar-primary: hsl(360, 100%, 100%);
-    --sidebar-primary-foreground: hsl(0, 0%, 100%);
-    --sidebar-accent: hsl(0, 0%, 15.9%);
-    --sidebar-accent-foreground: hsl(240, 4.8%, 95.9%);
-    --sidebar-border: hsl(0, 0%, 15.9%);
-    --sidebar-ring: hsl(217.2, 91.2%, 59.8%);
-}
-
-@layer base {
-    * {
-        @apply border-border;
+        border-color: var(--color-border, currentColor);
     }
 
     body {
-        @apply bg-background text-foreground;
+        @apply bg-background text-foreground font-sans antialiased;
+    }
+
+    h1,
+    h2,
+    h3 {
+        font-family: var(--font-heading);
+    }
+}
+
+@utility tabular {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Kartu putih standar: garis tipis + bayangan halus. */
+@utility panel {
+    background-color: var(--color-surface-container-lowest);
+    border: 1px solid var(--color-outline-variant);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
     }
 }
