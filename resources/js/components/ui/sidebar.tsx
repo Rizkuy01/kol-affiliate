@@ -243,7 +243,7 @@ const SidebarTrigger = React.forwardRef<React.ElementRef<typeof Button>, React.C
                 {...props}
             >
                 <SidebarSimpleIcon />
-                <span className="sr-only">Toggle Sidebar</span>
+                <span className="sr-only">Buka atau tutup menu</span>
             </Button>
         );
     },
