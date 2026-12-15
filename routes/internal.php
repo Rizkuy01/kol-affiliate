@@ -10,6 +10,7 @@ use App\Http\Controllers\Internal\Collaboration\CollaborationController;
 use App\Http\Controllers\Internal\Collaboration\DocumentController;
 use App\Http\Controllers\Internal\Content\DeliverableController;
 use App\Http\Controllers\Internal\DashboardController;
+use App\Http\Controllers\Internal\GlobalSearchController;
 use App\Http\Controllers\Internal\Payment\PaymentRequestController;
 use App\Http\Controllers\Internal\Payment\PaymentTermController;
 use App\Http\Controllers\Internal\Pengaturan\MasterDataController;
@@ -36,6 +37,8 @@ Route::prefix('app')
     ->middleware(['auth', 'role:'.Role::internalMiddleware()])
     ->group(function () {
         Route::get('/', DashboardController::class)->name('dashboard');
+        // FR-DAT-01: pencarian global di header.
+        Route::get('cari', GlobalSearchController::class)->middleware('throttle:120,1')->name('cari');
 
         // Profil sendiri dan password
         Route::get('akun', [ProfileController::class, 'edit'])->name('akun.edit');

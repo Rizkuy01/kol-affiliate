@@ -141,6 +141,20 @@ Setiap pengguna, internal maupun talent, bisa memilih tema lewat menu akun di ka
 
 Pilihan disimpan di browser perangkat itu, jadi bisa berbeda antara laptop dan ponsel. Halaman login juga mengikuti pilihan terakhir di perangkat tersebut. Pratinjau konten Instagram/TikTok/YouTube tetap bertampilan aslinya karena dimuat dari situs masing-masing.
 
+### 3.5 Pencarian global (FR-DAT-01)
+
+Di header area internal ada kotak **Cari talent atau kerja sama**. Buka dari halaman mana pun dengan klik atau pintasan `Ctrl+K` (`⌘K` di Mac). Di ponsel, kotak ini berupa tombol kaca pembesar.
+
+| Mencari | Berdasarkan |
+|---|---|
+| Talent | Nama, username akun sosial (dengan atau tanpa `@`), email, nomor telepon (`0812…` dan `62812…` sama-sama ditemukan) |
+| Kerja sama | Nomor referensi, nama talent |
+
+- **Cara mencari:** ketik minimal 2 huruf. Setiap kelompok menampilkan paling banyak 5 hasil. Pilih dengan panah atas/bawah lalu Enter, atau klik hasilnya.
+- **Lihat semua hasil:** pilihan **Semua talent / Semua kerja sama untuk "…"** membuka halaman daftar dengan pencarian yang sama.
+- **Batas hak akses:** hasil mengikuti hak akses. Kelompok yang tidak boleh dilihat tidak ikut dicari, dan Finance hanya menemukan kerja sama yang punya pengajuan pembayaran. Role yang tidak boleh melihat talent maupun kerja sama tidak melihat kotak ini.
+- **Data sensitif:** NPWP dan nomor rekening tidak pernah ikut dicari.
+
 ---
 
 ## 4. Data utama dan hubungannya

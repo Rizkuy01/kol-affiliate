@@ -2,6 +2,7 @@ import AppLogo from '@/components/app-logo';
 import AppToaster from '@/components/app-toaster';
 import AppearanceMenu from '@/components/appearance-menu';
 import InitialsAvatar from '@/components/initials-avatar';
+import GlobalSearch from '@/components/internal/global-search';
 import { mainNavigation, settingsNavigation } from '@/components/internal/navigation';
 import NotificationBell from '@/components/notifications/notification-bell';
 import { Button } from '@/components/ui/button';
@@ -60,6 +61,7 @@ export default function InternalLayout({ children, breadcrumbs = [] }: InternalL
                     <Breadcrumbs items={breadcrumbs} />
 
                     <div className="ml-auto flex items-center gap-1">
+                        <GlobalSearch />
                         <SystemAlertLink />
                         <NotificationBell area="internal" />
                         <UserMenu />
