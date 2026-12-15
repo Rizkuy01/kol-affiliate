@@ -18,6 +18,8 @@ Schedule::call(fn () => Cache::put(CheckConfiguration::HEARTBEAT_KEY, now()->toI
 
 // SCH-01/SCH-02: pengingat deadline konten dan pengiriman macet (N-06, N-07, N-08).
 Schedule::command('app:kirim-pengingat')->dailyAt('07:00')->timezone('Asia/Jakarta')->withoutOverlapping();
+// Data demo bergerak sendiri setiap pagi di server QA (hanya bila DEMO_MODE=true).
+Schedule::command('app:demo-tick')->dailyAt('06:30')->timezone('Asia/Jakarta')->when(fn () => (bool) config('app.demo_mode'));
 // FR-NTF-04: retensi notifikasi 90 hari.
 Schedule::command('app:hapus-notifikasi-lama')->dailyAt('02:30')->timezone('Asia/Jakarta');
 // SCH-08: pangkas job gagal yang lebih dari 30 hari.

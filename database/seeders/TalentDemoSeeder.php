@@ -18,11 +18,11 @@ class TalentDemoSeeder extends Seeder
      * [nama, email, telepon, kol, affiliate, status, niche (kode), akun [platform kode, username, followers]]
      */
     private const TALENTS = [
-        ['Nadia Kusuma', 'talent@kol.test', '081288412209', true, true, 'active', ['beauty', 'skincare'], [['tiktok', 'nadiakusuma', 182000], ['instagram', 'nadiakusuma', 96500]]],
-        ['Dimas Pratama', 'dimas.tech@contoh.id', '081344209102', true, false, 'active', ['tech-gadget'], [['instagram', 'dimas.tech', 54000], ['tiktok', 'dimas.tech', 21000]]],
-        ['Sinta Dewi', 'sinta.dewi@contoh.id', '085711903341', false, true, 'active', ['home-living'], [['tiktok', 'sintashopee', 12500], ['shopee', 'sintashopee', null]]],
+        ['Nadia Kusuma', 'talent@kol.test', '081288412209', true, true, 'active', ['parenting', 'food-beverage'], [['tiktok', 'nadiakusuma', 182000], ['instagram', 'nadiakusuma', 96500]]],
+        ['Dimas Pratama', 'dimas.tech@contoh.id', '081344209102', true, false, 'active', ['parenting', 'education'], [['instagram', 'dimas.tech', 54000], ['tiktok', 'dimas.tech', 21000]]],
+        ['Sinta Dewi', 'sinta.dewi@contoh.id', '085711903341', false, true, 'active', ['lifestyle', 'parenting'], [['tiktok', 'sintashopee', 12500], ['shopee', 'sintashopee', null]]],
         ['Kevin Wijaya', null, '081177624500', true, false, 'prospect', ['food-beverage'], [['instagram', 'kevinreview', 8700]]],
-        ['Aulia Putri', 'aulia.daily@contoh.id', '082199021184', true, true, 'active', ['fashion'], [['tiktok', 'aulia.daily', 240000], ['shopee', 'aulia.daily', null]]],
+        ['Aulia Putri', 'aulia.daily@contoh.id', '082199021184', true, true, 'active', ['parenting', 'lifestyle'], [['tiktok', 'aulia.daily', 240000], ['shopee', 'aulia.daily', null]]],
         ['Raka Mahendra', 'rakafit@contoh.id', '087855107823', false, true, 'inactive', ['health-fitness'], [['tiktok', 'rakafit', 15300]]],
     ];
 

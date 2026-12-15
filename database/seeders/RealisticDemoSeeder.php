@@ -39,7 +39,10 @@ use App\Models\User;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Closure;
+use Database\Seeders\Support\DemoTheme;
 use Illuminate\Database\Seeder;
+use Illuminate\Notifications\ChannelManager;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -59,8 +62,15 @@ use stdClass;
  * Kejadian yang jatuh setelah "sekarang" tidak dijalankan, sehingga kerja sama terbaru
  * berhenti secara alami di tengah proses (dikemas, dalam pengiriman, menunggu review, ...).
  *
- * Hanya untuk lokal: `php artisan db:seed --class=RealisticDemoSeeder`.
- * Email dan notifikasi dipalsukan selama seeding — tidak ada email yang terkirim.
+ * Isi (produk, campaign, ide konten, link konten) dibaca dari tema di
+ * database/seeders/data (bawaan: Little Joy Indonesia). Selain riwayat ±6 bulan,
+ * ada campaign dan kerja sama mendatang beserta deadline konten dan jatuh tempo
+ * termin 1 sampai 3 bulan ke depan, sehingga grafik dan proyeksi terisi.
+ *
+ * Berjalan di local, atau di staging bila DEMO_DATA=true; production selalu ditolak:
+ * `php artisan db:seed --class=RealisticDemoSeeder`.
+ * Email dipalsukan selama seeding: tidak ada email yang terkirim. Notifikasi untuk
+ * kejadian 3 hari terakhir disimpan ke database agar lonceng berisi.
  */
 class RealisticDemoSeeder extends Seeder
 {
@@ -73,29 +83,6 @@ class RealisticDemoSeeder extends Seeder
         ['Rina Oktaviani', 'rina@kol.test'],
         ['Bagas Saputra', 'bagas@kol.test'],
         ['Tiara Lestari', 'tiara@kol.test'],
-    ];
-
-    /** [nama, mulai (hari dari sekarang), durasi (hari), tujuan] */
-    private const CAMPAIGNS = [
-        ['Summer Glow Juni', -190, 35, 'Awareness rangkaian sunscreen & body care di musim liburan sekolah.'],
-        ['Merdeka Sale 17.8', -135, 25, 'Mendorong transaksi marketplace lewat affiliate di momen 17 Agustus.'],
-        ['9.9 Super Shopping Day', -100, 18, 'Lonjakan penjualan affiliate selama 9.9.'],
-        ['Payday Oktober', -70, 20, 'Konten review produk gadget menjelang gajian.'],
-        ['11.11 Mega Sale', -45, 22, 'Kampanye diskon besar 11.11 bersama KOL beauty & gadget.'],
-        ['Year End Beauty Fest', -20, 40, 'Paket hadiah akhir tahun untuk kategori beauty.'],
-    ];
-
-    /** [sku, nama, kategori, nilai acuan] */
-    private const PRODUCTS = [
-        ['SKN-TNR-150', 'Hydrating Toner 150 ml', 'Skincare', 109_000],
-        ['SKN-CLN-100', 'Gentle Cleanser 100 ml', 'Skincare', 89_000],
-        ['SKN-BDY-LTN', 'Body Lotion Brightening 250 ml', 'Body care', 75_000],
-        ['MKP-CSN-02', 'Cushion Matte SPF 35', 'Makeup', 159_000],
-        ['MKP-MSC-WP', 'Mascara Waterproof', 'Makeup', 85_000],
-        ['GDG-SWT-FIT', 'Smartwatch Fit Lite', 'Gadget', 699_000],
-        ['GDG-CHG-65W', 'Charger GaN 65W', 'Gadget', 329_000],
-        ['HML-DFS-300', 'Aroma Diffuser 300 ml', 'Home living', 219_000],
-        ['FNB-CLD-BRW', 'Cold Brew Coffee 6 botol', 'Food & beverage', 120_000],
     ];
 
     private const FIRST_NAMES = [
@@ -121,41 +108,6 @@ class RealisticDemoSeeder extends Seeder
 
     private const BANKS = ['BCA', 'Mandiri', 'BNI', 'BRI', 'CIMB Niaga', 'Bank Jago', 'SeaBank'];
 
-    /** Niche → kategori produk yang cocok. */
-    private const NICHE_CATEGORIES = [
-        'beauty' => ['Skincare', 'Makeup', 'Body care'],
-        'skincare' => ['Skincare', 'Body care'],
-        'fashion' => ['Makeup', 'Body care'],
-        'lifestyle' => ['Home living', 'Food & beverage', 'Skincare'],
-        'tech-gadget' => ['Gadget'],
-        'gaming' => ['Gadget'],
-        'home-living' => ['Home living'],
-        'food-beverage' => ['Food & beverage'],
-        'parenting' => ['Body care', 'Home living'],
-        'health-fitness' => ['Gadget', 'Food & beverage'],
-    ];
-
-    /** [platform, format, judul] per kelompok kategori. */
-    private const CONTENT_IDEAS = [
-        'beauty' => [
-            ['tiktok', 'video-pendek', 'TikTok review jujur %s'],
-            ['instagram', 'video-pendek', 'Reels before-after %s'],
-            ['instagram', 'carousel', 'Carousel cara pakai %s'],
-            ['instagram', 'story', 'Story swipe-up %s'],
-            ['youtube', 'video-panjang', 'Video rutinitas pagi dengan %s'],
-        ],
-        'gadget' => [
-            ['youtube', 'video-panjang', 'Review lengkap %s'],
-            ['tiktok', 'video-pendek', 'TikTok unboxing %s'],
-            ['instagram', 'video-pendek', 'Reels tes ketahanan %s'],
-        ],
-        'general' => [
-            ['tiktok', 'video-pendek', 'TikTok daily vlog dengan %s'],
-            ['instagram', 'feed-foto', 'Feed estetik %s'],
-            ['shopee', 'ulasan-produk', 'Ulasan marketplace %s'],
-        ],
-    ];
-
     /** @var list<array{0: CarbonImmutable, 1: int, 2: User|null, 3: Closure}> */
     private array $events = [];
 
@@ -165,11 +117,25 @@ class RealisticDemoSeeder extends Seeder
 
     private int $skipped = 0;
 
+    /** @var array<string, int> giliran pemakaian link konten per platform */
+    private array $urlTurns = [];
+
+    /** Kejadian sejak waktu ini menyimpan notifikasi sungguhan (database), agar lonceng terasa hidup. */
+    private CarbonImmutable $liveNotificationsFrom;
+
+    private bool $notificationsLive = false;
+
     /** @var array<string, int> */
     private array $skipReasons = [];
 
     public function run(): void
     {
+        if (! DemoTheme::allowed()) {
+            $this->command?->warn('Data demo hanya untuk local, atau staging dengan DEMO_DATA=true.');
+
+            return;
+        }
+
         if (Talent::query()->where('email', 'like', '%@'.self::EMAIL_DOMAIN)->exists()) {
             $this->command?->warn('Data demo realistis sudah ada, dilewati.');
 
@@ -188,6 +154,7 @@ class RealisticDemoSeeder extends Seeder
         Notification::fake();
         Mail::fake();
         $this->realNow = CarbonImmutable::now();
+        $this->liveNotificationsFrom = $this->realNow->subDays(3)->startOfDay();
 
         $pics = collect([$admin, ...$this->pics()]);
         $products = $this->products();
@@ -197,9 +164,14 @@ class RealisticDemoSeeder extends Seeder
         foreach ($talents as $talent) {
             $this->planTalentCollaborations($talent, $pics->all(), $campaigns, $products, $finance);
         }
+        $this->planUpcomingCollaborations($talents, $pics->all(), $campaigns, $products, $finance);
 
         // Satu transaksi: bila ada yang gagal, tidak ada data setengah jadi.
         DB::transaction(fn () => $this->runEvents());
+
+        // Pengingat harian (deadline konten, pengiriman macet, jatuh tempo) seperti pagi ini.
+        $this->liveNotifications();
+        Artisan::call('app:kirim-pengingat');
 
         $this->command?->info(sprintf(
             'Selesai: %d talent, %d kerja sama, %d pengiriman, %d konten, %d pengajuan.',
@@ -241,8 +213,8 @@ class RealisticDemoSeeder extends Seeder
      */
     private function products(): array
     {
-        foreach (self::PRODUCTS as [$sku, $name, $category, $value]) {
-            Product::query()->firstOrCreate(['sku' => $sku], ['name' => $name, 'category' => $category, 'reference_value' => $value, 'is_active' => true]);
+        foreach (DemoTheme::get('products') as [$sku, $name, $category, $value, $description, $active]) {
+            Product::query()->firstOrCreate(['sku' => $sku], ['name' => $name, 'category' => $category, 'reference_value' => $value, 'description' => $description, 'is_active' => $active]);
         }
 
         return Product::query()->where('is_active', true)->get()->groupBy('category')->map(fn ($g) => $g->all())->all();
@@ -257,10 +229,11 @@ class RealisticDemoSeeder extends Seeder
         $change = app(ChangeCampaignStatus::class);
         $plans = [];
 
-        foreach (self::CAMPAIGNS as [$name, $startOffset, $duration, $objective]) {
+        foreach (DemoTheme::get('campaigns') as [$name, $startOffset, $duration, $objective]) {
             $plan = new stdClass;
             $plan->start = $this->realNow->addDays($startOffset)->startOfDay();
             $plan->end = $plan->start->addDays($duration);
+            $plan->upcoming = false;
             $plan->model = null;
             $plans[] = $plan;
 
@@ -278,11 +251,37 @@ class RealisticDemoSeeder extends Seeder
             $this->at($plan->end->addDay(), $admin, fn () => $change->handle($plan->model, CampaignStatus::Completed));
         }
 
+        // Campaign mendatang: dibuat beberapa hari lalu, mulai di masa depan (proyeksi).
+        foreach (DemoTheme::get('upcoming_campaigns') as [$name, $startOffset, $duration, $objective, $status]) {
+            $plan = new stdClass;
+            $plan->start = $this->realNow->addDays($startOffset)->startOfDay();
+            $plan->end = $plan->start->addDays($duration);
+            $plan->upcoming = true;
+            $plan->model = null;
+            $plans[] = $plan;
+
+            $createdAt = $this->realNow->subDays(mt_rand(4, 9))->setTime(10, mt_rand(0, 59));
+            $this->at($createdAt, $admin, function () use ($plan, $save, $name, $objective, $admin) {
+                $plan->model = $save->handle(new Campaign, [
+                    'name' => $name,
+                    'description' => "Campaign {$name}.",
+                    'objective' => $objective,
+                    'start_date' => $plan->start->toDateString(),
+                    'end_date' => $plan->end->toDateString(),
+                    'pic_user_id' => $admin->id,
+                ]);
+            });
+            if ($status === 'active') {
+                $this->at($createdAt->addDays(2), $admin, fn () => $change->handle($plan->model, CampaignStatus::Active));
+            }
+        }
+
         // Campaign demo yang sudah ada ikut dipakai untuk kerja sama terbaru.
         foreach (Campaign::query()->where('status', CampaignStatus::Active->value)->get() as $existing) {
             $plan = new stdClass;
             $plan->start = CarbonImmutable::parse($existing->start_date);
             $plan->end = CarbonImmutable::parse($existing->end_date);
+            $plan->upcoming = false;
             $plan->model = $existing;
             $plans[] = $plan;
         }
@@ -312,7 +311,7 @@ class RealisticDemoSeeder extends Seeder
             $plan->handle = Str::of($name)->lower()->replace(' ', '.')->toString();
             $plan->email = $plan->handle.'@'.self::EMAIL_DOMAIN;
             $plan->joined = $this->realNow->subDays(mt_rand(25, 230))->startOfDay();
-            $plan->niche = $this->pick(array_keys(self::NICHE_CATEGORIES));
+            $plan->niche = $this->pick(array_keys(DemoTheme::get('niche_categories')));
             $plan->isKol = mt_rand(1, 100) <= 75;
             $plan->isAffiliate = ! $plan->isKol || mt_rand(1, 100) <= 35;
             $roll = mt_rand(1, 100);
@@ -339,7 +338,7 @@ class RealisticDemoSeeder extends Seeder
                     'bank_account_number' => $plan->bank[1],
                     'bank_account_holder' => $plan->bank[2],
                 ]);
-                $extraNiche = $this->pick(['lifestyle', 'beauty', 'fashion', 'entertainment', 'education']);
+                $extraNiche = $this->pick(DemoTheme::get('extra_niches'));
                 $talent->niches()->sync($niches->only(array_unique([$plan->niche, $extraNiche]))->values());
 
                 $base = $plan->isKol ? mt_rand(8, 450) * 1000 : mt_rand(2, 40) * 1000;
@@ -414,6 +413,12 @@ class RealisticDemoSeeder extends Seeder
         for ($i = 0; $i < $count; $i++) {
             // Lebih rapat ke hari ini: operasional terus bertambah, dan proses terbaru masih berjalan.
             $starts[] = $this->realNow->subDays((int) round($span * (mt_rand(0, 1000) / 1000) ** 1.6))->startOfDay();
+            // Lonjakan saat campaign: sebagian kerja sama dimulai di jendela campaign yang sudah berjalan.
+            $window = collect($campaigns)->filter(fn ($c) => ! $c->upcoming && $c->start->gte($earliest) && $c->start->lte($this->realNow))->values();
+            if ($window->isNotEmpty() && mt_rand(1, 100) <= 30) {
+                $c = $window[mt_rand(0, $window->count() - 1)];
+                $starts[$i] = $c->start->addDays(mt_rand(0, max(0, min((int) $c->start->diffInDays($c->end), (int) $c->start->diffInDays($this->realNow)))))->startOfDay();
+            }
         }
         sort($starts);
 
@@ -427,8 +432,38 @@ class RealisticDemoSeeder extends Seeder
                 continue;
             }
 
-            $campaign = collect($campaigns)->first(fn ($c) => $start->betweenIncluded($c->start->subDays(5), $c->end) && mt_rand(1, 100) <= 85);
-            $previousEnd = $this->planCollaboration($talent, $start->setTime(mt_rand(8, 11), mt_rand(0, 59)), $this->pick($pics), $campaign, $products, $finance);
+            $campaign = collect($campaigns)->first(fn ($c) => ! $c->upcoming && $start->betweenIncluded($c->start->subDays(5), $c->end) && mt_rand(1, 100) <= 85);
+            $at = $start->setTime(mt_rand(8, 11), mt_rand(0, 59));
+            // Kerja sama hari ini dibuat beberapa jam lalu, bukan nanti siang.
+            if ($at->gt($this->realNow)) {
+                $at = $this->realNow->subMinutes(mt_rand(20, 240));
+            }
+            $previousEnd = $this->planCollaboration($talent, $at, $this->pick($pics), $campaign, $products, $finance);
+        }
+    }
+
+    /**
+     * Kerja sama untuk campaign mendatang: disepakati beberapa hari terakhir, konten dan
+     * pelunasan jatuh di masa campaign (1 sampai 3 bulan ke depan).
+     *
+     * @param  list<stdClass>  $talents
+     * @param  list<User>  $pics
+     * @param  list<stdClass>  $campaigns
+     * @param  array<string, list<Product>>  $products
+     */
+    private function planUpcomingCollaborations(array $talents, array $pics, array $campaigns, array $products, User $finance): void
+    {
+        $active = array_values(array_filter($talents, fn ($t) => $t->status === 'active'));
+
+        foreach (array_filter($campaigns, fn ($c) => $c->upcoming) as $campaign) {
+            $chosen = collect($active)->shuffle(mt_rand())->take(mt_rand(4, 6));
+            foreach ($chosen as $talent) {
+                $start = $this->realNow->subDays(mt_rand(0, 3))->setTime(mt_rand(8, 15), mt_rand(0, 59));
+                if ($start->gt($this->realNow)) {
+                    $start = $this->realNow->subMinutes(mt_rand(20, 240));
+                }
+                $this->planCollaboration($talent, $start, $this->pick($pics), $campaign, $products, $finance, upcoming: true);
+            }
         }
     }
 
@@ -437,13 +472,14 @@ class RealisticDemoSeeder extends Seeder
      *
      * @param  array<string, list<Product>>  $products
      */
-    private function planCollaboration(stdClass $talent, CarbonImmutable $start, User $pic, ?stdClass $campaign, array $products, User $finance): CarbonImmutable
+    private function planCollaboration(stdClass $talent, CarbonImmutable $start, User $pic, ?stdClass $campaign, array $products, User $finance, bool $upcoming = false): CarbonImmutable
     {
         $type = $talent->isKol ? 'kol' : 'affiliate';
         $c = new stdClass;
         $c->model = null;
         $c->allocations = [];
         $c->deliverables = [];
+        $c->hasUnpaid = false;
 
         $this->at($start, $pic, function () use ($c, $talent, $campaign, $type, $pic) {
             $c->model = app(SaveCollaboration::class)->handle(new Collaboration, [
@@ -452,12 +488,12 @@ class RealisticDemoSeeder extends Seeder
                 'type' => $type,
                 'agreement_date' => now()->toDateString(),
                 'pic_user_id' => $pic->id,
-                'notes_for_talent' => $this->pick([null, 'Mohon kirim draft sebelum tayang untuk direview.', 'Cantumkan kode voucher di caption.', 'Tag akun resmi brand di setiap konten.']),
+                'notes_for_talent' => $this->pick(DemoTheme::get('notes_for_talent')),
             ]);
         });
 
         // Produk barter sesuai niche talent.
-        $categories = self::NICHE_CATEGORIES[$talent->niche] ?? ['Skincare'];
+        $categories = DemoTheme::get('niche_categories')[$talent->niche] ?? array_keys($products);
         $pool = collect($categories)->flatMap(fn ($cat) => $products[$cat] ?? [])->values()->all() ?: collect($products)->flatten()->all();
         $chosen = collect($pool)->shuffle(mt_rand())->take(mt_rand(1, min(3, count($pool))))->all();
         foreach ($chosen as $product) {
@@ -470,14 +506,14 @@ class RealisticDemoSeeder extends Seeder
         // Nasib kerja sama: sebagian kecil masih draft, ditunda, atau batal.
         $fate = mt_rand(1, 100);
         $age = (int) $start->diffInDays($this->realNow);
-        if ($age <= 4 && $fate <= 45) {
+        if (! $upcoming && $age <= 4 && $fate <= 45) {
             return $start->addDays(5);
         }
 
         $agreedAt = $start->addDays(1)->setTime(10, mt_rand(0, 59));
         $this->at($agreedAt, $pic, fn () => app(ChangeCollaborationStatus::class)->handle($c->model, CollaborationStatus::Agreed));
 
-        if ($fate > 96 && $age > 15) {
+        if (! $upcoming && $fate > 96 && $age > 15) {
             $this->at($agreedAt->addDays(mt_rand(3, 8)), $pic, function () use ($c) {
                 app(ChangeCollaborationStatus::class)->handle($c->model, CollaborationStatus::Cancelled);
             });
@@ -489,10 +525,11 @@ class RealisticDemoSeeder extends Seeder
         $this->at($progressAt, $pic, fn () => app(ChangeCollaborationStatus::class)->handle($c->model, CollaborationStatus::InProgress));
 
         $receivedOn = $this->planShipment($c, $talent, $pic, $progressAt);
-        $lastPublished = $this->planDeliverables($c, $talent, $pic, $progressAt, $receivedOn);
-        $lastPaid = $this->planPayments($c, $talent, $pic, $finance, $progressAt, $lastPublished, $type);
+        $deadlineBase = $upcoming ? $campaign->start : null;
+        $lastPublished = $this->planDeliverables($c, $talent, $pic, $progressAt, $receivedOn, $deadlineBase);
+        $lastPaid = $this->planPayments($c, $talent, $pic, $finance, $progressAt, $lastPublished, $type, $upcoming ? $campaign : null);
 
-        if ($fate > 92 && $fate <= 96 && $age > 20) {
+        if (! $upcoming && $fate > 92 && $fate <= 96 && $age > 20) {
             $this->at($progressAt->addDays(mt_rand(6, 12)), $pic, fn () => app(ChangeCollaborationStatus::class)->handle($c->model, CollaborationStatus::OnHold));
 
             return $progressAt->addDays(30);
@@ -501,7 +538,7 @@ class RealisticDemoSeeder extends Seeder
         $done = $lastPaid ?? $lastPublished;
         if ($done) {
             $this->at($done->addDays(mt_rand(1, 4))->setTime(15, mt_rand(0, 59)), $pic, function () use ($c) {
-                if ($c->model->status === CollaborationStatus::InProgress) {
+                if (! $c->hasUnpaid && $c->model->status === CollaborationStatus::InProgress) {
                     app(ChangeCollaborationStatus::class)->handle($c->model, CollaborationStatus::Completed);
                 }
             });
@@ -582,17 +619,25 @@ class RealisticDemoSeeder extends Seeder
      * Konten: dikerjakan setelah produk diterima, draft, review (kadang revisi), lalu tayang.
      * Mengembalikan tanggal tayang terakhir (rencana) atau null bila tidak ada konten.
      */
-    private function planDeliverables(stdClass $c, stdClass $talent, User $pic, CarbonImmutable $from, CarbonImmutable $receivedOn): ?CarbonImmutable
+    private function planDeliverables(stdClass $c, stdClass $talent, User $pic, CarbonImmutable $from, CarbonImmutable $receivedOn, ?CarbonImmutable $deadlineBase = null): ?CarbonImmutable
     {
-        $group = in_array($talent->niche, ['tech-gadget', 'gaming'], true) ? 'gadget' : (in_array($talent->niche, ['beauty', 'skincare', 'fashion'], true) ? 'beauty' : 'general');
-        $ideas = collect(self::CONTENT_IDEAS[$group])->shuffle(mt_rand())->take(mt_rand(1, 3))->all();
+        $ideasByGroup = DemoTheme::get('content_ideas');
+        $group = match (true) {
+            in_array($talent->niche, ['parenting', 'education', 'health-fitness'], true) => 'parenting',
+            $talent->niche === 'food-beverage' => 'food',
+            default => 'general',
+        };
+        $ideas = collect($ideasByGroup[$group] ?? $ideasByGroup['general'])->shuffle(mt_rand())->take(mt_rand(1, 3))->all();
         $diligent = mt_rand(1, 100) <= 75;
         $last = null;
 
         foreach ($ideas as $index => [$platform, $format, $titlePattern]) {
             $d = new stdClass;
             $d->model = null;
-            $deadline = $receivedOn->addDays(mt_rand(10, 21) + $index * 4);
+            // Konten campaign mendatang tayang saat campaign berjalan (deadline sampai ±2 bulan ke depan).
+            $deadline = $deadlineBase
+                ? $deadlineBase->max($receivedOn)->addDays(mt_rand(3, 20) + $index * 4)
+                : $receivedOn->addDays(mt_rand(10, 21) + $index * 4);
             $createdAt = $from->addMinutes(40 + $index);
 
             $this->at($createdAt, $pic, function () use ($c, $d, $platform, $format, $titlePattern, $deadline, $pic) {
@@ -601,13 +646,13 @@ class RealisticDemoSeeder extends Seeder
                     'platform_id' => (int) Platform::query()->where('code', $platform)->value('id'),
                     'content_format_id' => (int) ContentFormat::query()->where('code', $format)->value('id'),
                     'title' => sprintf($titlePattern, $product),
-                    'brief' => 'Tampilkan produk di 3 detik pertama, sebut manfaat utama, dan cantumkan kode promo di caption.',
+                    'brief' => DemoTheme::get('brief'),
                     'deadline' => $deadline->toDateString(),
                     'quantity' => 1,
                 ], $pic)[0];
             });
 
-            $late = ! $diligent && mt_rand(1, 100) <= 60;
+            $late = ! $deadlineBase && ! $diligent && mt_rand(1, 100) <= 60;
             $startWork = $receivedOn->addDays(mt_rand(1, 3))->setTime(mt_rand(9, 20), mt_rand(0, 59));
             $draftAt = $late ? $deadline->addDays(mt_rand(0, 3)) : $deadline->subDays(mt_rand(4, 8));
             $draftAt = $draftAt->max($startWork->addDay())->setTime(mt_rand(10, 22), mt_rand(0, 59));
@@ -624,7 +669,7 @@ class RealisticDemoSeeder extends Seeder
             if ($revision) {
                 $revisionAt = $approvedAt;
                 $this->at($revisionAt, $pic, fn () => app(ChangeDeliverableStatus::class)->handle($d->model, DeliverableStatus::RevisionRequired, [
-                    'note' => $this->pick(['Logo produk belum terlihat jelas, mohon tampilkan lebih lama di awal video.', 'Mohon sebut kode voucher secara lisan juga.', 'Pencahayaan kurang, produk terlihat gelap.']),
+                    'note' => $this->pick(DemoTheme::get('revision_notes')),
                 ], $pic));
                 $redraftAt = $revisionAt->addDays(mt_rand(1, 3))->setTime(mt_rand(10, 22), 0);
                 $this->at($redraftAt, null, fn () => $this->sendDraft($d, $talent, $pic, $c));
@@ -676,7 +721,7 @@ class RealisticDemoSeeder extends Seeder
         $url = 'https://drive.google.com/file/d/'.Str::random(24).'/view';
         if ($talent->portal === 'account' && $talent->user) {
             Auth::setUser($talent->user);
-            app(SubmitContent::class)->draft($d->model, ['url' => $url, 'note' => $this->pick([null, 'Mohon dicek ya kak.', 'Versi pertama, siap direvisi.'])], $talent->user);
+            app(SubmitContent::class)->draft($d->model, ['url' => $url, 'note' => $this->pick([null, ...DemoTheme::get('drafts')])], $talent->user);
 
             return;
         }
@@ -689,13 +734,26 @@ class RealisticDemoSeeder extends Seeder
      * KOL: fee dua termin (DP & pelunasan setelah konten tayang). Affiliate: komisi sekali bayar.
      * Mengembalikan tanggal pembayaran terakhir (rencana).
      */
-    private function planPayments(stdClass $c, stdClass $talent, User $pic, User $finance, CarbonImmutable $from, ?CarbonImmutable $lastPublished, string $type): ?CarbonImmutable
+    private function planPayments(stdClass $c, stdClass $talent, User $pic, User $finance, CarbonImmutable $from, ?CarbonImmutable $lastPublished, string $type, ?stdClass $upcomingCampaign = null): ?CarbonImmutable
     {
         $p = new stdClass;
         $p->model = null;
         $contentDone = $lastPublished ?? $from->addDays(30);
 
-        if ($type === 'kol') {
+        if ($upcomingCampaign) {
+            // Kerja sama campaign mendatang: tiga termin sampai setelah campaign selesai.
+            $fee = mt_rand(6, 30) * 250_000;
+            $dp = (int) round($fee * 0.3 / 50_000) * 50_000;
+            $second = (int) round($fee * 0.3 / 50_000) * 50_000;
+            $terms = [
+                ['DP', $dp, $from->addDays(mt_rand(3, 6))],
+                ['Termin 2', $second, $upcomingCampaign->start->addDays(7)],
+                ['Pelunasan', $fee - $dp - $second, $upcomingCampaign->end->addDays(14)],
+            ];
+            $typeCode = 'fee-kol';
+            $reason = 'Fee konten campaign sesuai kesepakatan kerja sama.';
+            $createdAt = $from->addHours(3);
+        } elseif ($type === 'kol') {
             $fee = mt_rand(3, 30) * 250_000;
             $dp = (int) round($fee / 2 / 50_000) * 50_000;
             $terms = [
@@ -738,6 +796,14 @@ class RealisticDemoSeeder extends Seeder
 
         $last = null;
         foreach ($terms as $index => [, , $due]) {
+            // Sebagian termin yang baru lewat jatuh tempo belum sempat dibayar Finance
+            // (penanda "lewat jatuh tempo" dan pengingat N-19 punya isi).
+            if ($due->lt($this->realNow) && $due->gt($this->realNow->subDays(35)) && mt_rand(1, 100) <= 30) {
+                $c->hasUnpaid = true;
+
+                break;
+            }
+
             $paidOn = $due->addDays(mt_rand(-2, 3))->max($createdAt->addDay())->setTime(mt_rand(10, 16), mt_rand(0, 59));
             $this->at($paidOn, $finance, function () use ($p, $index, $finance, $paidOn) {
                 $term = $p->model->terms()->orderBy('sequence')->skip($index)->first();
@@ -752,8 +818,17 @@ class RealisticDemoSeeder extends Seeder
         return $last;
     }
 
+    /** Link konten tayang: post asli dari tema dipakai bergiliran; platform lain memakai link contoh. */
     private function contentUrl(string $platform): string
     {
+        $pool = DemoTheme::get('content_urls')[$platform] ?? [];
+        if ($pool !== []) {
+            $turn = $this->urlTurns[$platform] ?? 0;
+            $this->urlTurns[$platform] = $turn + 1;
+
+            return $pool[$turn % count($pool)];
+        }
+
         $id = Str::random(11);
 
         return match ($platform) {
@@ -782,6 +857,10 @@ class RealisticDemoSeeder extends Seeder
                 continue;
             }
 
+            if (! $this->notificationsLive && $when->gte($this->liveNotificationsFrom)) {
+                $this->liveNotifications();
+            }
+
             Carbon::setTestNow($when);
             CarbonImmutable::setTestNow($when);
             $actor ? Auth::setUser($actor) : Auth::forgetGuards();
@@ -798,6 +877,19 @@ class RealisticDemoSeeder extends Seeder
         Carbon::setTestNow();
         CarbonImmutable::setTestNow();
         Auth::forgetGuards();
+    }
+
+    /**
+     * Notifikasi berikutnya disimpan sungguhan (channel database). Email tetap palsu.
+     */
+    private function liveNotifications(): void
+    {
+        if ($this->notificationsLive) {
+            return;
+        }
+
+        Notification::swap(new ChannelManager(app()));
+        $this->notificationsLive = true;
     }
 
     /**
