@@ -58,6 +58,7 @@ Route::prefix('app')
             Route::get('{talent}/edit', [TalentController::class, 'edit'])->name('edit');
             Route::put('{talent}', [TalentController::class, 'update'])->name('update');
             Route::delete('{talent}', [TalentController::class, 'destroy'])->name('destroy');
+            Route::post('{talent}/anonimkan', [TalentController::class, 'anonymize'])->middleware('throttle:10,1')->name('anonimkan');
 
             Route::post('{talent}/data-sensitif', [SensitiveDataController::class, 'update'])->name('sensitif.update');
             Route::get('{talent}/dokumen/{attachment}', [SensitiveDataController::class, 'download'])->name('dokumen');

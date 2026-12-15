@@ -28,7 +28,7 @@ class TalentPolicy
 
     public function update(User $user, Talent $talent): bool
     {
-        return $user->can('talents.manage') && ! $talent->trashed();
+        return $user->can('talents.manage') && ! $talent->trashed() && ! $talent->isAnonymized();
     }
 
     public function delete(User $user, Talent $talent): bool
@@ -46,7 +46,7 @@ class TalentPolicy
 
     public function updateSensitive(User $user, Talent $talent): bool
     {
-        return $user->can('talents.view_sensitive') && ! $talent->trashed();
+        return $user->can('talents.view_sensitive') && ! $talent->trashed() && ! $talent->isAnonymized();
     }
 
     /**
@@ -54,7 +54,15 @@ class TalentPolicy
      */
     public function managePortalAccount(User $user, Talent $talent): bool
     {
-        return $user->can('talents.invite') && ! $talent->trashed();
+        return $user->can('talents.invite') && ! $talent->trashed() && ! $talent->isAnonymized();
+    }
+
+    /**
+     * FR-PDP-03: hanya pemilik izin `talents.anonymize` (bawaan Superadmin).
+     */
+    public function anonymize(User $user, Talent $talent): bool
+    {
+        return $user->can('talents.anonymize') && ! $talent->trashed() && ! $talent->isAnonymized();
     }
 
     public function viewActivity(User $user, Talent $talent): bool

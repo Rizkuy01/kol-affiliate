@@ -71,6 +71,10 @@ class TalentResource extends JsonResource
                     'sent_by' => $invitation->sender?->name,
                 ] : null,
             ],
+            'anonymized' => $this->anonymized_at ? [
+                'at' => $this->anonymized_at->toIso8601String(),
+                'by' => $this->anonymizedBy?->name,
+            ] : null,
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];

@@ -273,6 +273,22 @@ Aturan undangan:
 - Saat menerima undangan, talent membuat password dan **menyetujui kebijakan privasi** (persetujuan dicatat, FR-PDP-02). Akun talent lalu tertaut ke data talent.
 - Talent yang sudah punya akun tidak bisa diundang lagi; gunakan aktif/nonaktif.
 
+### 6.4 Anonimisasi talent (FR-PDP-03/04)
+
+Atas permintaan sah dari pemilik data (UU PDP), pemilik izin **Anonimisasi talent** (bawaan hanya Superadmin) dapat menghapus identitas talent secara permanen. Caranya: buka detail talent → kartu **Zona berbahaya** → **Anonimkan talent**, isi alasan, lalu ketik ulang nama talent.
+
+- **Syarat:** tidak ada kerja sama yang Disepakati, Berjalan, atau Ditunda, dan tidak ada termin yang belum dibayar. Bila syarat belum terpenuhi, kartu menampilkan alasannya dan tombolnya nonaktif.
+- **Yang dihapus:**
+  - nama (diganti "Talent anonim #id"), email, telepon, catatan internal;
+  - akun sosial dan semua alamat;
+  - NPWP, data rekening, dan file KTP/NPWP;
+  - nama, telepon, dan alamat penerima di pengiriman;
+  - nomor rekening dan nama pemilik rekening di pengajuan pembayaran;
+  - akun portal: dinonaktifkan, email diganti, sesi diputus, notifikasinya dihapus.
+- **Yang tetap disimpan:** kerja sama, alokasi, konten, angka pembayaran beserta nama penerima dan bank (catatan keuangan), serta laporan.
+- **Riwayat:** nilai data pribadi di riwayat lama dan teks notifikasi diganti `[dianonimkan]`. Satu entri **Talent dianonimkan** dicatat beserta pelaku, waktu, dan alasannya.
+- **Setelah dianonimkan:** halaman detail menampilkan penanda, data talent tidak bisa diubah, akun portal tidak bisa diundang atau diaktifkan, dan talent tidak bisa dipilih untuk kerja sama baru. Tindakan ini **tidak dapat dibatalkan**.
+
 ---
 
 ## 7. Modul Campaign
@@ -895,7 +911,6 @@ Daftar lengkap ada di BRD §BRL-01..20.
 | Hal | Status |
 |---|---|
 | **Dashboard Management** lengkap | Ditunda ke V2. |
-| **Anonimisasi talent** (hak akses `talents.anonymize`) | Hak akses sudah ada, fiturnya belum dibuat. |
 | **Insight konten** (views, engagement) | V2. |
 | **Invoice** otomatis | V2, perlu diskusi. |
 | Persiapan go-live | Backup, queue worker, scheduler, mode debug mati, panduan deploy. |
