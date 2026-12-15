@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\User;
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Database\Seeders\Support\DemoTheme;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -18,7 +19,8 @@ class DatabaseSeeder extends Seeder
             MasterDataSeeder::class,
         ]);
 
-        if (! app()->environment('local')) {
+        // Data demo: local, atau staging/server QA dengan DEMO_DATA=true. Production selalu menolak.
+        if (! DemoTheme::allowed()) {
             return;
         }
 

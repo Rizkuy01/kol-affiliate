@@ -70,7 +70,7 @@ Buka `http://localhost:8000`. Email (undangan portal, reset password) secara baw
 
 ### Akun demo
 
-Saat `APP_ENV=local`, seeder membuat akun berikut beserta data contoh (talent, campaign, kerja sama). Semua password: `password`.
+Saat `APP_ENV=local` (atau server QA dengan `DEMO_DATA=true`), seeder membuat akun berikut beserta data demo bertema **Little Joy Indonesia** (MPASI): produk, campaign lampau/berjalan/mendatang, sekitar 100 kerja sama, pengiriman, konten dengan link Instagram asli, dan pembayaran. Tanggalnya relatif terhadap hari seeding, termasuk deadline dan jatuh tempo sampai 3 bulan ke depan. Nilai acuan produk adalah perkiraan. Semua password: `password`.
 
 | Email | Role |
 | --- | --- |
@@ -80,7 +80,9 @@ Saat `APP_ENV=local`, seeder membuat akun berikut beserta data contoh (talent, c
 | `management@kol.test` | Management |
 | `talent@kol.test` | Talent (Portal) |
 
-Jangan jalankan seeder demo di server produksi.
+Seeder demo selalu menolak berjalan di production. Isi tema ada di `database/seeders/data/little-joy.php`.
+
+Di server QA, `DEMO_MODE=true` membuat `php artisan app:demo-tick` berjalan setiap pagi pukul 06.30 WIB: beberapa paket diterima, draft dikirim, konten tayang, termin dibayar, dan 1 sampai 2 kerja sama baru dibuat, sehingga data terus bergerak tanpa seeding ulang.
 
 ## Server (staging dan production)
 

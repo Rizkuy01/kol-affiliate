@@ -11,6 +11,7 @@ use App\Domain\MasterData\Models\ContentFormat;
 use App\Domain\MasterData\Models\Platform;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Database\Seeders\Support\DemoTheme;
 use Illuminate\Database\Seeder;
 
 /**
@@ -34,14 +35,8 @@ class ContentDemoSeeder extends Seeder
         $today = Deliverable::today();
 
         // [kerja sama, platform, format, judul, jumlah, deadline (hari dari sekarang), status akhir tiap item]
-        $plan = [
-            ['COL-2026-00001', 'instagram', 'video-pendek', 'Reels review serum', 2, -4, [DeliverableStatus::Published, DeliverableStatus::InReview]],
-            ['COL-2026-00001', 'tiktok', 'video-pendek', 'TikTok unboxing', 1, -2, [DeliverableStatus::RevisionRequired]],
-            ['COL-2026-00002', 'instagram', 'story', 'Story swipe-up', 3, 2, [DeliverableStatus::InProgress, DeliverableStatus::NotStarted, DeliverableStatus::NotStarted]],
-            ['COL-2026-00003', 'youtube', 'video-panjang', 'Video review powerbank', 1, 12, [DeliverableStatus::Approved]],
-            ['COL-2026-00003', 'tiktok', 'video-pendek', 'TikTok daily use', 1, -1, [DeliverableStatus::InProgress]],
-            ['COL-2026-00005', 'instagram', 'feed-foto', 'Feed sunscreen', 1, -30, [DeliverableStatus::Published]],
-        ];
+        $plan = DemoTheme::get('demo_content');
+        $this->urls = DemoTheme::get('content_urls');
 
         foreach ($plan as [$reference, $platformCode, $formatCode, $title, $quantity, $days, $targets]) {
             $collab = $collaboration($reference);
@@ -53,23 +48,37 @@ class ContentDemoSeeder extends Seeder
                 'platform_id' => $platform($platformCode),
                 'content_format_id' => $format($formatCode),
                 'title' => $title,
-                'brief' => 'Tampilkan produk di 3 detik pertama, sebut manfaat utama, dan cantumkan kode promo di caption.',
+                'brief' => DemoTheme::get('brief'),
                 'deadline' => $today->addDays($days)->toDateString(),
                 'quantity' => $quantity,
             ], $admin);
 
             foreach ($created as $index => $deliverable) {
-                $this->advance($change, $deliverable, $targets[$index] ?? DeliverableStatus::NotStarted, $today->addDays($days), $admin);
+                $target = isset($targets[$index]) ? DeliverableStatus::from($targets[$index]) : DeliverableStatus::NotStarted;
+                $this->advance($change, $deliverable, $target, $today->addDays($days), $admin, $platformCode);
             }
         }
     }
 
-    /** Link konten tayang yang nyata agar pratinjau galeri bisa dicoba; sisanya link contoh tanpa pratinjau. */
-    private const PUBLISHED_URLS = [
-        'Feed sunscreen' => 'https://www.instagram.com/reel/DfD3Zb-Me30/',
-    ];
+    /** @var array<string, list<string>> link konten tayang asli dari tema, dipakai bergiliran */
+    private array $urls = [];
 
-    private function advance(ChangeDeliverableStatus $change, Deliverable $deliverable, DeliverableStatus $target, CarbonImmutable $deadline, ?User $admin): void
+    /** @var array<string, int> */
+    private array $used = [];
+
+    private function publishedUrl(string $platform, int $id): string
+    {
+        $pool = $this->urls[$platform] ?? [];
+        if ($pool === []) {
+            return "https://example.com/konten/demo-{$id}";
+        }
+        $index = ($this->used[$platform] ?? 0) % count($pool);
+        $this->used[$platform] = ($this->used[$platform] ?? 0) + 1;
+
+        return $pool[$index];
+    }
+
+    private function advance(ChangeDeliverableStatus $change, Deliverable $deliverable, DeliverableStatus $target, CarbonImmutable $deadline, ?User $admin, string $platform): void
     {
         $draft = ['draft_url' => 'https://drive.google.com/file/d/demo-'.$deliverable->id];
         $steps = match ($target) {
@@ -78,14 +87,14 @@ class ContentDemoSeeder extends Seeder
             DeliverableStatus::InReview => [[DeliverableStatus::InProgress, []], [DeliverableStatus::InReview, $draft]],
             DeliverableStatus::RevisionRequired => [
                 [DeliverableStatus::InReview, $draft],
-                [DeliverableStatus::RevisionRequired, ['note' => 'Logo produk belum terlihat jelas, mohon tampilkan lebih lama di awal video.']],
+                [DeliverableStatus::RevisionRequired, ['note' => DemoTheme::get('revision_notes')[0]]],
             ],
             DeliverableStatus::Approved => [[DeliverableStatus::InReview, $draft], [DeliverableStatus::Approved, []]],
             DeliverableStatus::Published => [
                 [DeliverableStatus::InReview, $draft],
                 [DeliverableStatus::Approved, []],
                 [DeliverableStatus::Published, [
-                    'content_url' => self::PUBLISHED_URLS[$deliverable->title] ?? 'https://example.com/konten/demo-'.$deliverable->id,
+                    'content_url' => $this->publishedUrl($platform, $deliverable->id),
                     'published_at' => $deadline->subDay()->toDateString(),
                 ]],
             ],
