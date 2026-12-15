@@ -3,6 +3,7 @@ import InitialsAvatar from '@/components/initials-avatar';
 import ActivityTimeline from '@/components/internal/activity-timeline';
 import CollaborationList from '@/components/internal/collaboration/collaboration-list';
 import TalentContentTab from '@/components/internal/content/talent-content-tab';
+import AnonymizeTalentCard from '@/components/internal/talent/anonymize-talent-card';
 import SensitiveDataDialog from '@/components/internal/talent/sensitive-data-dialog';
 import SectionCard from '@/components/section-card';
 import SegmentedTabs from '@/components/segmented-tabs';
@@ -33,6 +34,7 @@ import {
     StarIcon,
     TagIcon,
     TrashIcon,
+    UserMinusIcon,
     type Icon,
 } from '@phosphor-icons/react';
 import { useState, type ReactNode } from 'react';
@@ -48,7 +50,9 @@ interface Props {
     /** Null jika pengguna tidak dapat melihat konten. */
     deliverables: DeliverableSummary[] | null;
     deliverableCounts: DeliverableCounts | null;
-    can: { update: boolean; delete: boolean; updateSensitive: boolean; managePortalAccount: boolean };
+    can: { update: boolean; delete: boolean; updateSensitive: boolean; managePortalAccount: boolean; anonymize: boolean };
+    /** Alasan anonimisasi belum boleh dijalankan (A1), null bila boleh. */
+    anonymizeBlocker: string | null;
     /** Masa berlaku tautan undangan portal, dari Pengaturan → Sistem. */
     invitationValidHours: number;
 }
@@ -67,6 +71,7 @@ export default function TalentShow({
     deliverables,
     deliverableCounts,
     can,
+    anonymizeBlocker,
     invitationValidHours,
 }: Props) {
     // ?tab=konten dsb. membuka tab tertentu.
@@ -116,6 +121,17 @@ export default function TalentShow({
     return (
         <InternalLayout breadcrumbs={[{ title: 'Talent', href: route('internal.talent.index') }, { title: talent.name }]}>
             <Head title={talent.name} />
+
+            {talent.anonymized && (
+                <div className="bg-surface-container text-on-surface flex items-start gap-3 rounded-xl px-4 py-3" role="status">
+                    <UserMinusIcon className="text-on-surface-variant mt-0.5 size-5 shrink-0" aria-hidden="true" />
+                    <p className="text-body-md">
+                        Talent ini dianonimkan pada {formatDateTime(talent.anonymized.at)}
+                        {talent.anonymized.by && <> oleh {talent.anonymized.by}</>}. Data pribadinya sudah dihapus permanen dan tidak dapat diubah
+                        lagi.
+                    </p>
+                </div>
+            )}
 
             <section className="panel overflow-hidden">
                 <div className="flex flex-col gap-5 p-5 md:p-6">
@@ -353,6 +369,8 @@ export default function TalentShow({
                         </SectionCard>
 
                         {sensitive && <SensitiveCard sensitive={sensitive} canUpdate={can.updateSensitive} onEdit={() => setSensitiveOpen(true)} />}
+
+                        {can.anonymize && <AnonymizeTalentCard talentUlid={talent.ulid} talentName={talent.name} blocker={anonymizeBlocker} />}
                     </div>
                 </div>
             )}

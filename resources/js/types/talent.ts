@@ -63,6 +63,8 @@ export interface TalentDetail {
     social_accounts: TalentSocialAccount[];
     addresses: TalentAddress[];
     portal: TalentPortal;
+    /** FR-PDP-03: terisi bila identitas talent sudah dihapus permanen. */
+    anonymized: { at: string; by: string | null } | null;
     created_at: string | null;
     updated_at: string | null;
 }

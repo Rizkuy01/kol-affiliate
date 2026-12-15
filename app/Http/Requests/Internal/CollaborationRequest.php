@@ -38,14 +38,18 @@ class CollaborationRequest extends FormRequest
         $current = $collaboration instanceof Collaboration ? $collaboration : null;
 
         return [
-            // Talent yang sudah dihapus tidak dapat dipilih untuk collaboration baru.
+            // Talent yang sudah dihapus atau dianonimkan tidak dapat dipilih untuk collaboration baru.
             'talent_id' => ['required', 'integer', function (string $attribute, mixed $value, Closure $fail) use ($current) {
                 if ($current && (int) $value === $current->talent_id) {
                     return;
                 }
 
-                if (! Talent::query()->whereKey($value)->exists()) {
+                $talent = Talent::query()->find($value);
+
+                if (! $talent) {
                     $fail('Talent tidak ditemukan.');
+                } elseif ($talent->isAnonymized()) {
+                    $fail('Talent ini sudah dianonimkan dan tidak dapat dipilih.');
                 }
             }],
             // Campaign yang sudah selesai/dibatalkan tidak menerima collaboration baru.

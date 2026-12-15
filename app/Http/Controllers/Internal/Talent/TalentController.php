@@ -15,6 +15,7 @@ use App\Domain\MasterData\Models\Platform;
 use App\Domain\Shared\Support\PerPage;
 use App\Domain\Shared\Support\SearchTerm;
 use App\Domain\Shared\Support\SocialUsername;
+use App\Domain\Talent\Actions\AnonymizeTalent;
 use App\Domain\Talent\Actions\SaveTalent;
 use App\Domain\Talent\Enums\TalentStatus;
 use App\Domain\Talent\Enums\TalentType;
@@ -162,6 +163,7 @@ class TalentController extends Controller
 
         $talents = Talent::query()
             ->with('socialAccounts')
+            ->whereNull('anonymized_at')
             ->when($term !== '', fn (Builder $q) => $this->search($q, $term))
             ->orderBy('name')
             ->limit(10)
@@ -210,7 +212,7 @@ class TalentController extends Controller
     {
         Gate::authorize('view', $talent);
 
-        $talent->load(['niches', 'socialAccounts.platform', 'addresses', 'user', 'latestInvitation.sender', 'attachments']);
+        $talent->load(['niches', 'socialAccounts.platform', 'addresses', 'user', 'latestInvitation.sender', 'attachments', 'anonymizedBy']);
         $user = $request->user();
 
         // Tab Konten: semua deliverable talent lintas kerja sama; yang masih berjalan di atas, deadline terdekat dulu.
@@ -241,7 +243,9 @@ class TalentController extends Controller
                 'delete' => $user->can('delete', $talent),
                 'updateSensitive' => $user->can('updateSensitive', $talent),
                 'managePortalAccount' => $user->can('managePortalAccount', $talent),
+                'anonymize' => $user->can('anonymize', $talent),
             ],
+            'anonymizeBlocker' => $user->can('anonymize', $talent) ? AnonymizeTalent::blocker($talent) : null,
         ]);
     }
 
@@ -279,6 +283,21 @@ class TalentController extends Controller
         });
 
         return to_route('internal.talent.index')->with('success', "Talent {$talent->name} dihapus.");
+    }
+
+    /** FR-PDP-03/04: anonimisasi permanen, konfirmasi ketik ulang nama. */
+    public function anonymize(Request $request, Talent $talent, AnonymizeTalent $anonymize): RedirectResponse
+    {
+        Gate::authorize('anonymize', $talent);
+
+        $data = $request->validate([
+            'confirm_name' => ['required', 'string', 'max:150'],
+            'reason' => ['required', 'string', 'max:500'],
+        ], [], ['confirm_name' => 'nama talent', 'reason' => 'alasan']);
+
+        $anonymize->handle($talent, $data['confirm_name'], $data['reason'], $request->user());
+
+        return to_route('internal.talent.show', $talent)->with('success', 'Talent dianonimkan. Data pribadinya sudah dihapus permanen.');
     }
 
     /**

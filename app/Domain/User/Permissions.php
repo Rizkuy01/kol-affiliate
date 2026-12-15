@@ -22,7 +22,7 @@ final class Permissions
             'talents.manage' => ['Kelola talent', 'Menambah, mengubah, dan menghapus talent beserta alamat dan akun sosialnya.'],
             'talents.view_sensitive' => ['Lihat & ubah data sensitif', 'NPWP, rekening bank, dan file KTP/NPWP talent.'],
             'talents.invite' => ['Undang ke portal', 'Mengirim undangan portal, mengaktifkan/menonaktifkan akun portal, dan laporan aktivasi portal.'],
-            'talents.anonymize' => ['Anonimisasi talent', 'Menghapus identitas talent secara permanen.', 'Fitur belum tersedia.'],
+            'talents.anonymize' => ['Anonimisasi talent', 'Menghapus identitas talent secara permanen atas permintaan pemilik data (UU PDP).'],
         ],
         'Campaign' => [
             'campaigns.view' => ['Lihat campaign', 'Membuka daftar dan detail campaign.'],

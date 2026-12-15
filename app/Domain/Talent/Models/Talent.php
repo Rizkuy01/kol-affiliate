@@ -28,6 +28,7 @@ use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
 /**
@@ -47,6 +48,8 @@ use Illuminate\Support\Str;
  * @property string|null $bank_account_number
  * @property string|null $bank_account_holder
  * @property string|null $internal_notes
+ * @property Carbon|null $anonymized_at
+ * @property int|null $anonymized_by
  */
 #[UseFactory(TalentFactory::class)]
 class Talent extends Model
@@ -96,7 +99,22 @@ class Talent extends Model
             'npwp' => 'encrypted',
             'bank_account_number' => 'encrypted',
             'bank_account_holder' => 'encrypted',
+            'anonymized_at' => 'datetime',
         ];
+    }
+
+    /** FR-PDP-03: identitas talent sudah dihapus permanen. */
+    public function isAnonymized(): bool
+    {
+        return $this->anonymized_at !== null;
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function anonymizedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'anonymized_by');
     }
 
     protected function email(): Attribute
