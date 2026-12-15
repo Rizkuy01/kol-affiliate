@@ -82,6 +82,39 @@ Saat `APP_ENV=local`, seeder membuat akun berikut beserta data contoh (talent, c
 
 Jangan jalankan seeder demo di server produksi.
 
+## Server (staging dan production)
+
+Atur `.env` server berikut sebelum QA atau go-live:
+
+| Variabel | Nilai | Alasan |
+| --- | --- | --- |
+| `APP_ENV` | `staging` atau `production` | |
+| `APP_DEBUG` | `false` | Detail error tidak boleh tampil ke pengguna (NFR-SEC-05). |
+| `APP_URL` | `https://...` | Seluruh lalu lintas lewat HTTPS (NFR-SEC-01). |
+| `SESSION_SECURE_COOKIE` | `true` | Cookie sesi hanya dikirim lewat HTTPS (NFR-SEC-04). |
+| `MAIL_MAILER` dan `MAIL_*` | SMTP sungguhan | Undangan talent dan reset password harus terkirim. Uji juga folder spam. |
+| `LOG_STACK` | `daily` | Log dirotasi harian dan disimpan `LOG_DAILY_DAYS` hari (14). |
+| `QUEUE_CONNECTION` | `database` | Email dan notifikasi dikirim lewat queue. |
+| `DEMO_DATA` | `true` hanya di server QA | Mengisi data demo. Production selalu menolak. |
+
+Lalu jalankan proses latar belakang:
+
+```bash
+# Cron (setiap menit): pengingat, retensi notifikasi, backup
+* * * * * cd /path/ke/aplikasi && php artisan schedule:run >> /dev/null 2>&1
+
+# Queue worker, dijaga Supervisor agar hidup kembali bila berhenti (NFR-AVL-07)
+php artisan queue:work --tries=3 --max-time=3600
+```
+
+Periksa kesiapan server dengan:
+
+```bash
+php artisan app:cek-konfigurasi
+```
+
+Perintah ini memeriksa mode debug, HTTPS, cookie sesi, email, queue worker, scheduler, log harian, dan koneksi database. Hasilnya LOLOS, PERINGATAN, atau GAGAL, dan perintah keluar dengan kode 1 bila ada yang gagal.
+
 ## Pengembangan
 
 ```bash
@@ -107,9 +140,9 @@ ref/                     BRD, SRS, design system, dan mockup acuan
 
 ### Alur branch
 
-- `master` berisi fondasi awal.
-- Setiap modul dikerjakan di branch `feature/<modul>` yang bertumpuk dari modul sebelumnya.
-- Merge ke `master` dilakukan setelah modul ditinjau.
+- `feature/<nama>` dibuat dari `development` dan di-merge kembali ke `development`.
+- `development` naik ke `staging` untuk diuji QA.
+- `staging` naik ke `master` setelah lolos QA dan disetujui.
 
 ## Dokumentasi
 

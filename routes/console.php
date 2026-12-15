@@ -1,13 +1,20 @@
 <?php
 
+use App\Console\Commands\CheckConfiguration;
 use App\Domain\Setting\Models\SystemError;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
+
+// Detak scheduler, dibaca app:cek-konfigurasi untuk memastikan cron berjalan.
+Schedule::call(fn () => Cache::put(CheckConfiguration::HEARTBEAT_KEY, now()->toIso8601String(), now()->addHour()))
+    ->everyMinute()
+    ->name('detak-scheduler');
 
 // SCH-01/SCH-02: pengingat deadline konten dan pengiriman macet (N-06, N-07, N-08).
 Schedule::command('app:kirim-pengingat')->dailyAt('07:00')->timezone('Asia/Jakarta')->withoutOverlapping();
