@@ -69,6 +69,21 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Data demo
+    |--------------------------------------------------------------------------
+    |
+    | demo_data: seeder mengisi data demo (local/staging). Production selalu
+    | menolak, apa pun nilainya. demo_mode: app:demo-tick memajukan data demo
+    | setiap pagi agar server QA terus terlihat hidup.
+    |
+    */
+
+    'demo_data' => (bool) env('DEMO_DATA', false),
+
+    'demo_mode' => (bool) env('DEMO_MODE', false),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Locale Configuration
     |--------------------------------------------------------------------------
     |
