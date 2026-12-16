@@ -154,6 +154,34 @@ rsync -a /tmp/pulih/public/ storage/app/public/
 
 Uji pemulihan di lokal (16 Des 2026): dump dipulihkan ke database baru, dan jumlah talent, kerja sama, termin, serta log aktivitas sama persis dengan database asal. Arsip tidak bisa dibuka tanpa password.
 
+## Reset sebelum go-live (SRS §10)
+
+UAT dilakukan di server production sebelum data asli dimasukkan. Setelah UAT selesai:
+
+1. Buat `storage/app/golive-users.json` berisi akun internal asli (tidak masuk git). Minimal satu Superadmin, dan role talent tidak diizinkan:
+
+   ```json
+   [
+     {"name": "Nama Superadmin", "email": "superadmin@perusahaan.co.id", "role": "superadmin"},
+     {"name": "Nama Admin", "email": "admin@perusahaan.co.id", "role": "admin"},
+     {"name": "Nama Finance", "email": "finance@perusahaan.co.id", "role": "finance"}
+   ]
+   ```
+
+2. Jalankan backup dulu (`php artisan backup:run`), lalu:
+
+   ```bash
+   php artisan app:reset-for-golive                      # minta ketik RESET
+   php artisan app:reset-for-golive --pertahankan-produk # bila katalog produk asli sudah diinput saat UAT
+   ```
+
+   - **Dikosongkan:** talent, campaign, kerja sama, pengiriman, konten, pembayaran, notifikasi, riwayat aktivitas, error sistem, antrean, semua pengguna, dan file unggahan.
+   - **Dipertahankan:** master data (ekspedisi, platform, format, niche, jenis pembayaran), role dan hak akses (termasuk yang diubah dari UI), serta setelan ambang batas.
+   - **Akun baru:** akun dari berkas JSON dibuat ulang dengan password acak, lalu setiap akun menerima email untuk mengatur password sendiri.
+   - **Penolakan:** perintah menolak berjalan di `APP_ENV=local`, tanpa konfirmasi, atau setelah go-live ditandai.
+
+3. Setelah data awal siap: `php artisan app:tandai-golive`. Sejak itu reset tidak bisa dijalankan lagi.
+
 ## Pengembangan
 
 ```bash
