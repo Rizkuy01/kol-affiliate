@@ -1,10 +1,12 @@
-# Brief landing page: KOL & Affiliate Management
+# Brief landing page: Mavren
 
 Dokumen kerja untuk membangun situs promosi produk ini sebagai project dan repo terpisah dari aplikasi. Isinya: posisi produk di pasar, struktur halaman, sistem desain (warna, tipografi, tata letak), aturan anti-slop, aset screenshot, dan standar teknis.
 
 Tanggal: 16 Des 2026, diperbarui 16 Des 2026 (arah putih dominan, gradasi mengambang, animasi GSAP). Sumber data pasar dan kompetitor dicantumkan di setiap baris. Angka dari pihak ketiga dicek ulang sebelum dipakai di copy publik.
 
-> **Belum diputuskan (rancangan bisnis, sengaja ditunda):** nama produk, model langganan dan harga, multi-tenant, dan bentuk akun demo. Bagian yang bergantung pada keputusan ini ditandai **[MENUNGGU BISNIS]**. Halaman tetap bisa dibangun lebih dulu dengan placeholder yang jelas, misalnya `[NAMA PRODUK]` dan `[HARGA]`. Jangan diisi angka karangan (anti-slop R-17, R-38).
+> **Nama produk: Mavren** (diputuskan 16 Des 2026, lihat §3.1).
+>
+> **Belum diputuskan (rancangan bisnis, sengaja ditunda):** model langganan dan harga, multi-tenant, dan bentuk akun demo. Bagian yang bergantung pada keputusan ini ditandai **[MENUNGGU BISNIS]**. Halaman tetap bisa dibangun lebih dulu dengan placeholder yang jelas, misalnya `[HARGA]`. Jangan diisi angka karangan (anti-slop R-17, R-38).
 
 ---
 
@@ -88,7 +90,26 @@ Tanggal: 16 Des 2026, diperbarui 16 Des 2026 (arah putih dominan, gradasi mengam
 
 ## 3. Posisi dan pesan
 
-**Kalimat posisi (internal, bukan copy):** Untuk tim KOL dan affiliate di brand Indonesia yang masih mengurus kerja sama lewat spreadsheet dan WhatsApp, [NAMA PRODUK] adalah satu tempat kerja dari talent sampai pembayaran lunas. Berbeda dengan platform discovery luar negeri, produk ini fokus pada operasional harian: barter dan resi, konten dan revisi, termin pembayaran, dengan bahasa dan aturan Indonesia.
+**Kalimat posisi (internal, bukan copy):** Untuk tim KOL dan affiliate di brand Indonesia yang masih mengurus kerja sama lewat spreadsheet dan WhatsApp, Mavren adalah satu tempat kerja dari talent sampai pembayaran lunas. Berbeda dengan platform discovery luar negeri, produk ini fokus pada operasional harian: barter dan resi, konten dan revisi, termin pembayaran, dengan bahasa dan aturan Indonesia.
+
+### 3.1 Nama: Mavren
+
+| Hal | Isi |
+|---|---|
+| Asal | Dari *maven*: orang yang ahli dan paham betul bidangnya. Kesan yang dituju: tim yang menguasai kerja sama KOL dari awal sampai lunas |
+| Pengucapan | **MEV-ren** (seperti "maven" dengan akhiran -ren). Ditulis "Mavren", huruf kapital di awal saja, tanpa titik atau simbol |
+| Penulisan di kalimat | "Mavren", tanpa artikel ("buka Mavren", "dicatat di Mavren"), bukan "aplikasi Mavren" berulang-ulang |
+| Pemeriksaan awal (16 Des 2026) | Tidak ditemukan produk perangkat lunak, marketing, atau merek dagang dengan nama ini. Satu-satunya pemakaian lain: nama restoran kecil di aplikasi "Soren Ridge Mavren". **PDKI belum dicek** (tidak bisa otomatis) |
+| Domain | `mavren.com` dan `mavren.app` sudah terdaftar pihak lain; `mavren.id` dan `mavren.co.id` kemungkinan tersedia. Rencana: `mavren.id` (situs) dan `app.mavren.id` (aplikasi), atau `.com` dengan awalan (`getmavren.com`, `mavrenhq.com`) |
+
+**Sebelum situs dirilis:**
+
+1. Cek manual di PDKI (https://pdki-indonesia.dgip.go.id): "Mavren" dan ejaan yang mirip bunyinya ("Maven", "Mavrin", "Mafren") di kelas 9, 35, dan 42.
+2. Bila bersih, daftarkan merek Mavren ke DJKI untuk kelas 9 dan 42 (dan 35 bila ada layanan pendampingan).
+3. Amankan `mavren.id`/`mavren.co.id` dan handle media sosial (Instagram, TikTok, LinkedIn, X) sebelum diumumkan.
+4. Untuk pasar luar negeri nanti: cek WIPO Global Brand Database (https://branddb.wipo.int).
+
+### 3.2 Pembeli dan pengguna
 
 **Pembeli dan pengguna:**
 
@@ -99,6 +120,8 @@ Tanggal: 16 Des 2026, diperbarui 16 Des 2026 (arah putih dominan, gradasi mengam
 | Finance | Tahu termin mana yang jatuh tempo, bukti bayar rapi | Bagian pembayaran |
 | Talent (bukan pembeli, tapi pengaruh) | Paket dan pembayaran jelas tanpa chat berulang | Bagian portal talent |
 | Management/pemilik usaha | Data aman, akses terbatas | Bagian keamanan dan UU PDP |
+
+### 3.3 Pesan
 
 **Pesan inti (pilih satu untuk hero, sisanya untuk subjudul bagian):**
 
@@ -462,7 +485,7 @@ Format yang disarankan dari riset pasar:
 
 **9. Penutup** (latar putih dengan gradasi mengambang kedua)
 
-- Kalimat: *Pindahkan kerja sama berikutnya ke [NAMA PRODUK].*
+- Kalimat: *Pindahkan kerja sama berikutnya ke Mavren.*
 - Tombol: **Coba akun demo**, **Minta demo bersama tim**
 
 ### 10.3 Daftar kata
