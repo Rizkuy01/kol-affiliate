@@ -913,7 +913,7 @@ Daftar lengkap ada di BRD §BRL-01..20.
 | **Dashboard Management** lengkap | Ditunda ke V2. |
 | **Insight konten** (views, engagement) | V2. |
 | **Invoice** otomatis | V2, perlu diskusi. |
-| Persiapan go-live | Backup, queue worker, scheduler, mode debug mati, panduan deploy. |
+| Persiapan go-live | Tersedia: backup harian terenkripsi, `app:cek-konfigurasi`, `app:reset-for-golive` dan `app:tandai-golive`. Lihat README. Tersisa: pemasangan server, lokasi backup luar VPS, dan uji pemulihan di server. |
 
 ---
 
