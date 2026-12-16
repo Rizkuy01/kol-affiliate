@@ -115,7 +115,44 @@ Periksa kesiapan server dengan:
 php artisan app:cek-konfigurasi
 ```
 
-Perintah ini memeriksa mode debug, HTTPS, cookie sesi, email, queue worker, scheduler, log harian, dan koneksi database. Hasilnya LOLOS, PERINGATAN, atau GAGAL, dan perintah keluar dengan kode 1 bila ada yang gagal.
+Perintah ini memeriksa mode debug, HTTPS, cookie sesi, email, queue worker, scheduler, log harian, enkripsi dan lokasi backup, serta koneksi database. Hasilnya LOLOS, PERINGATAN, atau GAGAL, dan perintah keluar dengan kode 1 bila ada yang gagal.
+
+## Backup dan pemulihan
+
+Backup berjalan otomatis lewat scheduler (`spatie/laravel-backup`):
+
+| Jadwal (WIB) | Perintah | Isi |
+| --- | --- | --- |
+| 02.00 | `backup:run` | Dump database (gzip) dan folder unggahan `storage/app/private` dan `storage/app/public`, dalam satu zip terenkripsi |
+| 02.30 | `backup:clean` | Menghapus backup yang lebih dari 30 hari |
+| 07.15 | `backup:monitor` | Memeriksa backup terakhir berumur kurang dari 1 hari |
+
+Pengaturan di `.env`:
+
+- `BACKUP_ARCHIVE_PASSWORD`: wajib di server, karena backup memuat data pribadi talent. Simpan password ini di tempat aman di luar server: tanpa password, backup tidak bisa dibuka.
+- `BACKUP_DISKS=backups,backups-offsite` dan `BACKUP_S3_*`: salinan di object storage luar VPS (NFR-AVL-04). Pilih region Indonesia (NFR-PDP-01). Tanpa ini, backup hanya ada di `storage/app/backups` pada server yang sama.
+- `BACKUP_NOTIFY_EMAIL`: penerima email bila backup gagal atau tidak sehat. Kegagalan juga tampil di **Pengaturan → Sistem**.
+- `DB_DUMP_BINARY_PATH`: folder `pg_dump` bila tidak ada di PATH.
+
+Menjalankan backup manual: `php artisan backup:run`. Melihat daftar backup: `php artisan backup:list`.
+
+### Pemulihan (uji minimal sekali sebelum go-live, NFR-AVL-06)
+
+```bash
+# 1. Ambil zip dari storage/app/backups/kol-affiliate/ (atau dari object storage), lalu buka
+#    dengan password BACKUP_ARCHIVE_PASSWORD
+7z x 2026-12-16-02-00-00.zip -o/tmp/pulih
+
+# 2. Pulihkan database ke database baru, periksa, baru arahkan aplikasi ke sana
+createdb kol_affiliate_pulih
+gunzip -c /tmp/pulih/db-dumps/postgresql-kol_affiliate.sql.gz | psql -d kol_affiliate_pulih -v ON_ERROR_STOP=1
+
+# 3. Pulihkan file unggahan
+rsync -a /tmp/pulih/private/ storage/app/private/
+rsync -a /tmp/pulih/public/ storage/app/public/
+```
+
+Uji pemulihan di lokal (16 Des 2026): dump dipulihkan ke database baru, dan jumlah talent, kerja sama, termin, serta log aktivitas sama persis dengan database asal. Arsip tidak bisa dibuka tanpa password.
 
 ## Pengembangan
 

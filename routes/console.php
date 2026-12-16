@@ -20,8 +20,12 @@ Schedule::call(fn () => Cache::put(CheckConfiguration::HEARTBEAT_KEY, now()->toI
 Schedule::command('app:kirim-pengingat')->dailyAt('07:00')->timezone('Asia/Jakarta')->withoutOverlapping();
 // Data demo bergerak sendiri setiap pagi di server QA (hanya bila DEMO_MODE=true).
 Schedule::command('app:demo-tick')->dailyAt('06:30')->timezone('Asia/Jakarta')->when(fn () => (bool) config('app.demo_mode'));
-// FR-NTF-04: retensi notifikasi 90 hari.
-Schedule::command('app:hapus-notifikasi-lama')->dailyAt('02:30')->timezone('Asia/Jakarta');
+// SCH-05/SCH-06: backup database dan file unggahan, lalu hapus yang lebih dari 30 hari.
+Schedule::command('backup:run')->dailyAt('02:00')->timezone('Asia/Jakarta')->withoutOverlapping()->name('backup');
+Schedule::command('backup:clean')->dailyAt('02:30')->timezone('Asia/Jakarta')->name('bersihkan-backup');
+Schedule::command('backup:monitor')->dailyAt('07:15')->timezone('Asia/Jakarta')->name('pantau-backup');
+// SCH-04 / FR-NTF-04: retensi notifikasi 90 hari.
+Schedule::command('app:hapus-notifikasi-lama')->dailyAt('03:00')->timezone('Asia/Jakarta');
 // SCH-08: pangkas job gagal yang lebih dari 30 hari.
 Schedule::command('queue:prune-failed', ['--hours' => 720])->weeklyOn(0, '03:00')->timezone('Asia/Jakarta');
 // Error aplikasi: pangkas yang sudah selesai > 30 hari atau tidak muncul lagi > 90 hari.

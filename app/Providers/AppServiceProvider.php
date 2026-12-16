@@ -27,6 +27,10 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use RuntimeException;
+use Spatie\Backup\Events\BackupHasFailed;
+use Spatie\Backup\Events\CleanupHasFailed;
+use Spatie\Backup\Events\UnhealthyBackupWasFound;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -57,6 +61,11 @@ class AppServiceProvider extends ServiceProvider
         Queue::before(fn () => ErrorRecorder::$inQueueJob = true);
         Queue::looping(fn () => ErrorRecorder::$inQueueJob = false);
         Queue::failing(fn (JobFailed $event) => app(AlertFailedJob::class)->handle($event));
+
+        // Backup (NFR-AVL-03): kegagalan dicatat ke Pengaturan → Sistem seperti error aplikasi lain.
+        Event::listen(BackupHasFailed::class, fn (BackupHasFailed $e) => report(new RuntimeException('Backup gagal'.($e->diskName ? " di disk {$e->diskName}" : '').': '.$e->exception->getMessage(), 0, $e->exception)));
+        Event::listen(CleanupHasFailed::class, fn (CleanupHasFailed $e) => report(new RuntimeException('Pembersihan backup gagal: '.$e->exception->getMessage(), 0, $e->exception)));
+        Event::listen(UnhealthyBackupWasFound::class, fn (UnhealthyBackupWasFound $e) => report(new RuntimeException("Backup di disk {$e->diskName} tidak sehat: ".$e->failureMessages->pluck('message')->implode('; '))));
 
         // FR-AUTH-05: minimal 10 karakter, mengandung huruf dan angka.
         Password::defaults(fn () => Password::min(10)->letters()->numbers());
