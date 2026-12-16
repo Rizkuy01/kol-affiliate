@@ -24,6 +24,7 @@ use Illuminate\Queue\Events\JobFailed;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -46,6 +47,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // NFR-SEC-01: URL yang dibuat aplikasi (tautan email, redirect) memakai https bila APP_URL https.
+        if (str_starts_with((string) config('app.url'), 'https://')) {
+            URL::forceScheme('https');
+        }
+
         // Pemantauan antrean (Pengaturan → Sistem): error di tengah job tidak memicu peringatan
         // sendiri; peringatan dikirim sekali saat job benar-benar gagal (N-17).
         Queue::before(fn () => ErrorRecorder::$inQueueJob = true);

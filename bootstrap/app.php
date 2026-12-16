@@ -4,6 +4,7 @@ use App\Domain\Setting\ErrorRecorder;
 use App\Http\Middleware\EnsureTalentIsLinked;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\RedirectToHttps;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -25,6 +26,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        // Aplikasi berjalan di belakang reverse proxy (Nginx) di server; skema asli dari X-Forwarded-Proto.
+        $middleware->trustProxies(at: '*');
+        $middleware->append(RedirectToHttps::class);
+
         $middleware->web(append: [
             EnsureUserIsActive::class,
             HandleInertiaRequests::class,

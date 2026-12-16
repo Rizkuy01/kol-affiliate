@@ -68,7 +68,7 @@ it('menjalankan satu siklus kerja sama penuh sesuai BRD §19', function () {
     Notification::assertSentOnDemand(TalentInvitationNotification::class, function ($notification, $channels, AnonymousNotifiable $notifiable) use (&$token) {
         $token = $notification->token;
 
-        return $notifiable->routes['mail'] === 'laras@contoh.test';
+        return array_key_first($notifiable->routes['mail']) === 'laras@contoh.test';
     });
 
     $this->post('/logout');
@@ -99,7 +99,7 @@ it('menjalankan satu siklus kerja sama penuh sesuai BRD §19', function () {
     expect($collaboration->fresh()->status)->toBe(CollaborationStatus::InProgress);
     Notification::assertSentTo($talentUser, CollaborationStarted::class);
 
-    // 3. Pengiriman: dikemas, lalu dikirim dengan resi.
+    // 3. Pengiriman: dikemas, siap kirim, lalu dikirim dengan resi.
     $this->post(route('internal.collaboration.pengiriman.store', $collaboration->ulid), [
         'courier_id' => Courier::query()->where('code', 'jne')->value('id'),
         'talent_address_id' => $this->address->id,
@@ -108,6 +108,7 @@ it('menjalankan satu siklus kerja sama penuh sesuai BRD §19', function () {
     ])->assertSessionHasNoErrors();
     $shipment = Shipment::query()->where('collaboration_id', $collaboration->id)->sole();
 
+    $this->post(route('internal.pengiriman.status', $shipment->ulid), ['status' => ShipmentStatus::Ready->value])->assertSessionHasNoErrors();
     $this->travel(1)->days();
     $this->post(route('internal.pengiriman.status', $shipment->ulid), [
         'status' => ShipmentStatus::InTransit->value,
