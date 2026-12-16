@@ -92,7 +92,7 @@ Atur `.env` server berikut sebelum QA atau go-live:
 | --- | --- | --- |
 | `APP_ENV` | `staging` atau `production` | |
 | `APP_DEBUG` | `false` | Detail error tidak boleh tampil ke pengguna (NFR-SEC-05). |
-| `APP_URL` | `https://...` | Seluruh lalu lintas lewat HTTPS (NFR-SEC-01). |
+| `APP_URL` | `https://...` | Seluruh lalu lintas lewat HTTPS (NFR-SEC-01). Bila APP_URL https, aplikasi mengalihkan HTTP ke HTTPS dan membaca `X-Forwarded-Proto` dari reverse proxy. |
 | `SESSION_SECURE_COOKIE` | `true` | Cookie sesi hanya dikirim lewat HTTPS (NFR-SEC-04). |
 | `MAIL_MAILER` dan `MAIL_*` | SMTP sungguhan | Undangan talent dan reset password harus terkirim. Uji juga folder spam. |
 | `LOG_STACK` | `daily` | Log dirotasi harian dan disimpan `LOG_DAILY_DAYS` hari (14). |
