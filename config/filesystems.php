@@ -45,6 +45,27 @@ return [
             'throw' => false,
         ],
 
+        // Backup (NFR-AVL-03): salinan lokal di VPS. Terpisah dari folder unggahan agar
+        // backup tidak ikut membackup dirinya sendiri.
+        'backups' => [
+            'driver' => 'local',
+            'root' => storage_path('app/backups'),
+            'throw' => false,
+        ],
+
+        // Backup di luar VPS (NFR-AVL-04): object storage S3-compatible di region Indonesia
+        // (NFR-PDP-01). Aktif bila BACKUP_DISKS memuat backups-offsite.
+        'backups-offsite' => [
+            'driver' => 's3',
+            'key' => env('BACKUP_S3_KEY'),
+            'secret' => env('BACKUP_S3_SECRET'),
+            'region' => env('BACKUP_S3_REGION', 'ap-southeast-3'),
+            'bucket' => env('BACKUP_S3_BUCKET'),
+            'endpoint' => env('BACKUP_S3_ENDPOINT'),
+            'use_path_style_endpoint' => (bool) env('BACKUP_S3_PATH_STYLE', false),
+            'throw' => true,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

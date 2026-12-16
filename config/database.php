@@ -95,6 +95,8 @@ return [
             'prefix_indexes' => true,
             'search_path' => 'public',
             'sslmode' => 'prefer',
+            // Lokasi pg_dump untuk backup bila tidak ada di PATH (mis. Laragon di Windows).
+            'dump' => array_filter(['dump_binary_path' => env('DB_DUMP_BINARY_PATH')]),
         ],
 
         'sqlsrv' => [

@@ -13,6 +13,8 @@ function productionReadyConfig(): void
         'queue.default' => 'database',
         'logging.channels.stack.channels' => ['daily'],
         'app.demo_data' => false,
+        'backup.backup.password' => 'rahasia',
+        'backup.backup.destination.disks' => ['backups', 'backups-offsite'],
     ]);
     Cache::put(CheckConfiguration::HEARTBEAT_KEY, now()->toIso8601String());
 }

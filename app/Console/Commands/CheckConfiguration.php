@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
 use Throwable;
 
 /**
- * Periksa kesiapan server sebelum QA dan go-live (SRS §3.11, §10, NFR-SEC, NFR-MNT-06).
+ * Periksa kesiapan server sebelum QA dan go-live (SRS §3.11, §10, NFR-SEC, NFR-MNT-06, NFR-AVL).
  * Hasilnya daftar LOLOS / PERINGATAN / GAGAL; keluar dengan kode 1 bila ada yang GAGAL.
  */
 class CheckConfiguration extends Command
@@ -48,6 +48,13 @@ class CheckConfiguration extends Command
         $this->checkScheduler($serverOnly);
 
         $this->check('Log harian', config('logging.channels.stack.channels') === ['daily'], 'Set LOG_STACK=daily (NFR-MNT-06).', 'warn');
+        $this->check('Arsip backup terenkripsi', filled(config('backup.backup.password')), 'Isi BACKUP_ARCHIVE_PASSWORD; backup memuat data pribadi talent.', $serverOnly);
+        $this->check(
+            'Backup disalin ke luar VPS',
+            in_array('backups-offsite', (array) config('backup.backup.destination.disks'), true),
+            'Set BACKUP_DISKS=backups,backups-offsite dan BACKUP_S3_* (NFR-AVL-04).',
+            'warn',
+        );
         $this->check('Database dapat dihubungi', $this->databaseReachable(), 'Periksa DB_* di .env.');
         $this->check(
             'Data demo tidak aktif di production',
